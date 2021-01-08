@@ -4936,14 +4936,31 @@ def get_order_item_return_avail_quantity(order,order_item):
     return remaining_qt,item_returned
 
 
-
-
+def Convert(tup, di): 
+    di = dict(tup)
+    val = [] 
+    for key, value in di.items():
+        val.append(value)
+    return val
+      
 
 def productsubscribe(request, template_name='accounts/productsubscribe.html'):
 
+    # if (request.user.is_authenticated):
+    #     return render(request, '404.html')
+
     package = Package.objects.all()
-    if not (request.user.is_authenticated):
-        return render(request, '404.html')
+    sub = Subscription.objects.all()
+
+    data = Subscription.FREQ_CHOICES
+    tup = list(data)
+
+    data_2 = ProductSubscribe.WEEKS
+    tup_ = list(data_2)
+    dic = {}
+    dic_ = {}
+    weeks = Convert(tup_, dic_)
+    orig = Convert(tup, dic)
 
     success_url = reverse('productsubscribe')
     form = ProductSubscribe()
@@ -4959,7 +4976,7 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
         # print(pack,frequency, qty, ondate, week, startdate, enddate,"jjjjjjjjjjjjjjjjjjjjjj")
         data = Package.objects.get(title=pack)
         if pack and frequency and qty and ondate and week and startdate and enddate:
-            save_data = Subscription.objects.get_or_create(user = user_ ,package =data ,quantity = qty,frequency =frequency ,
+            save_data = Subscription.objects.create(user = user_ ,package =data ,quantity = qty,frequency =frequency ,
                         on_date =ondate ,week_days = week,time_st = startdate ,time_end=enddate)
 
             print(save_data)
@@ -4975,6 +4992,93 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
             return HttpResponseRedirect(success_url)
 
 
-    context = {'form':form,'package' : package,'title':"Product Subscribe"}
+    context = {'form':form,'package' : package,'orig': orig ,'sub' : sub,'weeks':weeks, 'title':"Product Subscribe"}
     return render(request, template_name,context )
 
+
+def edit_subscription(request):
+    # print(request.POST,"kkkk")
+    print(request.method)
+    # if not (request.user.is_authenticated):
+        # return render(request, '404.html')
+    success_url = reverse('productsubscribe')
+    if request.method == "POST":
+        # user_ = request.user
+        id_ = request.POST.get('id')
+        # pack = request.POST.get('pck_')
+        frequency = request.POST.get('frq_')
+        qty = request.POST.get('qty_')
+        ondate = request.POST.get('on_date_')
+        week = request.POST.get('week_')
+        startdate = request.POST.get('start_time_')
+        enddate = request.POST.get('end_time_')
+
+        # instance = Subscription.objects.get(pk=id_).update(package =pack ,quantity = qty,frequency =frequency ,
+                        # on_date =ondate ,week_days = week,time_st = startdate ,time_end=enddate)
+        # print(pack, "rrrrrrrrrrrrrrr")
+        if frequency == 'Custom weekdays':
+            frequency = 'custom_day'
+        subs = Subscription.objects.get(pk=id_)
+        # subs.package = pack
+        subs.quantity = qty
+        subs.frequency = frequency
+        subs.on_date = ondate
+        subs.week_days = week
+        subs.time_st = startdate
+        subs.time_end = enddate
+        subs.save()
+        print(subs.quantity,'queryset is successfully saved !')
+
+
+
+        # print('this is edit ')
+        # print(id_, frequency, qty, ondate, week, startdate, enddate,'llllllllllll')
+
+    return  HttpResponseRedirect(success_url) 
+
+    # if request.method == 'POST':
+    #     form = AccomodationPricingForm(request.POST, instance=instance)
+    #     if form.is_valid():
+    #         with transaction.atomic():
+    #             form.save()
+    #         return HttpResponseRedirect(success_url)
+    # else:
+    #     form = AccomodationPricingForm(instance=instance)
+    # context = {'form' : form, 'title' : 'Update Accomodation Pricing'}
+    # return render(request, template_name, context)
+
+
+
+
+
+def delete_subscription(request, pk):
+    # if request.user.is_authenticated:
+    #     return render(request, '404.html')
+    success_url = reverse('productsubscribe')
+    subs = Subscription.objects.get(pk=pk)
+    subs.delete()
+    messages.error(request, "Successfully Deleted Subscription")
+    return HttpResponseRedirect(success_url)
+
+
+
+def subscription_active_deactive(request, pk, value):
+
+    success_url = reverse('productsubscribe')
+    # print(value,"value")
+    # subs = Subscription.objects.get(id=pk)
+    # print(subs, 'id')
+    subs = Subscription.objects.get(pk=pk)
+    print(subs)
+    if value == 'subscribe':
+        subs.active = True
+        subs.save()
+        messages.error(request, "Successfully Subscribe Subscription")
+        print(subs.active,'successfully subscribe')
+    elif value == 'unsubscribe':
+        subs.active = False
+        subs.save()
+        messages.error(request, "Successfully UnSubscribe Subscription")
+        print('successfully unsubscribe')
+
+    return HttpResponseRedirect(success_url)
