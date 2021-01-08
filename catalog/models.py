@@ -3164,7 +3164,9 @@ class Subscription(TimeStampedModel):
     def get_weekdays(self):
         # convert to list from string and read each value and assign to a list and send
         weekdays_string = self.week_days
-        weekdays_list = list(weekdays_string.split(",")) 
+        weekdays_list = []
+        if weekdays_string:
+            weekdays_list = list(weekdays_string.split(",")) 
         return weekdays_list 
 
     class Meta:
