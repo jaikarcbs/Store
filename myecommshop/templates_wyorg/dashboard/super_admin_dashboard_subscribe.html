@@ -346,9 +346,11 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                               		  <td>{{sub.user}}</td>
                               		  <td>{{sub.package}}</td>
                               		  <td>{{sub.quantity}}</td>
-                              		  <td>{{sub.frequency}}</td>
-                              		  <td>{{sub.on_date}}</td>
-                              		  <td>{{sub.week_days}}</td>
+                              		  <td>{{sub.frequency.title}}</td>
+                              		  <td>{{sub.on_date|default:""}}</td>
+                              		  <td>{% for weekday in sub.get_weekdays_names  %}
+                                          {{weekday}} <br>
+                                      {% endfor %}</td>
                               		  <td></td>
                               		</tr>
                                   	{% endfor %}
