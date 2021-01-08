@@ -667,6 +667,7 @@ class PackageAdminForm(forms.ModelForm):
         super(PackageAdminForm, self).__init__(*args, **kwargs)
         self.fields['prod_ids'] = AutoCompleteSelectMultipleField('brand_products', required=True, help_text=None)
         self.fields['prod_ids'].label = 'Products'
+        self.fields['description'].widget =  forms.Textarea(attrs={'rows':1})
         obj = kwargs.get('instance')
         if obj:
             initial = [int(i) for i in obj.prod_ids.split(',')]
@@ -677,22 +678,22 @@ class PackageAdminForm(forms.ModelForm):
         self.helper.layout = Layout(
             Div(
                 Div('title', css_class="col-md-6"),
-                css_class='row'
-            ),
-            Div(
                 Div('description', css_class="col-md-6"),
                 css_class='row'
             ),
+            # Div(
+            #     css_class='row'
+            # ),
             Div(
                 Div('discount_percent', css_class="col-md-6"),
+                Div('is_active', css_class="mt-5 col-md-6"),
                 css_class='row'
             ),
+            # Div(
+            #     css_class='row'
+            # ),
             Div(
-                Div('is_active', css_class="col-md-6"),
-                css_class='row'
-            ),
-            Div(
-                Div('prod_ids', css_class="col-md-6"),
+                Div('prod_ids', css_class="col-md-8"),
                 css_class='row'
             ),
         )

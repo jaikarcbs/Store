@@ -987,7 +987,10 @@ class VendorProduct(TimeStampedModel):
         if ECOMM_COUNTRY == "UK":
             return "%s-%s" % (self.product, self.vendor)
         else:
-            return "%s-%s" % (self.product, self.product.brand_info)
+            if PRODUCT_UNIQUE == "PROD_ID":
+                return "%s  %s-%s" % (self.product.prod_id, self.product, self.product.brand_info)
+            else:
+                return "%s-%s" % (self.product, self.product.brand_info)
         # return "%s-%s" % (self.product, self.vendor)
 
     def get_title(self):
