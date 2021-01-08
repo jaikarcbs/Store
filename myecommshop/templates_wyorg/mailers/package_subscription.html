@@ -1,0 +1,288 @@
+{% load catalog_filters %}
+<html>
+
+<head>
+    <title>Package Information</title>
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet' type='text/css'>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<style type="text/css">
+body {
+    margin: 0;
+    font-family: Open Sans;
+    font-weight: 400;
+    color: #666666;
+}
+
+
+/*generic css start*/
+
+.top-margin30 {
+    margin-top: 30px
+}
+
+.bottom-margin30 {
+    margin-bottom: 30px;
+}
+
+.no-margin {
+    margin: 0;
+}
+
+.pull-right {
+    float: right;
+}
+
+.pull-left {
+    float: left;
+}
+
+.pull-center {
+    text-align: center !important;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.font-14 {
+    font-size: 14px;
+}
+
+.font-18 {
+    font-size: 18px;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.show-mobile {
+    display: none;
+}
+
+.bold-font {
+    font-weight: 700;
+}
+
+
+/*generic css end*/
+
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    border: 1px solid #dddddd;
+    margin-top: 30px;
+}
+
+header {
+    background-color: #474747;
+    padding: 10px;
+}
+
+header div img {
+    width: 100px;
+}
+
+.confirmation-section {
+    background-color: #f5f5f5;
+    padding: 30px 15px;
+}
+
+.confirmation-section h5 {
+    font-size: 14px;
+}
+
+.confirmation-section p {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.address-section {
+    padding: 30px 15px 5px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.address-section .billing-addr {
+    display: inline-block;
+    width: 49%;
+}
+
+.address-section .billing-addr h4 {
+    font-weight: 400;
+}
+
+.address-section .billing-addr p {
+    font-size: 14px;
+    line-height: 23px;
+    margin-top: 0;
+}
+
+.address-section .billing-addr p span {
+    color: #333333;
+    font-weight: 700;
+    line-height: 40px;
+    font-size: 15px;
+}
+
+.seller-info-section {
+    padding: 20px 15px 5px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.seller-info-section .seller-addr h4 {
+    font-weight: 400;
+}
+
+.seller-info-section .seller-addr p {
+    font-size: 14px;
+    line-height: 23px;
+    margin-top: 0;
+}
+
+.seller-info-section .seller-addr p span {
+    color: #333333;
+    font-weight: 700;
+    line-height: 40px;
+    font-size: 15px;
+}
+
+.seller-info-section .payment-method {
+    display: inline-block;
+    width: 49%;
+}
+
+.seller-info-section .payment-method h4 {
+    font-weight: 400;
+}
+
+.seller-info-section .payment-method p {
+    font-size: 14px;
+    line-height: 23px;
+    margin-top: 0;
+}
+
+.seller-info-section .payment-method p span {
+    color: #333333;
+    font-weight: 700;
+    line-height: 40px;
+    font-size: 15px;
+}
+
+.order-detail-section {
+    padding: 10px;
+    border-bottom: 1px solid #eeeeee
+}
+
+.order-detail-section .table {
+    width: 100%;
+    border: 1px solid #dddddd;
+    border-collapse: collapse;
+}
+
+.order-detail-section .table thead tr {
+    background-color: #474747;
+}
+
+.order-detail-section .table thead tr th {
+    text-align: center;
+    font-size: 13px;
+    border-right: 1px solid #eeeeee;
+    color: #ffffff;
+    padding: 8px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.order-detail-section .table tbody tr td {
+    text-align: center;
+    font-size: 13px;
+    border-bottom: 1px solid #eeeeee;
+    border-right: 1px solid #eeeeee;
+    padding: 8px;
+}
+
+.order-detail-section .table tbody .total-tr td {
+    border: none;
+    text-align: left;
+}
+
+.order-detail-section .table tbody .total-tr td ul {
+    padding: 0;
+    margin: 0;
+    list-style-type: none;
+}
+
+.order-detail-section .table tbody .total-tr td ul li {
+    margin-bottom: 8px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.footer a {
+    text-decoration: none;
+    color: #010101;
+}
+
+.visible-xs {
+    display: none;
+}
+
+@media screen and (max-width: 480px) {
+    .hidden-xs {
+        display: none;
+    }
+    .visible-xs {
+        display: block;
+        padding: 0 32px 0 20px;
+    }
+    .visible-xs p {
+        font-size: 13px;
+    }
+    .visible-xs p label {
+        font-weight: 700;
+    }
+}
+</style>
+</head>
+<body>
+ {% for packages in sub_package_dict %}
+    <div class="container">
+        <section class="confirmation-section">
+          <div>
+            <h5 class="no-margin">Hi {{username}}</h5>
+            <p>create your order from these package information</p>
+          </div>
+        </section>
+        <span>----------------------------------------------------</span>
+            {% for idx,package in packages %}
+        <section class="package_section">
+            <div>
+                <p>{{idx}})&nbsp;{{package.title}}</p>
+                <br>
+                {% for ind,product in prod_id %}
+                <p class="ml-3">
+                    {{ind}})&nbsp;{{product}}
+                </p>
+                {% endfor %}
+            </div>            
+        </section>
+            {% endfor %}
+            {% for i,p in prod %}
+        <section class="store-section">
+            <div>
+                <p>list to store admin to prepare-------------------</p>
+                <p>{{p}}</p>
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+  {% endfor %} 
+</body>
+</html>
