@@ -3125,6 +3125,22 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
             products_list.append("%s by %s" %(v.product.title, v.product.brand_info.title))
         return products_list
 
+    def get_product_pids(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append(v.product.prod_id)
+        return products_list
+
+    def get_product_name_pids(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append("%s  %s" %(v.product.prod_id, v.product.title))
+        return products_list
+
     def __str__(self):
         return self.title
 
