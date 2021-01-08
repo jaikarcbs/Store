@@ -11,7 +11,7 @@ from .views import (ajax_login, ajax_logout, ajax_mobile_validate,
                     ajax_reset_password, ajax_signup,
                     get_pincode_location_info, register_confirm,
                     register_success, resent_otp, subscribe_for_news_letter,
-                    vendor_register_confirm)
+                    vendor_register_confirm,productsubscribe)
 from django.contrib.auth import views as auth_views
 # urlpatterns = patterns('accounts.views',
 urlpatterns = [
@@ -110,6 +110,7 @@ url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailVa
 
     url(r'^order_item_cancel_partial/(?P<order_id>[-\w]+)/(?P<item_id>[-\w]+)/$', views.order_item_cancel_partial, {'template_name': 'accounts/order_item_cancel_partial.html'}, 'order_item_cancel_partial'),
 
+    url(r'^productsubscribe/$', views.productsubscribe,{'template_name':'accounts/productsubscribe.html'},'productsubscribe'),
 ]
 # urlpatterns += patterns('django.contrib.auth.views',
 #   url(r'^login/$', 'login', {'template_name': 'registration/login.html',   }, 'login'),

@@ -1,0 +1,601 @@
+{% extends "landing_page_base2.html" %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+{% endcomment %}
+    
+{% endblock menu %}
+
+{% block inline_css_style %}
+    .prodTitle {
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    }
+
+.badge {
+    padding: 10px !important;
+}
+
+.profile_links tr td a {
+    color: inherit;
+}
+.make_it_bs4{
+    border-radius: 5px;
+    border: 1px solid gainsboro;
+    height: 37px;
+}
+{% endblock inline_css_style %}
+
+
+<style type="text/css">
+</style>
+
+{% block content_body %}
+
+<div class="container">  
+    <nav class="breadcrumb breadcrumb_ecom font_size_14 ">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'productsubscribe' %}"><span>Subscription</span> </a>
+        <!-- <span class="breadcrumb-item active">Subscription</span> -->
+    </nav>
+</div>
+
+<div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+    <div class="d-row">
+
+
+<div class="container-fluid mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-3 col-sm-3 d-none d-xl-block d-lg-block d-md-block">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_subs" class="nav-link font_size_14 active"  href="{% url 'productsubscribe' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUBSCRIPTION
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-3 col-sm-3 d-block d-sm-none">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_subs" class="nav-link font_size_14 active"  href="{% url 'productsubscribe' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUBSCRIPTION
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-sm-12 d-none d-sm-block d-md-none">
+              <div class="container-fluid ">
+               <table class="table table-borderless">
+                <tbody class="profile_links">
+                  <tr class="nav-item d-flex justify-content-between">
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_user.svg"></p>
+                      <p class=""><a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}">PROFILE</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_address.svg"></p>
+                      <p class=""><a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">ADDRESS
+                      </a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img class="profile_icon" src="/static/dist/images/icon_orders.svg"></p>
+                      <p><a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">ORDERS</a></p>
+                    </td>
+                  </tr>
+                  <tr class="nav-item d-flex justify-content-between">
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_wishlist.svg"></p>
+                      <p><a id="profile_wishlist" class="nav-link font_size_14" href="{% url 'wishlist' %}">WISHLIST</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_wallet.svg"></p>
+                      <p><a id="profile_cards_n_subs" class="nav-link font_size_14" href="{% url 'reward_points' %}" >REWARD POINT</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_support.svg"></p>
+                      <p><a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">SUPPORT</a></p>
+                    </td>
+                  </tr>
+                </tbody>
+               </table>
+             </div>
+            </div>
+            <div class="col-md-9 col-sm-9 shadow d-none d-xl-block d-lg-block d-md-block">
+
+            <div class="d-section">
+                <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+                    <div class="d-row d-col-padding">
+                        {% if messages %}
+                        <div class="d-span12">
+                            <ul class="messages list-unstyled" id="messages">
+                                {% for message in messages %}
+                                {% if message.tags == "info" or message.tags == "debug" %}
+                                <div class="d-box d-alert d-alert-info d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "error" %}
+                                <div class="d-box d-alert d-alert-error d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "warning" %}
+                                <div class="d-box d-alert d-alert-warning d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "success" %}
+                                <div class="d-box d-alert d-alert-success d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </ul>
+                            <div id="message">
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="d-span12">
+                            <ul class="messages list-unstyled" id="messages">
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% comment %}
+                <div class="row col-md-12">
+                    <div class="col-md-6">
+                    {{ form.product|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                    {{ form.qty|as_crispy_field }}
+                    </div>
+                        
+                    <div class="col-md-6">
+                    {{ form.frequency|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                    {{ form.ondate|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                    {{ form.startdate|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                    {{ form.enddate|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                    {{ form.weekdays|as_crispy_field }}
+                    </div>
+                </div>
+                <br>
+                  <input type="submit"value="Save" class="btn btn_green mb-3 ml-3">
+                {% endcomment %}
+
+            <div id="accordion_19" class="mt-5">
+              <div class="card admin_dash_card">
+                <div class="card-header">
+                  <a class="collapsed card-link" data-toggle="collapse" href="#collapse_pay_gate"><i class="fa fa-angle-down font_size_18 pull-right"></i><strong>SUBSCRIPTION</strong>
+                  </a>
+                </div>
+                <div id="collapse_pay_gate" class="collapse checkout_collapse show" data-parent="#accordion_19">
+                  <div class="table-responsive card-body font_12">
+                    <table class="table table-bordered table-responsive" id="product_list" class="display" cellspacing="0" width="100%">
+                      <thead>
+                        <tr>
+                          <th  style="white-space: nowrap;">Package Name</th>
+                          <th style="margin:5px;">Qty</th>
+                          <th>Frequency</th>
+                          <th style="white-space: nowrap;">On Date</th>
+                          <th style="white-space: nowrap;">Start Time</th>
+                          <th style="white-space: nowrap;">End Time</th>
+                          <th style="white-space: nowrap;">Week Days</th>
+                          <th>action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for p in package %}
+                       <tr>
+                        {% if p.is_active == True %}
+                        <td id='{{p.id}}-package'>{{p.title}}</td>
+                        <td id='{{p.id}}-qty'>{{ form.qty|as_crispy_field}}
+                        <span id="{{p.id}}-qty_" class="error-message" style="color: red;"></span></td>
+                        <td id='{{p.id}}-frq'>{{ form.frequency|as_crispy_field }}</td>
+                        <!-- <td id='{{p.id}}-ondate'> {{ form.ondate|as_crispy_field }}</td> -->
+                        <td id='{{p.id}}-ondate'><input type="text" class="dateinput make_it_bs4 pl-5" /><br>
+                            <span id="{{p.id}}-error" class="error-message" style="color: red;"></span></td>
+                        <td id='{{p.id}}-starttime'><input type="text" class="timeinput make_it_bs4 pl-5" /></td>
+                        <td id='{{p.id}}-endtime'><input type="text" class="timeinput make_it_bs4 pl-5" /></td>
+                        <!-- <td id='{{p.id}}-starttime'>{{ form.startdate|as_crispy_field }}</td> -->
+                        <!-- <td id='{{p.id}}-endtime'>{{ form.enddate|as_crispy_field }}</td> -->
+                        <td id='{{p.id}}-week'>{{ form.weekdays|as_crispy_field }}</td>
+                        
+                        <td>
+                            <button class="btn btn-outline-success" id="{{p.id}}-submit_data" >Update</button>
+                            <!-- <a class="btn btn-outline-success" href="" > Update</a> <a class="btn btn-outline-danger" href=""> Delete</a></td> -->
+                        </td>
+                        {% endif %}
+                        </tr>
+                       {% endfor %}
+                      </tbody>
+
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+                
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+</div>
+  </div>
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+
+<!-- <link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} "> -->
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#product_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+ 
+});
+
+
+
+
+$(document).ready(function () { 
+$('td').on('change', function() {
+    var id = this.id;
+    var parts = id.split('-')
+
+  // alert( this.id + parts[0] );
+
+    var frq_id = parts[0] + '-frq'
+    var qty_id = parts[0] + '-qty'
+    var qty_ = parts[0] + '-qty_'
+    var week_id = parts[0] + '-week'
+    var ondate_id = parts[0] + '-ondate'
+    var starttime_id = parts[0] + '-starttime'
+    var endtime_id = parts[0] + '-endtime'
+    var package_id = parts[0] + '-package'
+    var submit = parts[0] + '-submit_data'
+    var error = parts[0]+'-error'
+
+    $('#'+frq_id).on('change', function() {
+      // alert($('#'+frq_id).find(":selected").text());
+
+        var frq = $('#'+frq_id).find(":selected").text();
+        if (frq === 'Custom weeksdays'){
+            $('#'+ondate_id).find(':input').attr('disabled','disabled')
+            $('#'+week_id).find(':input').removeAttr('disabled','disabled')
+            $('#'+week_id).find('select').removeAttr('multiple','multiple')
+            // $('#'+ondate_id).attr('disabled','disabled');
+            // $('#'+ondate_id).addClass('hidden');
+            // alert($('#'+ondate_id).find(':input').attr('disabled','disabled'))
+
+        }
+        else if (frq === 'Daily'){
+            $('#'+week_id).find(':input').attr('disabled','disabled')
+            $('#'+ondate_id).find(':input').attr('disabled','disabled')
+            $('#'+week_id).find('select').removeAttr('multiple','multiple')
+            // $('#'+ondate_id).attr('disabled','disabled');
+            // $('#'+ondate_id).addClass('hidden');
+            // alert($('#'+ondate_id).find(':input').attr('disabled','disabled'))
+
+        }
+        else if (frq === "Monthly") { 
+            $('#'+week_id).find(':input').attr('disabled','disabled')
+            $('#'+ondate_id).find(':input').removeAttr('disabled','disabled')
+            $('#'+week_id).find('select').removeAttr('multiple','multiple')
+
+        }
+        else if (frq === 'Weekly'){
+            $('#'+ondate_id).find(':input').removeAttr('disabled','disabled')
+            $('#'+week_id).find(':input').removeAttr('disabled','disabled')
+            $('#'+week_id).find('select').attr('multiple','multiple')
+
+        }
+        else if (frq === 'Fortnightly'){
+            $('#'+ondate_id).find(':input').attr('disabled','disabled')
+            $('#'+week_id).find(':input').removeAttr('disabled','disabled')
+            $('#'+week_id).find('select').removeAttr('multiple','multiple')
+
+        }
+        else{
+            $('#'+week_id).find(':input').removeAttr('disabled','disabled')
+            $('#'+ondate_id).find(':input').removeAttr('disabled','disabled')
+            $('#'+week_id).find('select').removeAttr('multiple','multiple')
+
+        }
+
+
+});
+
+
+//     $('#'+week_id).on('change', function() {
+// });
+
+    $('#'+submit).click(function(){
+
+        // handling qty
+
+        if ($('#'+qty_id).find(':input').val() === null || $('#'+qty_id).find(':input').val() === '' || $('#'+qty_id).find(':input').val() === '0' ){
+            // alert('baaa')
+            $('#'+qty_).text("Please Enter Qty");
+            return false;
+        }else{
+            // alert('baaa22222')
+            $('#'+qty_).text("");
+
+        }
+
+
+        // handling ondate
+        var frq = $('#'+frq_id).find(":selected").text();
+        if (frq === 'Monthly' || frq === 'Weekly'){
+        if ($('#'+ondate_id).find(':input').val() === null || $('#'+ondate_id).find(':input').val() === ''){
+            $('#'+error).text("Please select Date");
+            return false;
+        }
+        else{
+            $('#'+error).text("");
+
+        }
+        }
+        else{
+            $('#'+error).text("");
+
+        }
+
+
+     // console.log($('#'+ondate_id).find(':input').val(),'kkkkkkkkkkkkkkkkkkkkk')
+
+
+
+
+
+
+
+    $.ajax({
+
+        url : '{% url "productsubscribe" %}',
+        type : "POST",
+        data : {
+
+        pck : $('#'+package_id).text(),
+        frq : $('#'+frq_id).find(':input').val(),
+        qty : $('#'+qty_id).find(':input').val(),
+        on_date : $('#'+ondate_id).find(':input').val(),
+        week : $('#'+week_id).find(":selected").text(),
+        // week : $('#'+week_id).find(':input').val(),
+        start_time : $('#'+starttime_id).find(':input').val(),
+        end_time : $('#'+endtime_id).find(':input').val(),
+        // 'csrfmiddlewaretoken': '{{csrf_token}}',
+
+        },
+      dataType: 'json',
+      success: function (data) {
+        alert(data)
+      }
+    });
+
+});
+
+});
+
+
+});
+
+
+
+</script>
+
+<!-- <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+
+
+
+<!-- <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{% static 'theme/plugins/jquery/jquery-ui.css' %}">
+<link rel="stylesheet" href="{% static 'theme/dist/css/style.css' %}">
+<script src="{% static 'theme/plugin/jQuery/jquery.min.js' %}
+"></script>
+<script src="{% static 'theme/plugins/jquery/jquery-ui.min.js' %}"></script>
+ -->
+<script src="https://cdn.jsdelivr.net/npm/timepicker@1.13.16/jquery.timepicker.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/timepicker@1.13.16/jquery.timepicker.min.css"></link >
+<script>
+// $(function() {
+//     $(".dateinput").datepicker();
+// });
+
+// $("table").find("td").each(function() {
+//     $(this).find(":last").datepicker();
+// });
+
+$('.dateinput').each(function() {
+   $(this).datepicker(
+    { dateFormat: 'yy-mm-dd' })
+});
+
+
+$('.timeinput').each(function() {
+   $(this).timepicker()
+});
+
+$('.numberinput').each(function() {
+   // $(this).addCss('py-2').addClass('px-2');
+   $(this).removeClass('form-control');
+   $(this).addClass('make_it_bs4');
+
+});
+
+// $(document).ready(function () { 
+// $('td').on('change', function() {
+//     var id = this.id;
+//     var parts = id.split('-')
+//     var package_id = parts[0] + '-package'
+//     var qty_id = parts[0] + '-qty'
+//     var frq_id = parts[0] + '-frq'
+//     var week_id = parts[0] + '-week'
+//     var ondate_id = parts[0] + '-ondate'
+//     var starttime_id = parts[0] + '-starttime'
+//     var endtime_id = parts[0] + '-endtime'
+//     var submit = parts[0] + '-submit_data'
+
+    // var frq = $('#'+frq_id).find(':input').val();
+    // var qty = $('#'+qty_id).find(':selected').text();
+    // var on_date = $('#'+ondate_id).find(':input').val();
+    // var week = $('#'+week_id).find(":selected").text();
+    // // var week = $('#'+week_id).find(':input').val();
+    // var start_time = $('#'+starttime_id).find(':input').val();
+    // var end_time = $('#'+endtime_id).find(':input').val();
+    
+        // alert($('#'+qty_id).find(':input').val())
+//     $('#'+submit).click(function(){
+
+
+//     // alert(frq+qty+on_date+start_time+end_time+ week+submit+'this is working ')
+
+
+
+
+
+//     $.ajax({
+
+//         url : '{% url "productsubscribe" %}',
+//         type : "POST",
+//         data : {
+
+//         pck : $('#'+package_id).text(),
+//         frq : $('#'+frq_id).find(':input').val(),
+//         qty : $('#'+qty_id).find(':input').val(),
+//         on_date : $('#'+ondate_id).find(':input').val(),
+//         week : $('#'+week_id).find(":selected").text(),
+//         // week : $('#'+week_id).find(':input').val(),
+//         start_time : $('#'+starttime_id).find(':input').val(),
+//         end_time : $('#'+endtime_id).find(':input').val(),
+//         // 'csrfmiddlewaretoken': '{{csrf_token}}',
+
+//         },
+//       dataType: 'json',
+//       success: function (data) {
+//         alert(data)
+//       }
+//     });
+
+// });
+// });
+// });
+
+
+
+</script>
+{% endblock scripts %}
+

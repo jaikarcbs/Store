@@ -27,13 +27,13 @@ from accounts.forms import (CustomerCartDescForm, CustomerCartItemFormSet,
                             UserProfileBillingAddressForm,
                             UserProfileDoctorGSTForm,
                             UserProfileDoctorRegistrationNumberForm,
-                            UserProfileShippingAddressForm, VendorCreationForm)
+                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe)
 # import the logging library
 from cart.models import CartItem
 from catalog.forms import ProductReviewForm
 from catalog.models import (City, IntraStateTax, ProductReview,
                             ProductReviewSummary, StateProvince, Vendor,
-                            VendorAdminUser, VendorProduct, ZipCode,ProductStockRecord,ProductStockSummary)
+                            VendorAdminUser, VendorProduct, ZipCode,ProductStockRecord,ProductStockSummary,Package,Subscription)
 from catalog.views import get_product_reward_points
 from checkout import checkout2
 from checkout.checkout2 import deduct_reward_points
@@ -97,7 +97,7 @@ from .models import (CustomerCart, CustomerCartDesc, CustomerCartItem,
                      CustomerCategoryRewardPoint, CustomerSummary,
                      EmailSubscriber, RegisteredYearCode, UserAddress,
                      UserPreferredVendor, UserProfile, MobileOTP)
-from catalog.models import Country
+from catalog.models import Country,Product
 
 from myutils.decimal_utils import round_decimal
 from checkout.views import paypal_refund_amount
@@ -4934,3 +4934,47 @@ def get_order_item_return_avail_quantity(order,order_item):
         remaining_qt =order_item.quantity
 
     return remaining_qt,item_returned
+
+
+
+
+
+def productsubscribe(request, template_name='accounts/productsubscribe.html'):
+
+    package = Package.objects.all()
+    if not (request.user.is_authenticated):
+        return render(request, '404.html')
+
+    success_url = reverse('productsubscribe')
+    form = ProductSubscribe()
+    if request.method == "POST":
+        user_ = request.user
+        pack = request.POST.get('pck')
+        frequency = request.POST.get('frq')
+        qty = request.POST.get('qty')
+        ondate = request.POST.get('on_date')
+        week = request.POST.get('week')
+        startdate = request.POST.get('start_time')
+        enddate = request.POST.get('end_time')
+        # print(pack,frequency, qty, ondate, week, startdate, enddate,"jjjjjjjjjjjjjjjjjjjjjj")
+        data = Package.objects.get(title=pack)
+        if pack and frequency and qty and ondate and week and startdate and enddate:
+            save_data = Subscription.objects.get_or_create(user = user_ ,package =data ,quantity = qty,frequency =frequency ,
+                        on_date =ondate ,week_days = week,time_st = startdate ,time_end=enddate)
+
+            print(save_data)
+        else:
+            print('some value is missing so i can not save please fix it...')
+
+
+
+
+        form = ProductSubscribe(request.POST)
+
+        if form.is_valid():
+            return HttpResponseRedirect(success_url)
+
+
+    context = {'form':form,'package' : package,'title':"Product Subscribe"}
+    return render(request, template_name,context )
+

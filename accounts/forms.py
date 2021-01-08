@@ -37,6 +37,8 @@ from django.utils.http import urlsafe_base64_encode
 from django.utils.text import capfirst
 from django.utils.translation import gettext, gettext_lazy as _
 
+from catalog.models import Product
+
 UserModel = get_user_model()
 import myutils.postcodes  as postcodes
 api  = postcodes.Api(debug_http=True)
@@ -2473,3 +2475,98 @@ class ContactForm(forms.Form):
                 raise forms.ValidationError("Invalid Postcode")
         return postcode
        
+
+
+class ProductSubscribe(forms.Form):
+
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+
+    FREQUENCY = (
+        (DAILY,"Daily"),
+        (WEEKLY ,"Weekly"),
+        (CUSTOM_DAY ,"Custom weeksdays"),
+        (MONTHLY ,"Monthly"),
+        (FORTNIGHTLY ,"Fortnightly"),
+        # (Multiple_Days ,"Multiple Days"),
+        )
+    WEEKS = (
+        ("Sun" ,"Sunday"),
+        ("Mon" ,"Monday"),
+        ("Tue" ,"Tuesday"),
+        ("Wed" ,"Wednesday"),
+        ("Thu" ,"Thursday"),
+        ("Fri" ,"Friday"),
+        ("Sat" ,"Saturday")
+        )
+    product = forms.ModelChoiceField(queryset=Product.objects.all())
+    qty = forms.IntegerField(min_value=0,max_value=12, required=False)
+    frequency = forms.ChoiceField(choices = FREQUENCY)
+    ondate = forms.DateField(required=False)
+    startdate = forms.DateTimeField(required=False)
+    enddate = forms.DateTimeField(required=False)
+    weekdays = forms.ChoiceField(choices = WEEKS)
+
+
+
+    def __init__(self, *args, **kwargs):
+        super(ProductSubscribe, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.fields['product'].label = ""
+        self.fields['qty'].label = ""
+        self.fields['frequency'].label = ""
+        self.fields['ondate'].label = ""
+        self.fields['startdate'].label = ""
+        self.fields['enddate'].label = ""
+        self.fields['weekdays'].label = ""
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+
+            Div(
+
+                Div('product', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('qty', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('frequency', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('ondate', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('startdate', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            
+            Div(
+
+                Div('enddate', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('weekdays', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+
+        )
