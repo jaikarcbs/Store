@@ -987,7 +987,10 @@ class VendorProduct(TimeStampedModel):
         if ECOMM_COUNTRY == "UK":
             return "%s-%s" % (self.product, self.vendor)
         else:
-            return "%s-%s" % (self.product, self.product.brand_info)
+            if PRODUCT_UNIQUE == "PROD_ID":
+                return "%s  %s-%s" % (self.product.prod_id, self.product, self.product.brand_info)
+            else:
+                return "%s-%s" % (self.product, self.product.brand_info)
         # return "%s-%s" % (self.product, self.vendor)
 
     def get_title(self):
@@ -3125,6 +3128,22 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
             products_list.append("%s by %s" %(v.product.title, v.product.brand_info.title))
         return products_list
 
+    def get_product_pids(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append(v.product.prod_id)
+        return products_list
+
+    def get_product_name_pids(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append("%s  %s" %(v.product.prod_id, v.product.title))
+        return products_list
+
     def __str__(self):
         return self.title
 
@@ -3164,7 +3183,9 @@ class Subscription(TimeStampedModel):
     def get_weekdays(self):
         # convert to list from string and read each value and assign to a list and send
         weekdays_string = self.week_days
-        weekdays_list = list(weekdays_string.split(",")) 
+        weekdays_list = []
+        if weekdays_string:
+            weekdays_list = list(weekdays_string.split(",")) 
         return weekdays_list 
 
     class Meta:
