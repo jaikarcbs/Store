@@ -62,7 +62,17 @@ def run():
 
 
     print("list to store admin to prepare-----------------")
+    list_to_prepare = []
     for prod, list_for_counts in prepare_package_dict.items():
         print(prod, len(list_for_counts))
+        list_to_prepare.append((prod,len(list_for_counts) ))
 
+    # email = User.objects.get(username=username).email
+    context =  {'username': "username", 'list_to_prepare':list_to_prepare }
+
+    try:
+        send_mail_util('mailers/admin_subscription.html', "Convertion of Subscription to order Notification", ["ashwinkumarmr11@gmail.com"], None, context)
+        print("mail sent")
+    except Exception as e:
+        print("error while sending account confirmation mail to vendor", e)
    
