@@ -4,6 +4,10 @@ from datetime import datetime
 from facetednav import facetednav2
 from facetednav.models import SyncSummary
 
+import datetime
+from catalog.models import Subscription
+import collections
+
 
 # from django.core.mail import send_mail
 # from django.core.mail.message import EmailMessage
@@ -220,4 +224,154 @@ def sitemap_cron():
         print("generated sitemap.")
     except Exception as e:
         logger.exception("Error while generating sitemap.")
-   
+
+
+
+# def serve_subscriptions():
+#     '''
+#     get all users who subscribed
+#     get packages for each users
+#     construct a list for each user packages
+#     check for its created date 
+#     check for frequency and what are the packages are there to serve tomorrow.
+
+#     pickup packages and create orders for those packages
+
+
+#     '''
+#     print(datetime.date.today(), "checking subscriptions now-------------")
+#     subs = Subscription.objects.filter(package__is_active = True)
+#     today = datetime.date.today()
+    
+#     tomo_package_list = []
+#     tomo_date = today + datetime.timedelta(days = 1)
+#     tom_day = tomo_date.strftime("%a")[:2]
+#     tom_day = tom_day.lower()
+#     sub_package_dict = collections.defaultdict(list)
+#     prepare_package_dict = collections.defaultdict(list)
+#     for sub in subs:
+
+#         if sub.frequency == "daily":
+#             sub_package_dict[sub.user.username].append(sub.package)
+#             tomo_package_list.append(sub.package)
+#         elif (sub.frequency == "weekly" or sub.frequency == "custom_week") and tom_day in sub.get_weekdays():
+#             tomo_package_list.append(sub.package)
+#             sub_package_dict[sub.user.username].append(sub.package)
+#         elif sub.frequency == "monthly" and tomo_date == sub.on_date:
+#             tomo_package_list.append(sub.package)
+#             sub_package_dict[sub.user.username].append(sub.package)
+#         else:
+#             if sub.on_date:
+#                 date_diff = tomo_date - sub.on_date
+#                 is_mid_date = date_diff.days % 15
+#                 if is_mid_date == 0:
+#                     sub_package_dict[sub.user.username].append(sub.package)
+#                     tomo_package_list.append(sub.package)
+
+#     print("create order from these package information")
+#     for username , sub_packages in sub_package_dict.items():
+#         print(username)
+#         print("------------------------------------------")
+#         for idx,sub_package in enumerate(sub_packages):
+#             idx_str = "%s)" %idx
+#             print("    ", idx_str, sub_package)
+            
+#             for index, prod_id in enumerate(sub_package.get_product_name_pids()):
+#                 index_str = "%s)" %index
+#                 prepare_package_dict[prod_id].append(1)
+#                 print("        ", index_str, prod_id)
+
+#     print("list to store admin to prepare-----------------")
+#     for prod, list_for_counts in prepare_package_dict.items():
+#         print(prod, len(list_for_counts))
+
+
+    # send mail to both customer and store and create order with payment method as cod and apply discount percentage as our package discount percent
+    # form_dict.update(addr_form.cleaned_data)
+    # form_dict.update(payment_method_form.cleaned_data)
+    # form_dict["billing_state"] = state_province.iso_code
+    # form_dict["billing_state_back"] = state_province
+    # form_dict["shipping_state"] = state_province.iso_code
+    #                 form_dict["shipping_state_back"] = state_province
+    # form_dict['delivery_option'] = None
+    # form_dict["ship_serv_point"]= form_dict.get("ship_serv_point").id
+    # checkout_form = CheckoutForm(form_dict)
+    # response = checkout2.process_2(request, form_dict) 
+    # 
+
+
+    
+
+# shipping_address_id
+# billing_address_id
+
+
+# 'email',
+#             'phone',
+#             'gst_no',
+#             'ship_to_serv_point',
+#             'ship_serv_point',
+#             'shipping_name',
+#             'shipping_address_1',
+#             'shipping_address_2',
+#             'shipping_city_name',
+#             'shipping_city',
+#             'shipping_state',
+#             'shipping_country',
+#             'shipping_zip',
+#             'billing_phone_no',
+#             'shipping_phone_no',
+#             'coupon_code',
+#             'billing_address_same_as_shipping_address',
+#             'billing_name',
+#             'billing_address_1',
+#             'billing_address_2',
+#             'billing_city_name',
+#             'billing_city',
+#             'billing_state',
+#             'billing_country',
+#             'billing_zip',
+#             'shipping_county',
+#             'billing_county',
+
+# shipping_state
+# total
+# del_charge
+# total_cash_on_delivery_charges
+# payment_method
+# can_avail_credit
+# avail_credit
+# cod_applicable
+# can_redeem_reward_points
+# redeem_reward_points
+# redeemed_reward_points
+
+# availed_credit_amount
+# balance_payable_by_payment_method
+# delivery_option
+# payment_method
+# total
+# del_charge
+# availed_credit_amount
+# redeemed_reward_points
+# redeem_reward_points
+# redeemed_reward_points
+# del_charge
+# delivery_option
+# total_cash_on_delivery_charges
+# balance_payable_by_payment_method
+# can_avail_credit
+# can_redeem_reward_points
+# cod_applicable
+# shipping_state
+# avail_credit
+# availed_credit_amount
+# redeem_reward_points
+# redeemed_reward_points
+
+"""
+create order and do delivery
+completion of subscription screen
+
+
+"""

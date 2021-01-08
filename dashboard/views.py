@@ -23,7 +23,7 @@ from catalog.models import (AttributeOption, Brand, Category, HsnCode,
                             PayableToVendorDetail, Product, ProductAttribute,
                             ProductCategories, ProductVariationAttribute,
                             StateProvince, Taxclass, Vendor, VendorAdminUser,
-                            VendorProduct,DeliveryOption,VendorZipCode,VendorShippingChargesGroup,ShippingChargesSlab,FreeShippingOrderValue,VenFreeShpOrdVal,Picture,Package)
+                            VendorProduct,DeliveryOption,VendorZipCode,VendorShippingChargesGroup,ShippingChargesSlab,FreeShippingOrderValue,VenFreeShpOrdVal,Picture,Package,Subscription)
 # from django.core.context_processors import csrf
 from catalog.views import get_product_reward_points
 from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
@@ -9561,4 +9561,9 @@ def delete_vendor_package(request,pk,vendor_slug):
     messages.error(request,"Successfully Deleted Package ")
     return HttpResponseRedirect(success_url)
 
+def super_admin_dashboard_subscribe(request, template_name='dashboard/super_admin_dashboard_subscribe.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
 
+    sub_qs = Subscription.objects.all()
+    return render(request, template_name, locals())

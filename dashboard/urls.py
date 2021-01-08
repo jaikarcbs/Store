@@ -379,6 +379,9 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/package/(?P<pk>\d+)/$', views.edit_vendor_package, {}, 'vendor_dashboard_packages_edit'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/package/(?P<pk>\d+)/delete/$', views.delete_vendor_package, {}, 'vendor_dashboard_packages_delete'),
 
+    url(r'^super_admin_dashboard_subscribe/$', views.super_admin_dashboard_subscribe, {}, 'subscription_list'),
+
+
 
 ]
 
