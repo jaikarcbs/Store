@@ -6,7 +6,7 @@ from django import forms
 from phonenumbers import NumberParseException
 
 from accounts.models import UserProfile, CustomerCartDesc, UserAddress
-from catalog.models import Vendor, StateProvince, City, ZipCode, Country,VendorZipCode
+from catalog.models import Vendor, StateProvince, City, ZipCode, Country,VendorZipCode,Subscription,Package
 from django.contrib.auth.models import User
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit, Div, Field, HTML
@@ -2486,6 +2486,7 @@ class ProductSubscribe(forms.Form):
     MONTHLY = 'monthly'
 
     FREQUENCY = (
+        ('----------',"----------"),
         (DAILY,"Daily"),
         (WEEKLY ,"Weekly"),
         (CUSTOM_DAY ,"Custom weeksdays"),
@@ -2494,6 +2495,7 @@ class ProductSubscribe(forms.Form):
         # (Multiple_Days ,"Multiple Days"),
         )
     WEEKS = (
+        ("----------" ,"----------"),
         ("Sun" ,"Sunday"),
         ("Mon" ,"Monday"),
         ("Tue" ,"Tuesday"),
@@ -2503,12 +2505,14 @@ class ProductSubscribe(forms.Form):
         ("Sat" ,"Saturday")
         )
     product = forms.ModelChoiceField(queryset=Product.objects.all())
+    package = forms.ModelChoiceField(queryset=Package.objects.all())
     qty = forms.IntegerField(min_value=0,max_value=12, required=False)
     frequency = forms.ChoiceField(choices = FREQUENCY)
     ondate = forms.DateField(required=False)
     startdate = forms.DateTimeField(required=False)
     enddate = forms.DateTimeField(required=False)
     weekdays = forms.ChoiceField(choices = WEEKS)
+    active = forms.BooleanField(required=False)
 
 
 
@@ -2516,12 +2520,13 @@ class ProductSubscribe(forms.Form):
         super(ProductSubscribe, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.fields['product'].label = ""
-        self.fields['qty'].label = ""
-        self.fields['frequency'].label = ""
-        self.fields['ondate'].label = ""
-        self.fields['startdate'].label = ""
-        self.fields['enddate'].label = ""
-        self.fields['weekdays'].label = ""
+        self.fields['qty'].label = "Qty"
+        self.fields['frequency'].label = "Frequency"
+        self.fields['ondate'].label = "Ondate"
+        self.fields['startdate'].label = "Start Time"
+        self.fields['enddate'].label = "End Time"
+        self.fields['weekdays'].label = "Weekdays"
+        self.fields['active'].label = "Active"
         self.helper.form_tag = False
         self.helper.layout = Layout(
 
@@ -2568,5 +2573,46 @@ class ProductSubscribe(forms.Form):
 
                 css_class='row'
             ),
+            Div(
+
+                Div('active', css_class="col-md-6"),
+
+                css_class='row'
+            ),
 
         )
+
+
+
+class SubscriptionForm(forms.ModelForm):
+    def __init__(self,*args,**kwargs):
+        super(SubscriptionForm,self).__init__(*args,**kwargs)
+        self.helper = FormHelper()
+        self.helper.from_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('package'), css_class='col-md-6'),
+                Div(Field('quantity'), css_class='col-md-6'),
+                css_class='row'
+                ),
+            Div(
+                Div(Field('active'), css_class='col-md-6'),
+                Div(Field('frequency'), css_class='col-md-6'),
+                css_class='row'
+                ),
+            Div(
+                Div(Field('on_date'), css_class='col-md-6'),
+                Div(Field('week_days'), css_class='col-md-6'),
+                css_class='row'
+                ),
+            Div(
+                Div(Field('time_st'), css_class='col-md-6'),
+                Div(Field('time_end'), css_class='col-md-6'),
+                css_class='row'
+                ),
+            )
+    class Meta:
+        model = Subscription
+        fields = ('package','quantity','active','frequency','on_date','week_days','time_st','time_end')
+
