@@ -4943,24 +4943,37 @@ def Convert(tup, di):
         val.append(value)
     return val
       
+def returnNotMatches(a, b):
+    return [x for x in a if x not in b]
 
 def productsubscribe(request, template_name='accounts/productsubscribe.html'):
 
     # if (request.user.is_authenticated):
     #     return render(request, '404.html')
+    package_dict = {}
+    package_ = []
 
     package = Package.objects.all()
+    for pack in package:
+        package_.append(pack.title)
+        package_dict[pack.id] = pack.title
+
+    sub_ = []
     sub = Subscription.objects.all()
+    for su in sub:
+        sub_.append(su.package.title)
 
-    data = Subscription.FREQ_CHOICES
-    tup = list(data)
+    none_match = returnNotMatches(package_, sub_)
+    print(none_match, "oooooooooooooooo")
+    # data = Subscription.FREQ_CHOICES
+    # tup = list(data)
 
-    data_2 = ProductSubscribe.WEEKS
-    tup_ = list(data_2)
-    dic = {}
-    dic_ = {}
-    weeks = Convert(tup_, dic_)
-    orig = Convert(tup, dic)
+    # data_2 = ProductSubscribe.WEEKS
+    # tup_ = list(data_2)
+    # dic = {}
+    # dic_ = {}
+    # weeks = Convert(tup_, dic_)
+    # orig = Convert(tup, dic)
 
     success_url = reverse('productsubscribe')
     form = ProductSubscribe()
@@ -4999,7 +5012,7 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
             return HttpResponseRedirect(success_url)
 
 
-    context = {'form':form,'package' : package,'orig': orig ,'sub' : sub,'weeks':weeks, 'title':"Product Subscribe"}
+    context = {'form':form,'package' : package_,'sub' : sub,'none_match' : none_match,'package_dict':package_dict,'title':"Product Subscribe"}
     return render(request, template_name,context )
 
 
@@ -5087,9 +5100,11 @@ def subscription_list(request, template_name='subscription_list.html'):
 
 
 
-def add_subscription(request, template_name='accomodationpricing_form.html'):
-    if not (request.user.is_authenticated):
-        return render(request, '404.html')
+def add_subscription(request, template_name='accounts/add_subscription.html'):
+    # print(value,"value")
+    # if not (request.user.is_authenticated):
+    #     return render(request, '404.html')
+    print(request.POST)
     success_url = reverse('productsubscribe')
     accompri = Subscription.objects.all()
     if request.method == 'POST':

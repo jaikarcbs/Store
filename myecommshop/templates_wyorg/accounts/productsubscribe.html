@@ -199,7 +199,7 @@
                             <ul class="messages list-unstyled" id="messages">
                                 {% for message in messages %}
                                 {% if message.tags == "info" or message.tags == "debug" %}
-                                <div class="d-box d-alert d-alert-info d-spacing-small">
+                                <div class="d-box d-alert alert-info d-spacing-small">
                                     <div class="d-box-inner d-alert-container">
                                         <h4 class="d-alert-heading">{{ message }}</h4>
                                         <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
@@ -208,7 +208,7 @@
                                 </div>
                                 {% endif %}
                                 {% if message.tags == "error" %}
-                                <div class="d-box d-alert d-alert-error d-spacing-small">
+                                <div class="d-box d-alert alert-error d-spacing-small">
                                     <div class="d-box-inner d-alert-container">
                                         <h4 class="d-alert-heading">{{ message }}</h4>
                                         <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
@@ -217,7 +217,7 @@
                                 </div>
                                 {% endif %}
                                 {% if message.tags == "warning" %}
-                                <div class="d-box d-alert d-alert-warning d-spacing-small">
+                                <div class="d-box d-alert alert-warning d-spacing-small">
                                     <div class="d-box-inner d-alert-container">
                                         <h4 class="d-alert-heading">{{ message }}</h4>
                                         <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
@@ -226,7 +226,7 @@
                                 </div>
                                 {% endif %}
                                 {% if message.tags == "success" %}
-                                <div class="d-box d-alert d-alert-success d-spacing-small">
+                                <div class="d-box d-alert alert-success d-spacing-small">
                                     <div class="d-box-inner d-alert-container">
                                         <h4 class="d-alert-heading">{{ message }}</h4>
                                         <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
@@ -248,7 +248,6 @@
                     </div>
                 </div>
 
-
                         <div class="row">
                             <div class="col-md-12 col-sm-12">
                                  <div id="saved_profile_ship_addr" class="card ship_address_card mb-3 selected font_size_14">
@@ -256,7 +255,12 @@
                                         <h4>Note:</h4>
                                     </div>
                                 </div>
+                                    <div class="mb-3">
+                                            <a id="{{su.id}}" class="btn btn_green" 
+                            href="{% url 'add_subscription' %}">Add Subscription</a>
+                                </div>
                             </div>
+
                             {% for su in sub %}
                             <div class="col-md-6 col-sm-6">
                                 <div id="saved_profile_ship_addr" class="card ship_address_card mb-3 selected font_size_14">
@@ -282,6 +286,35 @@
                                 </div>
                             </div>
                             {% endfor %}
+
+
+                            {% for pack in none_match %}
+                                <div class="col-md-6 col-sm-6">
+                                    <div id="saved_profile_ship_addr" class="card ship_address_card mb-3 selected font_size_14">
+                                        <div class="card-body">
+                                            <p>{{pack}}</p>
+                         <!--                    {{package_dict}}
+                                            {% for pa,value in package_dict.items %}
+                                            {% if pack in value %}
+                                            {{value}}
+                                            {% endif %} -->
+
+                                            <!-- {{pa}}{{ value}} -->
+                                            <!-- {% endfor %} -->
+                                            <!-- res = [key for key, val in package_dict.items() if pack in value]  -->
+                                            <!-- {{res}} -->
+                                            <p>This Package haven't Subscribe, Yet.</p>
+                                           
+                                            <p>
+                                               
+                               
+                                <a id="{{su.id}}" class="btn btn-outline-success"
+                                href="{% url 'add_subscription'  %}">Add Package</a>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
                         </div>
 
 
