@@ -5116,8 +5116,22 @@ def edit_subscription_(request,pk, template_name='accounts/subscription_form.htm
         print(request.POST,"555555555555555555555555555555555555")
         form = SubscriptionForm(request.POST, instance=instance)
         if form.is_valid():
+            week_days = form.cleaned_data.get('week_days')
+            # print(week_days, type(week_days), "www")
+            str_week = ""
+            for week in week_days:
+                if str_week:
+                    str_week = "%s," %str_week
+                # str_week += week
+                str_week = "%s%s" %(str_week,week)
+
+            curr_weekdays = ",".join(week_days)
+            # print(curr_weekdays, type(curr_weekdays))
             with transaction.atomic():
                 form.save()
+                form.week_days = str_week
+                form.save()
+                # print(form.week_days)
             return HttpResponseRedirect(success_url)
     else:
         form = SubscriptionForm(instance=instance)

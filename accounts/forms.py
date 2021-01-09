@@ -2623,8 +2623,12 @@ class SubscriptionForm(forms.ModelForm):
                 # print("custom_day")
                 self.fields['week_days'] = forms.MultipleChoiceField(choices = WEEKS)
 
-            initial = [i for i in obj.week_days.split(',')]
-            print(initial)
+            week_str = obj.week_days
+            week_str = week_str[:-1]
+            week_str = week_str[1:]
+            week_str = week_str.replace(" ","")
+            week_str = week_str.replace("'","")
+            initial = [i for i in week_str.split(',')]
             self.initial['week_days'] = initial
         self.helper.layout = Layout(
             Div(
