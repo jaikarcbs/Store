@@ -4954,17 +4954,35 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
     package_ = []
 
     package = Package.objects.all()
+
     for pack in package:
         package_.append(pack.title)
-        package_dict[pack.id] = pack.title
+        package_dict[pack.id] = pack
 
     sub_ = []
+    sub_dic = []
     sub = Subscription.objects.all()
     for su in sub:
+        sub_dic.append(su.package.id)
         sub_.append(su.package.title)
+
+    package_list = []
+
+    for id, pack in package_dict.items():
+        if id not in sub_dic:
+            package_list.append(pack)
 
     none_match = returnNotMatches(package_, sub_)
     print(none_match, "oooooooooooooooo")
+
+    print(package_list, "package")
+
+
+
+    # for pa in package_dict.items():
+    #     for su in sub_:
+    #         print(pa,"dict")
+    #         if 
     # data = Subscription.FREQ_CHOICES
     # tup = list(data)
 
@@ -5012,7 +5030,7 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
             return HttpResponseRedirect(success_url)
 
 
-    context = {'form':form,'package' : package_,'sub' : sub,'none_match' : none_match,'package_dict':package_dict,'title':"Product Subscribe"}
+    context = {'form':form,'package' : package_,'sub' : sub,'package_list' : package_list,'package_dict':package_dict,'title':"Product Subscribe"}
     return render(request, template_name,context )
 
 
@@ -5100,10 +5118,11 @@ def subscription_list(request, template_name='subscription_list.html'):
 
 
 
-def add_subscription(request, template_name='accounts/add_subscription.html'):
+def add_subscription(request,package_id,template_name='accounts/add_subscription.html'):
     # print(value,"value")
     # if not (request.user.is_authenticated):
     #     return render(request, '404.html')
+    print(package_id,'kkkkkkkkkkkkkkkk')
     print(request.POST)
     success_url = reverse('productsubscribe')
     accompri = Subscription.objects.all()
@@ -5114,7 +5133,7 @@ def add_subscription(request, template_name='accounts/add_subscription.html'):
                 form.save()
             return HttpResponseRedirect(success_url)
     else:
-        form = SubscriptionForm()
+        form = SubscriptionForm(initial={'package':package_id})
     context = {'accompri' : accompri, 'form' : form, 'title' : 'Add Subscription'}
     return render(request, template_name, context)
 

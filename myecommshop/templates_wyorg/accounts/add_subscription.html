@@ -247,7 +247,7 @@
                         {% endif %}
                     </div>
                 </div>
-                <h5><strong> Update Subscription </strong></h5>
+                <h5><strong> Add Subscription </strong></h5>
                         <hr> <div class="card border-0 shadow col-md-8  offset-md-2">
                             <div class="card-body">
                                  {% comment %}
@@ -276,10 +276,10 @@
                           <div class="container mb-5">
                <div class="row">
                     <div class="col-md-6">
-               {{ form.quantity|as_crispy_field}}
+               {{ form.package|as_crispy_field}}
                </div>
                     <div class="col-md-6">
-               {{ form.package|as_crispy_field}}
+               {{ form.quantity|as_crispy_field}}
                </div>
 
                 <div class="col-md-6">
@@ -298,7 +298,6 @@
                {{ form.week_days|as_crispy_field}}
                 </div>
                 <div class="col-md-6">
-               {{ form1.weekdays|as_crispy_field}}
                 </div>
                 <div class="col-md-6">
                {{ form.active|as_crispy_field}}
@@ -308,37 +307,8 @@
 
                             {% comment %}
                             {% crispy form %}
+    
                                 
-               <div class="row">
-                    <div class="col-md-6">
-               {{ form1.package|as_crispy_field}}
-                <!-- package -->
-               </div>
-
-                    <div class="col-md-6">
-               {{ form1.qty|as_crispy_field}}
-               </div>
-
-                <div class="col-md-6">
-               {{ form1.frequency|as_crispy_field}}
-                </div>
-                    <div class="col-md-6">
-               {{ form1.ondate|as_crispy_field}}
-                </div>
-                    <div class="col-md-6">
-               {{ form1.startdate|as_crispy_field}}
-                </div>
-                    <div class="col-md-6">
-               {{ form1.enddate|as_crispy_field}}
-                </div>
-                <div class="col-md-6">
-               {{ form1.weekdays|as_crispy_field}}
-                </div>
-                <div class="col-md-6">
-               {{ form1.active|as_crispy_field}}
-                    <!-- Active :<input type="checkbox" name=""> -->
-                </div>
-                </div>
                             {% endcomment %}
 
 
@@ -447,7 +417,9 @@ $('#id_frequency').on('change', function() {
 
 });
 
-
+$(document).ready(function () { 
+$('#id_package').attr('disabled','disabled')
+});
 // id_startdate
 // id_enddate
 // id_ondate

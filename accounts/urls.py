@@ -120,7 +120,7 @@ url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailVa
 
 
     url(r'^subscription_list/$',views.subscription_list, name='subscription_list'),
-    url(r'^add_subscription/add/$',views.add_subscription, name='add_subscription'),
+    url(r'^add_subscription/(?P<package_id>[-\d]+)/add/$',views.add_subscription, name='add_subscription'),
     url(r'^subscription/(?P<pk>[-\d]+)/edit$',edit_subscription_, name='edit_subscription_'),
     # (?# url(r'^custom_cart_opt1/(?P<delete_id>[-\w]+)/delete$',views.custom_cart_opt1_delete, name='custom_cart_opt1_delete'),)
 
