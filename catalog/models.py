@@ -3144,8 +3144,94 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
             products_list.append("%s  %s" %(v.product.prod_id, v.product.title))
         return products_list
 
+    def get_products_qs(self):
+        prod_ids_list = self.get_prod_ids()
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        
+        return vps
+
     def __str__(self):
         return self.title
+
+    def get_pkg_product(self, p_id):
+        vp = VendorProduct.objects.get(id=p_id)
+        return vp
+
+    def get_price_excl_tax_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+
+        return vp.get_price_excl_tax()
+
+    def get_discount_percent_pkg(self, p_id):
+        if self.discount_percent > 0:
+            return self.discount_percent
+        else:
+            vp = self.get_pkg_product(p_id)
+            return vp.get_discount_percent()
+
+    def get_discounted_price_pkg(self, p_id):
+
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+        if self.discount_percent > 0:
+            price = vp.get_price_excl_tax()
+            return  round_decimal(
+                price - (price * self.get_discount_percent_pkg() / decimal.Decimal(100))
+            )
+        else:
+            return vp.get_discounted_price_excl_tax()
+
+    def get_tax_amount_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+        return vp.get_tax_amount(qty)
+
+    def get_item_total_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        price = vp.get_price()
+        return round_decimal(qty * price)
+
+    def get_total_weight_in_grams_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        return round_decimal(vp.product.weight_in_grams * qty)
+
+    def get_universal_product_sku_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        return vp.product.get_universal_product_sku()
+
+    def get_vendor_sku_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        return vp.get_vendor_sku()
+
+    def get_hsn_code_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        return vp.product.get_hsn_code()
+
+    def get_hsn_code_title_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        if vp.product.hsn_code:
+            return vp.product.hsn_code.title
+        return None
+
+    def get_tax_amount_split_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+        return vp.get_tax_split(qty)
+
+
+    def get_discounted_price_pkg_item(self, p_id, qty):
+        disc_price = self.get_discounted_price_pkg(p_id)
+        return disc_price * qty
+
+
+    
+
+
+
+
+   
+
 
 
 class Subscription(TimeStampedModel):
