@@ -4959,23 +4959,24 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
         package_.append(pack.title)
         package_dict[pack.id] = pack
 
-    sub_ = []
-    sub_dic = []
+    # sub_ = []
+    # sub_dic = []
     sub = Subscription.objects.all()
-    for su in sub:
-        sub_dic.append(su.package.id)
-        sub_.append(su.package.title)
+    # for su in sub:
+    #     print(su.package.id, 'kkkkkkkkkkkkkkkkkkkkkkkkkk')
+    #     sub_dic.append(su.package.id)
+    #     sub_.append(su.package.title)
 
-    package_list = []
+    # package_list = []
 
-    for id, pack in package_dict.items():
-        if id not in sub_dic:
-            package_list.append(pack)
+    # for id, pack in package_dict.items():
+    #     if id not in sub_dic:
+    #         package_list.append(pack)
 
-    none_match = returnNotMatches(package_, sub_)
-    print(none_match, "oooooooooooooooo")
+    # none_match = returnNotMatches(package_, sub_)
+    # print(none_match, "oooooooooooooooo")
 
-    print(package_list, "package")
+    # print(package_list, "package")
 
 
 
@@ -4998,12 +4999,12 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
     if request.method == "POST":
         print(request.POST)
         user_ = request.user
-        resort_name = request.POST.get('qty')
+        qty = request.POST.get('qty')
         # check_in_date = request.POST.get('dpd1')
         # check_out_date = request.POST.get('dpd2')
         # adult = request.POST.get('adult_value')
         # children = request.POST.get('child_value')
-        print(resort_name,'resort_name')
+        print(qty,'qty')
         # pack = request.POST.get('pck')
         # frequency = request.POST.get('frq')
         # qty = request.POST.get('qty')
@@ -5030,7 +5031,7 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
             return HttpResponseRedirect(success_url)
 
 
-    context = {'form':form,'package' : package_,'sub' : sub,'package_list' : package_list,'package_dict':package_dict,'title':"Product Subscribe"}
+    context = {'form':form,'sub' : sub,'package_dict':package_dict,'title':"Product Subscribe"}
     return render(request, template_name,context )
 
 
@@ -5082,23 +5083,6 @@ def subscription_active_deactive(request, pk, value):
         print('successfully unsubscribe')
 
     return HttpResponseRedirect(success_url)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5182,3 +5166,46 @@ def delete_subscription(request, pk):
     messages.error(request, "Successfully Deleted Subscription")
     return HttpResponseRedirect(success_url)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def basket_landing_page(request,template_name='tags/basket_landing_page.html'):
+    # basket = 'basket'
+    # context = {'basket' : basket}
+    pack = Package.objects.all()
+
+
+    context = {'pack' : pack}
+    return render(request, template_name, context)
+
+
+
+def add_basket_subscription(request,package_id,template_name='accounts/add_basket_subscription.html'):
+    print(request.POST)
+    success_url = reverse('basket_landing_page')
+    accompri = Subscription.objects.all()
+    if request.method == 'POST':
+        form = SubscriptionForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm(initial={'package':package_id})
+    context = {'accompri' : accompri, 'form' : form, 'title' : 'Add Subscription'}
+    return render(request, template_name, context)

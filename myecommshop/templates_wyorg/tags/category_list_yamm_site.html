@@ -551,6 +551,10 @@ color: #afb1b8;
                 <a class="nav-link dropdown-toggle"  aria-haspopup="true" aria-expanded="false"><strong style="color: black;">Categories</strong></a>
                 <div class="dropdown-menu megamenu shadow"  aria-labelledby="dropdown01">
                     <ul class="sub-menu font_size_14 list_no_style main_ul">
+                        {% if package %}
+                        <li class="main_li" style="padding-left: 5px;">
+                            <a href="{% url 'basket_landing_page' %}"  style="color: green;">Basket </a> </li>
+                            {% endif %}
                         {% for node in cats_tree %}
                             {% if node.has_stock %}
                                 <li class="main_li" style="padding-left: 5px;">
