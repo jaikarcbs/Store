@@ -1,0 +1,475 @@
+{% extends "landing_page_base2.html" %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+{% endcomment %}
+    
+{% endblock menu %}
+
+{% block inline_css_style %}
+    .prodTitle {
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    }
+
+.badge {
+    padding: 10px !important;
+}
+
+.profile_links tr td a {
+    color: inherit;
+}
+.make_it_bs4{
+    border-radius: 5px;
+    border: 1px solid gainsboro;
+    height: 37px;
+}
+
+.fix_qty{
+    width: 37px;
+}
+
+.fix_frq{
+    width: 166px;
+}
+.fix_ondate{
+    width: 85px;
+}
+
+.fix_time{
+    width: 87px !important;
+    padding-left: 14px;
+}
+{% endblock inline_css_style %}
+
+
+<style type="text/css">
+</style>
+
+{% block content_body %}
+
+<div class="container">  
+    <nav class="breadcrumb breadcrumb_ecom font_size_14 ">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'productsubscribe' %}"><span>Subscription</span> </a>
+        <!-- <span class="breadcrumb-item active">Subscription</span> -->
+    </nav>
+</div>
+
+<div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+    <div class="d-row">
+
+
+<div class="container-fluid mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-3 col-sm-3 d-none d-xl-block d-lg-block d-md-block">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_subs" class="nav-link font_size_14 active"  href="{% url 'productsubscribe' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUBSCRIPTION
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-3 col-sm-3 d-block d-sm-none">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_subs" class="nav-link font_size_14 active"  href="{% url 'productsubscribe' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUBSCRIPTION
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-sm-12 d-none d-sm-block d-md-none">
+              <div class="container-fluid ">
+               <table class="table table-borderless">
+                <tbody class="profile_links">
+                  <tr class="nav-item d-flex justify-content-between">
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_user.svg"></p>
+                      <p class=""><a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}">PROFILE</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_address.svg"></p>
+                      <p class=""><a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">ADDRESS
+                      </a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img class="profile_icon" src="/static/dist/images/icon_orders.svg"></p>
+                      <p><a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">ORDERS</a></p>
+                    </td>
+                  </tr>
+                  <tr class="nav-item d-flex justify-content-between">
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_wishlist.svg"></p>
+                      <p><a id="profile_wishlist" class="nav-link font_size_14" href="{% url 'wishlist' %}">WISHLIST</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_wallet.svg"></p>
+                      <p><a id="profile_cards_n_subs" class="nav-link font_size_14" href="{% url 'reward_points' %}" >REWARD POINT</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_support.svg"></p>
+                      <p><a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">SUPPORT</a></p>
+                    </td>
+                  </tr>
+                </tbody>
+               </table>
+             </div>
+            </div>
+            <div class="col-md-9 col-sm-9 shadow d-none d-xl-block d-lg-block d-md-block">
+
+            <div class="d-section">
+                <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+                    <div class="d-row d-col-padding">
+                        {% if messages %}
+                        <div class="d-span12">
+                            <ul class="messages list-unstyled" id="messages">
+                                {% for message in messages %}
+                                {% if message.tags == "info" or message.tags == "debug" %}
+                                <div class="d-box d-alert d-alert-info d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "error" %}
+                                <div class="d-box d-alert d-alert-error d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "warning" %}
+                                <div class="d-box d-alert d-alert-warning d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "success" %}
+                                <div class="d-box d-alert d-alert-success d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </ul>
+                            <div id="message">
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="d-span12">
+                            <ul class="messages list-unstyled" id="messages">
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <h5><strong> Update Subscription </strong></h5>
+                        <hr> <div class="card border-0 shadow col-md-8  offset-md-2">
+                            <div class="card-body">
+                                 {% comment %}
+                                    <form method="post"
+                                          action="">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="NEW_ADDRESS">
+                                        <div class="d-row">
+
+                                        {% crispy form %}
+
+
+                                        </div>
+                                        <div class="text-center">
+                                            <!-- <input type="submit" value="Save" class="btn btn_orange"> -->
+                                       <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Save">
+                                       </div>
+                                    </form>
+                                 {% endcomment %}
+
+
+
+
+                <form method="post" action="" enctype="multipart/form-data" >
+                           {% csrf_token %}
+                          <div class="container mb-5">
+{% comment %}
+               <div class="row">
+                    <div class="col-md-6">
+               {{ form.quantity|as_crispy_field}}
+               </div>
+                    <div class="col-md-6">
+               {{ form.package|as_crispy_field}}
+               </div>
+
+                <div class="col-md-6">
+               {{ form.frequency|as_crispy_field}}
+                </div>
+                    <div class="col-md-6">
+               {{ form.on_date|as_crispy_field}}
+                </div>
+                    <div class="col-md-6">
+               {{ form.time_st|as_crispy_field}}
+                </div>
+                    <div class="col-md-6">
+               {{ form.time_end|as_crispy_field}}
+                </div>
+                <div class="col-md-6">
+               {{ form.week_days|as_crispy_field}}
+                </div>
+                <div class="col-md-6">
+               {{ form1.weekdays|as_crispy_field}}
+                </div>
+                <div class="col-md-6">
+               {{ form.active|as_crispy_field}}
+                </div>
+                </div>
+
+
+{% endcomment %}
+                            {% crispy form %}
+                            {% comment %}
+                                
+               <div class="row">
+                    <div class="col-md-6">
+               {{ form1.package|as_crispy_field}}
+                <!-- package -->
+               </div>
+
+                    <div class="col-md-6">
+               {{ form1.qty|as_crispy_field}}
+               </div>
+
+                <div class="col-md-6">
+               {{ form1.frequency|as_crispy_field}}
+                </div>
+                    <div class="col-md-6">
+               {{ form1.ondate|as_crispy_field}}
+                </div>
+                    <div class="col-md-6">
+               {{ form1.startdate|as_crispy_field}}
+                </div>
+                    <div class="col-md-6">
+               {{ form1.enddate|as_crispy_field}}
+                </div>
+                <div class="col-md-6">
+               {{ form1.weekdays|as_crispy_field}}
+                </div>
+                <div class="col-md-6">
+               {{ form1.active|as_crispy_field}}
+                    <!-- Active :<input type="checkbox" name=""> -->
+                </div>
+                </div>
+                            {% endcomment %}
+
+
+
+
+
+
+                      <br>
+                      <div style="margin-left: 40%;">
+                <!-- <input type="submit" value="Save" class="btn btn_orange"> -->
+                
+               <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Save">
+
+                </form>
+                                </div>
+                            </div>
+                
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+</div>
+  </div>
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+
+<!-- <link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} "> -->
+<script src="https://cdn.jsdelivr.net/npm/timepicker@1.13.16/jquery.timepicker.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/timepicker@1.13.16/jquery.timepicker.min.css"></link >
+
+<script type="text/javascript">
+
+
+$('.dateinput').each(function() {
+   $(this).datepicker(
+    { dateFormat: 'yy-mm-dd' })
+
+   // $(this).addClass('fix_ondate')
+});
+
+
+$('.datetimeinput').each(function() {
+   $(this).timepicker()
+});
+
+
+// id_frequency
+
+$('#id_frequency').on('change', function() {
+
+
+
+    // custom_day
+    // fortnightly
+    // daily
+    // weekly
+    // monthly
+
+    var frq = $('#id_frequency').val();
+    if (frq === 'custom_day') {
+        $('#id_ondate').attr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('disabled', 'disabled')
+        $('#id_week_days').attr('multiple', 'multiple')
+        // $('#'+ondate_id).attr('disabled','disabled');
+        // $('#'+ondate_id).addClass('hidden');
+        // alert($('#'+ondate_id).find(':input').attr('disabled','disabled'))
+
+    } else if (frq === 'daily') {
+        $('#id_week_days').attr('disabled', 'disabled')
+        $('#id_ondate').attr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('multiple', 'multiple')
+        // $('#'+ondate_id).attr('disabled','disabled');
+        // $('#'+ondate_id).addClass('hidden');
+        // alert($('#'+ondate_id).find(':input').attr('disabled','disabled'))
+
+    } else if (frq === "monthly") {
+        $('#id_week_days').attr('disabled', 'disabled')
+        $('#id_ondate').removeAttr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('multiple', 'multiple')
+
+    } else if (frq === 'weekly') {
+        $('#id_ondate').removeAttr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('multiple', 'multiple')
+
+    } else if (frq === 'fortnightly') {
+        $('#id_ondate').attr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('multiple', 'multiple')
+
+    } else {
+        $('#id_week_days').removeAttr('disabled', 'disabled')
+        $('#id_ondate').removeAttr('disabled', 'disabled')
+        $('#id_week_days').removeAttr('multiple', 'multiple')
+
+    }
+
+
+});
+
+
+// id_startdate
+// id_enddate
+// id_ondate
+// id_week_days
+
+
+// $('#id_startdate').click(function(){
+//     if($('#id_frequency').val() === null || $('#id_frequency').val() === '' || $('#id_frequency').val() === '----------'){
+//         alert('please enter frequency')
+//     }
+
+
+// });
+// $('#id_enddate')
+// $('#id_ondate')
+// $('#id_week_days')
+
+
+
+
+</script>
+{% endblock scripts %}
+

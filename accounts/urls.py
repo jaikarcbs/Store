@@ -11,7 +11,8 @@ from .views import (ajax_login, ajax_logout, ajax_mobile_validate,
                     ajax_reset_password, ajax_signup,
                     get_pincode_location_info, register_confirm,
                     register_success, resent_otp, subscribe_for_news_letter,
-                    vendor_register_confirm,productsubscribe,edit_subscription,delete_subscription,subscription_active_deactive)
+                    vendor_register_confirm,productsubscribe,delete_subscription,subscription_active_deactive,
+                    subscription_list,add_subscription,edit_subscription_)
 from django.contrib.auth import views as auth_views
 # urlpatterns = patterns('accounts.views',
 urlpatterns = [
@@ -111,9 +112,18 @@ url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailVa
     url(r'^order_item_cancel_partial/(?P<order_id>[-\w]+)/(?P<item_id>[-\w]+)/$', views.order_item_cancel_partial, {'template_name': 'accounts/order_item_cancel_partial.html'}, 'order_item_cancel_partial'),
 
     url(r'^productsubscribe/$', views.productsubscribe,{'template_name':'accounts/productsubscribe.html'},'productsubscribe'),
-    url(r'^edit_subscription/edit/$', views.edit_subscription,name='edit_subscription'),
     url(r'^delete_subscription/(?P<pk>[-\d]+)/delete/$', views.delete_subscription,name='delete_subscription'),
     url(r'^subscription_active_deactive/(?P<pk>[-\d]+)/(?P<value>[-\w]+)/subscribe/$', views.subscription_active_deactive,name='subscription_active_deactive'),
+
+
+
+
+
+    url(r'^subscription_list/$',views.subscription_list, name='subscription_list'),
+    url(r'^add_subscription/add/$',views.add_subscription, name='add_subscription'),
+    url(r'^subscription/(?P<pk>[-\d]+)/edit$',edit_subscription_, name='edit_subscription_'),
+    # (?# url(r'^custom_cart_opt1/(?P<delete_id>[-\w]+)/delete$',views.custom_cart_opt1_delete, name='custom_cart_opt1_delete'),)
+
 ]
 # urlpatterns += patterns('django.contrib.auth.views',
 #   url(r'^login/$', 'login', {'template_name': 'registration/login.html',   }, 'login'),

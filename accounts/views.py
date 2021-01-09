@@ -27,7 +27,7 @@ from accounts.forms import (CustomerCartDescForm, CustomerCartItemFormSet,
                             UserProfileBillingAddressForm,
                             UserProfileDoctorGSTForm,
                             UserProfileDoctorRegistrationNumberForm,
-                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe)
+                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe,SubscriptionForm)
 # import the logging library
 from cart.models import CartItem
 from catalog.forms import ProductReviewForm
@@ -4965,23 +4965,30 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
     success_url = reverse('productsubscribe')
     form = ProductSubscribe()
     if request.method == "POST":
+        print(request.POST)
         user_ = request.user
-        pack = request.POST.get('pck')
-        frequency = request.POST.get('frq')
-        qty = request.POST.get('qty')
-        ondate = request.POST.get('on_date')
-        week = request.POST.get('week')
-        startdate = request.POST.get('start_time')
-        enddate = request.POST.get('end_time')
-        # print(pack,frequency, qty, ondate, week, startdate, enddate,"jjjjjjjjjjjjjjjjjjjjjj")
-        data = Package.objects.get(title=pack)
-        if pack and frequency and qty and ondate and week and startdate and enddate:
-            save_data = Subscription.objects.create(user = user_ ,package =data ,quantity = qty,frequency =frequency ,
-                        on_date =ondate ,week_days = week,time_st = startdate ,time_end=enddate)
+        resort_name = request.POST.get('qty')
+        # check_in_date = request.POST.get('dpd1')
+        # check_out_date = request.POST.get('dpd2')
+        # adult = request.POST.get('adult_value')
+        # children = request.POST.get('child_value')
+        print(resort_name,'resort_name')
+        # pack = request.POST.get('pck')
+        # frequency = request.POST.get('frq')
+        # qty = request.POST.get('qty')
+        # ondate = request.POST.get('on_date')
+        # week = request.POST.get('week')
+        # startdate = request.POST.get('start_time')
+        # enddate = request.POST.get('end_time')
+        # # print(pack,frequency, qty, ondate, week, startdate, enddate,"jjjjjjjjjjjjjjjjjjjjjj")
+        # # data = Package.objects.get(title=pack)
+        # if pack and frequency and qty and ondate and week and startdate and enddate:
+        #     save_data = Subscription.objects.create(user = user_ ,package =data ,quantity = qty,frequency =frequency ,
+        #                 on_date =ondate ,week_days = week,time_st = startdate ,time_end=enddate)
 
-            print(save_data)
-        else:
-            print('some value is missing so i can not save please fix it...')
+        #     print(save_data)
+        # else:
+        #     print('some value is missing so i can not save please fix it...')
 
 
 
@@ -4996,45 +5003,7 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
     return render(request, template_name,context )
 
 
-def edit_subscription(request):
-    # print(request.POST,"kkkk")
-    print(request.method)
-    # if not (request.user.is_authenticated):
-        # return render(request, '404.html')
-    success_url = reverse('productsubscribe')
-    if request.method == "POST":
-        # user_ = request.user
-        id_ = request.POST.get('id')
-        # pack = request.POST.get('pck_')
-        frequency = request.POST.get('frq_')
-        qty = request.POST.get('qty_')
-        ondate = request.POST.get('on_date_')
-        week = request.POST.get('week_')
-        startdate = request.POST.get('start_time_')
-        enddate = request.POST.get('end_time_')
-
-        # instance = Subscription.objects.get(pk=id_).update(package =pack ,quantity = qty,frequency =frequency ,
-                        # on_date =ondate ,week_days = week,time_st = startdate ,time_end=enddate)
-        # print(pack, "rrrrrrrrrrrrrrr")
-        if frequency == 'Custom weekdays':
-            frequency = 'custom_day'
-        subs = Subscription.objects.get(pk=id_)
-        # subs.package = pack
-        subs.quantity = qty
-        subs.frequency = frequency
-        subs.on_date = ondate
-        subs.week_days = week
-        subs.time_st = startdate
-        subs.time_end = enddate
-        subs.save()
-        print(subs.quantity,'queryset is successfully saved !')
-
-
-
-        # print('this is edit ')
-        # print(id_, frequency, qty, ondate, week, startdate, enddate,'llllllllllll')
-
-    return  HttpResponseRedirect(success_url) 
+# 
 
     # if request.method == 'POST':
     #     form = AccomodationPricingForm(request.POST, instance=instance)
@@ -5082,3 +5051,100 @@ def subscription_active_deactive(request, pk, value):
         print('successfully unsubscribe')
 
     return HttpResponseRedirect(success_url)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# SubscriptionForm
+# subscriptionform
+
+def subscription_list(request, template_name='subscription_list.html'):
+    if not (request.user.is_authenticated):
+        return render(request, '404.html')
+    success_url = reverse('subscription_list')
+    accopri = Subscription.objects.all()
+    return render(request, template_name, locals())
+
+
+
+def add_subscription(request, template_name='accomodationpricing_form.html'):
+    if not (request.user.is_authenticated):
+        return render(request, '404.html')
+    success_url = reverse('productsubscribe')
+    accompri = Subscription.objects.all()
+    if request.method == 'POST':
+        form = SubscriptionForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm()
+    context = {'accompri' : accompri, 'form' : form, 'title' : 'Add Subscription'}
+    return render(request, template_name, context)
+
+
+
+def edit_subscription_(request,pk, template_name='accounts/subscription_form.html'):
+    # if not (request.user.is_authenticated):
+        # return render(request, '404.html')
+    # instance = Subscription.objects.get(id=pk)
+    # form1 = ProductSubscribe()
+    success_url = reverse('productsubscribe')
+    instance = Subscription.objects.get(pk=pk)
+    if request.method == 'POST':
+        print(request.POST,"555555555555555555555555555555555555")
+        form = SubscriptionForm(request.POST, instance=instance)
+        if form.is_valid():
+            week_days = form.cleaned_data.get('week_days')
+            # print(week_days, type(week_days), "www")
+            str_week = ""
+            for week in week_days:
+                if str_week:
+                    str_week = "%s," %str_week
+                # str_week += week
+                str_week = "%s%s" %(str_week,week)
+
+            curr_weekdays = ",".join(week_days)
+            # print(curr_weekdays, type(curr_weekdays))
+            with transaction.atomic():
+                form.save()
+                form.week_days = str_week
+                form.save()
+                # print(form.week_days)
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm(instance=instance)
+    context = {'form' : form, 'title' : 'Update Subscription'}
+    return render(request, template_name, context)
+
+
+def delete_subscription(request, pk):
+    if not (request.user.is_authenticated):
+        return render(request, '404.html')
+    success_url = reverse('subscription_list')
+    accompri = Subscription.objects.get(pk=pk)
+    accompri.delete()
+    messages.error(request, "Successfully Deleted Subscription")
+    return HttpResponseRedirect(success_url)
+

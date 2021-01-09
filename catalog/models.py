@@ -3185,8 +3185,28 @@ class Subscription(TimeStampedModel):
         weekdays_string = self.week_days
         weekdays_list = []
         if weekdays_string:
-            weekdays_list = list(weekdays_string.split(",")) 
-        return weekdays_list 
+            weekdays_list = list(weekdays_string.split(","))
+        # print(weekdays_list) 
+        return weekdays_list
+
+    def get_weekdays_names(self):
+        # convert to list from string and read each value and assign to a list and send
+        weekday_dict = {
+        'su':"Sunday",
+        'mo':"Monday",
+        'tu':"Tuesday",
+        'we':"Wednesday",
+        'th':"Thursday",
+        'fr':"Friday",
+        'sa':"Saturday",
+
+        }
+        weekdays_list = self.get_weekdays()
+        weekdays_names_list = []
+        if weekdays_list:
+            for week_day in weekdays_list:
+                weekdays_names_list.append(weekday_dict.get(week_day))
+        return weekdays_names_list 
 
     class Meta:
         verbose_name = "Subscription"
