@@ -5108,7 +5108,8 @@ def add_subscription(request, template_name='accomodationpricing_form.html'):
 def edit_subscription_(request,pk, template_name='accounts/subscription_form.html'):
     # if not (request.user.is_authenticated):
         # return render(request, '404.html')
-    form1 = ProductSubscribe()
+    # instance = Subscription.objects.get(id=pk)
+    # form1 = ProductSubscribe()
     success_url = reverse('productsubscribe')
     instance = Subscription.objects.get(pk=pk)
     if request.method == 'POST':
@@ -5120,7 +5121,7 @@ def edit_subscription_(request,pk, template_name='accounts/subscription_form.htm
             return HttpResponseRedirect(success_url)
     else:
         form = SubscriptionForm(instance=instance)
-    context = {'form' : form, 'form1' :form1, 'title' : 'Update Subscription'}
+    context = {'form' : form, 'title' : 'Update Subscription'}
     return render(request, template_name, context)
 
 

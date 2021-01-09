@@ -2590,6 +2590,42 @@ class SubscriptionForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.from_tag = False
         self.helper.disable_csrf = True
+        DAILY = 'daily'
+        WEEKLY = 'weekly'
+        CUSTOM_DAY = 'custom_day'
+        FORTNIGHTLY = 'fortnightly'
+        MONTHLY = 'monthly'
+
+        FREQUENCY = (
+            ('----------',"----------"),
+            (DAILY,"Daily"),
+            (WEEKLY ,"Weekly"),
+            (CUSTOM_DAY ,"Custom weeksdays"),
+            (MONTHLY ,"Monthly"),
+            (FORTNIGHTLY ,"Fortnightly"),
+            )
+        WEEKS = (
+        ("----------" ,"----------"),
+        ("su" ,"Sunday"),
+        ("mo" ,"Monday"),
+        ("tu" ,"Tuesday"),
+        ("we" ,"Wednesday"),
+        ("th" ,"Thursday"),
+        ("fr" ,"Friday"),
+        ("sa" ,"Saturday")
+        )
+        self.fields['week_days'] = forms.ChoiceField(choices = WEEKS)
+        self.fields['frequency'] = forms.ChoiceField(choices = FREQUENCY)
+        obj = kwargs.get('instance')
+        if obj:
+            # print(obj.frequency)
+            if obj.frequency == "custom_day":
+                # print("custom_day")
+                self.fields['week_days'] = forms.MultipleChoiceField(choices = WEEKS)
+
+            initial = [i for i in obj.week_days.split(',')]
+            print(initial)
+            self.initial['week_days'] = initial
         self.helper.layout = Layout(
             Div(
                 Div(Field('package'), css_class='col-md-6'),
