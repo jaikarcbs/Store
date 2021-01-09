@@ -33,6 +33,7 @@ from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE, ECOMM_COUNTRY
 from myutils.decimal_utils import round_decimal
 from simple_history.models import HistoricalRecords
 
+
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
 
@@ -3106,10 +3107,26 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
     """
     Description: Model Description
     """
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+    FREQ_CHOICES = (
+        (DAILY, 'Daily'),
+        (WEEKLY, 'Weekly'),
+        (CUSTOM_DAY, 'Custom weekdays'),
+        (FORTNIGHTLY, 'Fortnightly'),
+        (MONTHLY, 'Monthly'),
+        )
+
+    avail_frequency = models.CharField(choices=FREQ_CHOICES, max_length=12, blank=True, null=True)
+    vendor = models.ForeignKey(Vendor,related_name="+", blank=True, null=True, on_delete=models.CASCADE)
     prod_ids = models.TextField(blank=True,null=True) # comma seperated product ids
     discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
     is_active = models.BooleanField(default=True)
-
+    avail_week_days = models.CharField(max_length=255,blank=True, null=True) #"su, mo, tu, we, th, fr,sa" a string field for weekly or multiple-weekdays
+    
     class Meta:
         verbose_name = "Package"
         verbose_name_plural = "Packages"
@@ -3233,13 +3250,15 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
    
 
 
-
+from accounts.models import UserAddress
 class Subscription(TimeStampedModel):
     """
     Description: Model Description
     subscription can be deactivated if notified before 24 hours.
     based on user get all his subscribed items and its frquency.
     can delete each record
+
+    save this model only if he opted for subscribe
    
     """
     DAILY = 'daily'
@@ -3266,6 +3285,11 @@ class Subscription(TimeStampedModel):
     time_st = models.TimeField(blank=True, null=True)
     time_end = models.TimeField(blank=True, null=True)
     
+    shipping_address = models.ForeignKey(UserAddress,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    billing_address = models.ForeignKey(UserAddress,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    skip_up_del = models.IntegerField(default=0,blank=True, null=True)
+    skip_dates = models.TextField(blank=True,null=True) # comma seperated dates "01-01-21, 02-01-21, 05-01-21"
+
     def get_weekdays(self):
         # convert to list from string and read each value and assign to a list and send
         weekdays_string = self.week_days

@@ -27,7 +27,7 @@ from accounts.forms import (CustomerCartDescForm, CustomerCartItemFormSet,
                             UserProfileBillingAddressForm,
                             UserProfileDoctorGSTForm,
                             UserProfileDoctorRegistrationNumberForm,
-                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe,SubscriptionForm)
+                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe,SubscriptionForm,SubscriptionSkipForm)
 # import the logging library
 from cart.models import CartItem
 from catalog.forms import ProductReviewForm
@@ -5153,6 +5153,47 @@ def edit_subscription_(request,pk, template_name='accounts/subscription_form.htm
             return HttpResponseRedirect(success_url)
     else:
         form = SubscriptionForm(instance=instance)
+    context = {'form' : form, 'title' : 'Update Subscription'}
+    return render(request, template_name, context)
+
+def skip_subscription(request,pk, template_name='accounts/subscription_skip.html'):
+    # if not (request.user.is_authenticated):
+        # return render(request, '404.html')
+    # instance = Subscription.objects.get(id=pk)
+    # form1 = ProductSubscribe()
+    success_url = reverse('productsubscribe')
+    instance = Subscription.objects.get(pk=pk)
+    if request.method == 'POST':
+        # print(request.POST,"555555555555555555555555555555555555")
+        form = SubscriptionSkipForm(request.POST, instance=instance)
+        if form.is_valid():
+            week_days = form.cleaned_data.get('week_days')
+            skip_dates = form.cleaned_data.get('skip_dates')
+            parts= skip_dates.split(',')
+            temp=[]
+            print(parts,"parts")
+            temp_days = ",".join(parts)
+            print(temp_days,"temp_days",type(temp_days))
+            # assert False
+            # print(week_days, type(week_days), "www")
+            str_week = ""
+            for week in week_days:
+                if str_week:
+                    str_week = "%s," %str_week
+                # str_week += week
+                str_week = "%s%s" %(str_week,week)
+
+            # print(curr_weekdays, type(curr_weekdays))
+            with transaction.atomic():
+                form.save()
+                form.week_days = str_week
+                form.save()
+                # print(form.week_days)
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+    else:
+        form = SubscriptionSkipForm(instance=instance)
     context = {'form' : form, 'title' : 'Update Subscription'}
     return render(request, template_name, context)
 

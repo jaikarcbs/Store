@@ -323,6 +323,9 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
             <div class="tab-content font_size_14 mt-5 mb-5">
                 {% include "messages.html" %}
                 <br>
+                <div class="col-md-3">
+                    <a href="{% url 'add_subscribe' %}" class="btn btn_green border_radius btn-block active">Add Subscription</a>
+                </div>
                 <div id="accordion_20">
                     <div class="card admin_dash_card mt-5">
                         <div class="card-header">
@@ -354,9 +357,12 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                               		  <td>{{sub.frequency.title}}</td>
                               		  <td>{{sub.on_date|default:""}}</td>
                               		  <td>{% for weekday in sub.get_weekdays_names  %}
-                                          {{weekday}} <br>
+                                          {{weekday|default:""}} <br>
                                       {% endfor %}</td>
-                              		  <td></td>
+                              		  <td>
+                                        <a class="btn btn-outline-success" href="{% url 'edit_subscribe' pk=sub.pk %}"> Edit</a>
+                                        <a class="btn btn-outline-danger" href="{% url 'delete_subscribe' pk=sub.pk  %}"> Delete</a>    
+                                      </td>
                               		</tr>
                                   	{% endfor %}
                                    </tbody>

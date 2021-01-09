@@ -380,6 +380,9 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/package/(?P<pk>\d+)/delete/$', views.delete_vendor_package, {}, 'vendor_dashboard_packages_delete'),
 
     url(r'^super_admin_dashboard_subscribe/$', views.super_admin_dashboard_subscribe, {}, 'subscription_list'),
+    url(r'^super_admin_dashboard_subscribe/add/$', views.add_subscription, {}, 'add_subscribe'),
+    url(r'^super_admin_dashboard_subscribe/(?P<pk>\d+)/update/$', views.edit_subscription, {}, 'edit_subscribe'),
+    url(r'^super_admin_dashboard_subscribe/(?P<pk>\d+)/delete/$', views.delete_subscription, {}, 'delete_subscribe'),
 
 
 

@@ -428,5 +428,5 @@ class MobileOTP(TimeStampedModel):
     otp = models.IntegerField(max_length=6)
     
     class Meta:
-        verbose_name = "MobileOTP"
-        verbose_name_plural = "MobileOTP"
+        verbose_name = "Mobile OTP"
+        verbose_name_plural = "Mobile OTPs"

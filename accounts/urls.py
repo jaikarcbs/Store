@@ -12,7 +12,8 @@ from .views import (ajax_login, ajax_logout, ajax_mobile_validate,
                     get_pincode_location_info, register_confirm,
                     register_success, resent_otp, subscribe_for_news_letter,
                     vendor_register_confirm,productsubscribe,delete_subscription,subscription_active_deactive,
-                    subscription_list,add_subscription,edit_subscription_,add_basket_subscription)
+                    subscription_list,add_subscription,edit_subscription_,add_basket_subscription,skip_subscription)
+
 from django.contrib.auth import views as auth_views
 # urlpatterns = patterns('accounts.views',
 urlpatterns = [
@@ -122,6 +123,7 @@ url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailVa
     url(r'^subscription_list/$',views.subscription_list, name='subscription_list'),
     url(r'^add_subscription/(?P<package_id>[-\d]+)/add/$',views.add_subscription, name='add_subscription'),
     url(r'^subscription/(?P<pk>[-\d]+)/edit$',edit_subscription_, name='edit_subscription_'),
+    url(r'^subscription/(?P<pk>[-\d]+)/skip$',skip_subscription, name='skip_subscription'),
     # (?# url(r'^custom_cart_opt1/(?P<delete_id>[-\w]+)/delete$',views.custom_cart_opt1_delete, name='custom_cart_opt1_delete'),)
 
 

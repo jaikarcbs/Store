@@ -92,7 +92,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken,ServPointZipCode,ServPoint
 from checkout.views import paypal_refund_amount
-from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm,ServicePointForm,AsgnDunzoForm
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm,ServicePointForm,AsgnDunzoForm,SubscriptionForm
 from catalog.forms import PackageAdminForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
@@ -9567,3 +9567,52 @@ def super_admin_dashboard_subscribe(request, template_name='dashboard/super_admi
 
     sub_qs = Subscription.objects.all()
     return render(request, template_name, locals())
+
+def add_subscription(request,template_name='dashboard/super_admin_dashboard_subscription_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+            return render(request, '404.html')
+    success_url = reverse('subscription_list')
+    subscribe_qs = Subscription.objects.all()
+
+    if request.method == 'POST':
+        form = SubscriptionForm(request.POST)
+
+        if form.is_valid():
+            with transaction.atomic():
+
+                subscribe = form.save(commit = False)
+                subscribe.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm()
+    context = {'form':form,'subscribe_qs':subscribe_qs,'title':"Add Subscription"}
+    return render(request,template_name,context)
+
+def edit_subscription(request,pk,template_name='dashboard/super_admin_dashboard_subscription_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('subscription_list')
+    instance =Subscription.objects.get(pk=pk)
+
+    if request.method == "POST":
+        form = SubscriptionForm(request.POST,instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm(instance=instance)
+    context = {'form':form,'instance':instance,'title':"Update Subscription"}
+    return render(request,template_name,context)
+
+def delete_subscription(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    else:
+        success_url = reverse('subscription_list')
+        subscribe_qs = Subscription.objects.get(pk=pk)
+        subscribe_qs.delete()
+        messages.error(request,"Successfully Deleted Subscription ")
+        return HttpResponseRedirect(success_url)

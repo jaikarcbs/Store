@@ -10,7 +10,7 @@ from checkout.models import Order,OrderPayment, OrderConversation,VendorDelOpt,V
         OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, \
         OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,VendorAdminUser,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor,Package
+from catalog.models import Vendor,VendorAdminUser,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor,Package,Subscription
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 from checkout.models import PaymentGateway, PaymentGatewayParam, CollectionRequest,ServPointZipCode,ServPoint
@@ -3292,7 +3292,8 @@ class ServicePointForm(forms.ModelForm):
 
 class AsgnDunzoForm(forms.Form):
     reference_id = forms.CharField(max_length=255, required=True)
-    order_qs = Order.objects.filter(status=1,del_api_enum = "dunzo")
+    # order_qs = Order.objects.filter(status=1,del_api_enum = "dunzo")
+    order_qs = []
     order_list=[(ord.id,"%s-%s" %(ord.id, ord.shipping_name))for ord in order_qs]
     orders_list = forms.MultipleChoiceField(choices=order_list, widget=forms.SelectMultiple, required=False)
     optimised_route = forms.BooleanField(initial=False, required=True)
@@ -3352,81 +3353,48 @@ class AsgnDunzoForm(forms.Form):
 
         )
 
-# class VendorPackageForm(forms.ModelForm):
-#     prod_qs = Product.objects.all()
-#     prod_list = [(prod.id,"%s-%s" %(prod.id,prod.title)) for prod in prod_qs]
-#     Prod_Ids = forms.MultipleChoiceField(choices=prod_list, widget=forms.SelectMultiple, required=False)
+class SubscriptionForm(forms.ModelForm):
+    """docstring for ClassName"""
+    def __init__(self, *args, **kwargs):
+        super(SubscriptionForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div(
+                Div('user', css_class="col-md-6"),
+                Div('package', css_class="col-md-6"),
+                css_class='row'
+            ),
+            # Div(
+            #     css_class='row'
+            # ),
+            Div(
+                Div('quantity', css_class="col-md-6"),
+                Div('frequency', css_class="col-md-6"),
+                css_class='row'
+            ),
+            # Div(
+            #     css_class='row'
+            # ),
+            Div(
+                Div('week_days', css_class="col-md-6"),
+                Div('on_date', css_class="col-md-6"),
 
-#     """docstring for ClassName"""
-#     def __init__(self, *args, **kwargs):
-#         super(VendorPackageForm, self).__init__(*args, **kwargs)
-#         self.fields['title'].required = True
-#         self.helper = FormHelper()
-#         self.helper.form_tag = False
-#         self.helper.disable_csrf = True
-#         self.helper.layout = Layout(
-#             Div(
-#                 Div(Field('title'), css_class="col-md-6"),
-
-#                 css_class='row'
-#             ), 
-#              Div(
-#                 Div(Field('Prod_Ids'), css_class="col-md-6"),
-#                 css_class='row'
-#             ), 
-#             Div(
-#                 Div(Field('discount_percent'), css_class="col-md-6"),
-#                 css_class='row'
-#             ),
-#             Div(
-#                 Div(Field('is_active'), css_class="col-md-6"),
-#                 css_class='row'
-#             ),        
-#         )
-#     class Meta:
-#         model = Package
-#         fields = ('title',
-#         'prod_ids',
-#         'discount_percent',
-#         'is_active',
-#         )
-
-# class VendorPackageForm(forms.ModelForm):
-#          """docstring for ClassName"""
-#     def __init__(self, *args, **kwargs):
-#         super(VendorPackageForm, self).__init__(*args, **kwargs)
-#         self.fields['title'].required = True
-#         self.helper = FormHelper()
-#         self.helper.form_tag = False
-#         self.helper.disable_csrf = True
-#         self.helper.layout = Layout(
-#             Div(
-#                 Div(Field('title'), css_class="col-md-6"),
-
-#                 css_class='row'
-#             ), 
-#              Div(
-#                 Div(Field('prod_Ids'), css_class="col-md-6"),
-#                 css_class='row'
-#             ), 
-#             Div(
-#                 Div(Field('discount_percent'), css_class="col-md-6"),
-#                 css_class='row'
-#             ),
-#             Div(
-#                 Div(Field('is_active'), css_class="col-md-6"),
-#                 css_class='row'
-#             ),        
-#         )
-
-#     class Meta:
-#         model = Taxclass
-#         fields =('title',
-#         'prod_Ids',
-#         'discount_percent',
-#         'is_active',
-#         )
+                css_class='row'
+            ),
+            Div(
+                Div('time_st', css_class="col-md-6"),
+                Div('time_end', css_class="col-md-6"),
                 
+                css_class='row'
+            ),
+            Div(
+                Div('active', css_class="col-md-8"),
+                
+                css_class='row'
+            ),
+        )
 
-
-
+    class Meta:
+        model = Subscription
+        fields = ('user','package', 'quantity','frequency','week_days','on_date','time_st','time_end','active')

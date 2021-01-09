@@ -278,6 +278,7 @@
                             href="{% url 'subscription_active_deactive' pk=su.id value='subscribe'%}">Subscribe</a>
                             {% endif %}
                             <a id="{{su.id}}" class="btn btn-outline-success" href="{% url 'edit_subscription_' pk=su.id %}">Edit</a>
+                            <a id="{{su.id}}" class="btn btn-outline-success" href="{% url 'skip_subscription' pk=su.id %}">skip</a>
                                         </p>
                                     </div>
                                 </div>
