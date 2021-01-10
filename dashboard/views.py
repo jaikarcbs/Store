@@ -9525,7 +9525,7 @@ def add_vendor_package(request,vendor_slug,template_name='dashboard/vendor_dashb
     pack_qs =Package.objects.all()
 
     if request.method == "POST":
-        form = PackageAdminForm(request.POST)
+        form = PackageAdminForm(request.POST,request.FILES)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
@@ -9542,7 +9542,7 @@ def edit_vendor_package(request,pk,vendor_slug,template_name='dashboard/vendor_d
     instance =Package.objects.get(pk=pk)
 
     if request.method == "POST":
-        form = PackageAdminForm(request.POST, instance=instance)
+        form = PackageAdminForm(request.POST,request.FILES, instance=instance)
         if form.is_valid():
             with transaction.atomic():
                 form.save()

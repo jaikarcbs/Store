@@ -699,15 +699,23 @@ class PackageAdminForm(forms.ModelForm):
                 Div('avail_weekdays', css_class="col-md-6"),
                 css_class='row'
             ),
+
+             Div(
+                Div('image', css_class="col-md-6"),
+                Div('cancel_del_before', css_class="col-md-6"),
+                css_class='row'
+            ),
+
+
             Div(
                 Div('prod_ids', css_class="col-md-8"),
-                Div('cancel_del_before', css_class="col-md-2"),
+                
                 css_class='row'
             ),
         )
     class Meta:
         model = Package
-        fields = ('title','description', 'prod_ids','discount_percent','is_active','avail_frequencies','avail_weekdays', 'cancel_del_before')
+        fields = ('title','description', 'prod_ids','discount_percent','is_active','avail_frequencies','avail_weekdays', 'cancel_del_before','image')
 
     def clean_prod_ids(self):
         return ','.join(self.cleaned_data.get('prod_ids'))

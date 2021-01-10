@@ -46,6 +46,10 @@ def get_upload_path(instance, filename):
 def get_thumbnail_upload_path(instance, filename):
     return "product/thumbnails/%s" % (filename)
 
+def get_pkg_upload_path(instance, filename):
+    return "package/images/%s" % (filename)
+def get_pkg_thumbnail_upload_path(instance, filename):
+    return "package/thumbnails/%s" % (filename)
 
 class Country(models.Model):
     """Model for countries"""
@@ -3139,7 +3143,7 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         (SA, 'Saturday'),
 
         )
-
+    image = models.ImageField(max_length=1024, upload_to=get_pkg_upload_path, blank=True, null=True)
     avail_weekdays = MultiSelectField(choices=DAY_CHOICES, blank=True, null=True)
     avail_frequencies = MultiSelectField(choices=FREQ_CHOICES, blank=True, null=True)
     # avail_frequency = models.CharField(choices=FREQ_CHOICES, max_length=12, blank=True, null=True)
