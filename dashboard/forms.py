@@ -3377,7 +3377,7 @@ class SubscriptionForm(forms.ModelForm):
             #     css_class='row'
             # ),
             Div(
-                Div('week_days', css_class="col-md-6"),
+                Div('weekdays', css_class="col-md-6"),
                 Div('on_date', css_class="col-md-6"),
 
                 css_class='row'
@@ -3397,4 +3397,4 @@ class SubscriptionForm(forms.ModelForm):
 
     class Meta:
         model = Subscription
-        fields = ('user','package', 'quantity','frequency','week_days','on_date','time_st','time_end','active')
+        fields = ('user','package', 'quantity','frequency','weekdays','on_date','time_st','time_end','active')

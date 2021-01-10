@@ -2590,46 +2590,46 @@ class SubscriptionForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.from_tag = False
         self.helper.disable_csrf = True
-        DAILY = 'daily'
-        WEEKLY = 'weekly'
-        CUSTOM_DAY = 'custom_day'
-        FORTNIGHTLY = 'fortnightly'
-        MONTHLY = 'monthly'
+        # DAILY = 'daily'
+        # WEEKLY = 'weekly'
+        # CUSTOM_DAY = 'custom_day'
+        # FORTNIGHTLY = 'fortnightly'
+        # MONTHLY = 'monthly'
 
-        FREQUENCY = (
-            ('----------',"----------"),
-            (DAILY,"Daily"),
-            (WEEKLY ,"Weekly"),
-            (CUSTOM_DAY ,"Custom weeksdays"),
-            (MONTHLY ,"Monthly"),
-            (FORTNIGHTLY ,"Fortnightly"),
-            )
-        WEEKS = (
-        ("----------" ,"----------"),
-        ("su" ,"Sunday"),
-        ("mo" ,"Monday"),
-        ("tu" ,"Tuesday"),
-        ("we" ,"Wednesday"),
-        ("th" ,"Thursday"),
-        ("fr" ,"Friday"),
-        ("sa" ,"Saturday")
-        )
-        self.fields['week_days'] = forms.ChoiceField(choices = WEEKS)
-        self.fields['frequency'] = forms.ChoiceField(choices = FREQUENCY)
-        obj = kwargs.get('instance')
-        if obj:
+        # FREQUENCY = (
+        #     ('----------',"----------"),
+        #     (DAILY,"Daily"),
+        #     (WEEKLY ,"Weekly"),
+        #     (CUSTOM_DAY ,"Custom weeksdays"),
+        #     (MONTHLY ,"Monthly"),
+        #     (FORTNIGHTLY ,"Fortnightly"),
+        #     )
+        # WEEKS = (
+        # ("----------" ,"----------"),
+        # ("su" ,"Sunday"),
+        # ("mo" ,"Monday"),
+        # ("tu" ,"Tuesday"),
+        # ("we" ,"Wednesday"),
+        # ("th" ,"Thursday"),
+        # ("fr" ,"Friday"),
+        # ("sa" ,"Saturday")
+        # )
+        # self.fields['weekdays'] = forms.ChoiceField(choices = WEEKS)
+        # self.fields['frequency'] = forms.ChoiceField(choices = FREQUENCY)
+        # obj = kwargs.get('instance')
+        # if obj:
             # print(obj.frequency)
-            if obj.frequency == "custom_day":
-                # print("custom_day")
-                self.fields['week_days'] = forms.MultipleChoiceField(choices = WEEKS)
+            # if obj.frequency == "custom_day":
+            #     # print("custom_day")
+            #     self.fields['week_days'] = forms.MultipleChoiceField(choices = WEEKS)
 
-            week_str = obj.week_days
-            week_str = week_str[:-1]
-            week_str = week_str[1:]
-            week_str = week_str.replace(" ","")
-            week_str = week_str.replace("'","")
-            initial = [i for i in week_str.split(',')]
-            self.initial['week_days'] = initial
+            # week_str = obj.week_days
+            # week_str = week_str[:-1]
+            # week_str = week_str[1:]
+            # week_str = week_str.replace(" ","")
+            # week_str = week_str.replace("'","")
+            # initial = [i for i in week_str.split(',')]
+            # self.initial['weekdays'] = initial
         self.helper.layout = Layout(
             Div(
                 Div(Field('package'), css_class='col-md-6'),
@@ -2643,7 +2643,7 @@ class SubscriptionForm(forms.ModelForm):
                 ),
             Div(
                 Div(Field('on_date'), css_class='col-md-6'),
-                Div(Field('week_days'), css_class='col-md-6'),
+                Div(Field('weekdays'), css_class='col-md-6'),
                 css_class='row'
                 ),
             Div(
@@ -2654,7 +2654,7 @@ class SubscriptionForm(forms.ModelForm):
             )
     class Meta:
         model = Subscription
-        fields = ('package','quantity','active','frequency','on_date','week_days','time_st','time_end')
+        fields = ('package','quantity','active','frequency','on_date','weekdays','time_st','time_end')
 
 class SubscriptionSkipForm(forms.ModelForm):
     def __init__(self,*args,**kwargs):
@@ -2664,7 +2664,7 @@ class SubscriptionSkipForm(forms.ModelForm):
         self.fields['active'].widget.attrs['readonly'] = True
         self.fields['frequency'].widget.attrs['readonly'] = True
         self.fields['on_date'].widget.attrs['readonly'] = True
-        self.fields['week_days'].widget.attrs['readonly'] = True
+        self.fields['weekdays'].widget.attrs['readonly'] = True
         self.fields['time_st'].widget.attrs['readonly'] = True
         self.fields['time_end'].widget.attrs['readonly'] = True
 
@@ -2698,20 +2698,20 @@ class SubscriptionSkipForm(forms.ModelForm):
         self.fields['week_days'] = forms.ChoiceField(choices = WEEKS)
         self.fields['frequency'] = forms.ChoiceField(choices = FREQUENCY)
         self.fields['skip_dates'] = forms.CharField(required=False)
-        obj = kwargs.get('instance')
-        if obj:
-            # print(obj.frequency)
-            if obj.frequency == "custom_day":
-                # print("custom_day")
-                self.fields['week_days'] = forms.MultipleChoiceField(choices = WEEKS)
+        # obj = kwargs.get('instance')
+        # if obj:
+        #     # print(obj.frequency)
+        #     if obj.frequency == "custom_day":
+        #         # print("custom_day")
+        #         self.fields['week_days'] = forms.MultipleChoiceField(choices = WEEKS)
 
-            week_str = obj.week_days
-            week_str = week_str[:-1]
-            week_str = week_str[1:]
-            week_str = week_str.replace(" ","")
-            week_str = week_str.replace("'","")
-            initial = [i for i in week_str.split(',')]
-            self.initial['week_days'] = initial
+        #     week_str = obj.week_days
+        #     week_str = week_str[:-1]
+        #     week_str = week_str[1:]
+        #     week_str = week_str.replace(" ","")
+        #     week_str = week_str.replace("'","")
+        #     initial = [i for i in week_str.split(',')]
+        #     self.initial['week_days'] = initial
         self.helper.layout = Layout(
             Div(
                 Div(Field('package'), css_class='col-md-6'),
@@ -2725,7 +2725,7 @@ class SubscriptionSkipForm(forms.ModelForm):
                 ),
             Div(
                 Div(Field('on_date'), css_class='col-md-6'),
-                Div(Field('week_days'), css_class='col-md-6'),
+                Div(Field('weekdays'), css_class='col-md-6'),
                 css_class='row'
                 ),
             Div(
@@ -2741,5 +2741,5 @@ class SubscriptionSkipForm(forms.ModelForm):
             )
     class Meta:
         model = Subscription
-        fields = ('package','quantity','active','frequency','on_date','week_days','time_st','time_end','skip_up_del','skip_dates')
+        fields = ('package','quantity','active','frequency','on_date','weekdays','time_st','time_end','skip_up_del','skip_dates')
 
