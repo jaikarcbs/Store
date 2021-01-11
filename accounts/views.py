@@ -5261,7 +5261,7 @@ def add_basket_subscription(request,package_id,template_name='accounts/add_baske
                 for package_vp in package_vps:
                     product_slug = package_vp.product.slug
                     vendor_id = package_vp.vendor_id
-                    quantity = 1
+                    quantity = sub.quantity
                     try:
                         cart2.add_to_cart(request, product_slug, vendor_id, quantity, package_id,subscription_id)
 
