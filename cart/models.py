@@ -13,6 +13,10 @@ class CartItem(TimeStampedModel):
     user = models.ForeignKey(User, blank=True, null=True, on_delete=models.CASCADE)
 
     is_buy_now = models.BooleanField(default=False)
+
+    is_package_item = models.BooleanField(default=False)
+    package_id = models.IntegerField(blank=True, null=True)
+
     intra_state_tax_strategy = True
 
     class Meta:
@@ -64,7 +68,13 @@ class CartItem(TimeStampedModel):
         return self.vendor_product.get_price_incl_tax()
 
     def get_discount_percent(self):
-        return self.vendor_product.get_discount_percent()
+        discount_percent = decimal.Decimal(0)
+        if self.is_package_item:
+            discount_percent = self.get_package_discount_percent
+        if discount_percent < 0:
+            return self.vendor_product.get_discount_percent()
+        else:
+            return discount_percent
 
     def get_tax_classes(self):
         if self.get_intra_state_tax_strategy():
@@ -175,3 +185,11 @@ class CartItem(TimeStampedModel):
 
     def is_item_cod_applicable(self):
         return self.vendor_product.get_product_cod_applicable()
+
+
+    def get_package_discount_percent(self):
+        discount_percent = decimal.Decimal(0)
+        package  =  Package.objects.get(id=self.package_id)
+        if package:
+            discount_percent = package.discount_percent
+        return discount_percent

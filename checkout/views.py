@@ -69,7 +69,7 @@ from django.contrib.auth.models import User
 import urllib
 from django.contrib.auth import login
 from myutils.decimal_utils import round_decimal
-
+from myutils.geo_code import get_address_lat_lng, ShipAddr
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
 
@@ -1720,10 +1720,20 @@ def payment_method_validate(request):
             # print(delivery_option,"delivery_option")
             delivery_choice = None
             delivery_slot = None
+            shipaddr = ShipAddr(
+                shipping_address_1 = addr_form.cleaned_data.get('shipping_address_1', None),
+                shipping_city_name = addr_form.cleaned_data.get('shipping_city_name', None),
+                shipping_state = addr_form.cleaned_data.get('shipping_state', None),
+                shipping_country = addr_form.cleaned_data.get('shipping_country', None),
+                shipping_zip = addr_form.cleaned_data.get('shipping_zip', None),
+                shipping_address_id = addr_form.cleaned_data.get('shipping_address_id', None),
+                shipping_address_2 = addr_form.cleaned_data.get('shipping_address_2', None),
+                )
             delivery_args =  {
                     'svc_code_id':delivery_option,
                     'del_choice_id':delivery_choice,
                     'del_slot_id':delivery_slot,
+                    'shipaddr_data':shipaddr
                 }
             avail_credit = False
             if "avail_credit" in payment_method_form.cleaned_data:
@@ -2525,31 +2535,46 @@ def get_shipping_charges(request):
 # return HttpResponse(response, content_type="application/json;
 # charset=utf-8")
 
-@attr.s
-class ShipAddr(object):
-    """docstring for ShipAddr"""
-    shipping_address_1 = attr.ib()
-    shipping_city_name = attr.ib()
-    shipping_state = attr.ib()
-    shipping_country = attr.ib()
-    shipping_zip = attr.ib()
-    shipping_address_id = attr.ib(default=None)
-    shipping_address_2 = attr.ib(default=None)
+
     
 
 def get_cash_on_delivery_charges(request):
     postdata = request.POST.copy()
-
+    shipping_address_id = postdata.get('shipping_address_id', None),
     shipaddr = ShipAddr(
         shipping_address_1 = postdata.get('shipping_address_1', None),
         shipping_city_name = postdata.get('shipping_city_name', None),
         shipping_state = postdata.get('shipping_state', None),
         shipping_country = postdata.get('shipping_country', None),
         shipping_zip = postdata.get('shipping_zip', None),
-        shipping_address_id = postdata.get('shipping_address_id', None),
+        shipping_address_id = shipping_address_id,
         shipping_address_2 = postdata.get('shipping_address_2', None),
         )
+    useraddress_instance =  None
+    if shipping_address_id:
+        try:
+            useraddress_instance = UserAddress.objects.get(id=shipping_address_id)
+        except Exception as e:
+            pass
 
+
+    if useraddress_instance:
+        if useraddress_instance.lat and useraddress_instance.lng:
+            shipaddr.shipping_address_lat = useraddress_instance.lat
+            shipaddr.shipping_address_lng = useraddress_instance.lng
+        else:
+            shipaddr_lat, shipaddr_lng = get_address_lat_lng(shipaddr)
+            shipaddr.shipping_address_lat = shipaddr_lat
+            shipaddr.shipping_address_lng = shipaddr_lng
+
+    else:
+        shipaddr_lat, shipaddr_lng = get_address_lat_lng(shipaddr)
+        
+        shipaddr.shipping_address_lat = shipaddr_lat
+        shipaddr.shipping_address_lng = shipaddr_lng
+    
+
+ 
 
     delivery_option = postdata.get('delivery_option', None)
     delivery_choice = postdata.get('delivery_choice', None)
@@ -2610,6 +2635,7 @@ def get_cash_on_delivery_charges(request):
 
     data['del_charge'] = str(carts.total_shipping_charges)
     data['total'] = str(carts.total)
+    data['del_error'] = carts.error_line
     data['success'] = True
     response = simplejson.dumps(data)
 

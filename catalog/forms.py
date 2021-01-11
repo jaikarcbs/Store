@@ -21,6 +21,8 @@ from cart.cart2 import NotEnoughProductStockWithVendorError
 from datetime import datetime
 from django_starfield import Stars
 from django.contrib.auth.models import User
+from .models import Package
+from ajax_select.fields import  AutoCompleteSelectMultipleField
 # from datetimepicker.widgets import DateTimePicker
 
 
@@ -657,6 +659,63 @@ class GmcCustomlabelForm(forms.ModelForm):
         if self.cleaned_data['price_range_end'] and not self.cleaned_data['price_range_start'] :
             raise forms.ValidationError('Please provide the Price Start Range')
        
-    
 
 
+class PackageAdminForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(PackageAdminForm, self).__init__(*args, **kwargs)
+        self.fields['prod_ids'] = AutoCompleteSelectMultipleField('brand_products', required=True, help_text="")
+        self.fields['prod_ids'].label = 'Products'
+        self.fields['title'].label = 'Package Name'
+        self.fields['avail_frequencies'].label = 'Available Frequencies'
+        self.fields['avail_weekdays'].label = 'Available Weekdays'
+        self.fields['is_active'].label = 'Active ?'
+        self.fields['cancel_del_before'].label = 'Cancel Days'
+        self.fields['description'].widget =  forms.Textarea(attrs={'rows':1})
+        obj = kwargs.get('instance')
+        if obj:
+            initial = [int(i) for i in obj.prod_ids.split(',')]
+            self.initial['prod_ids'] = initial
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div(
+                Div('title', css_class="col-md-6"),
+                Div('description', css_class="col-md-6"),
+                css_class='row'
+            ),
+            # Div(
+            #     css_class='row'
+            # ),
+            Div(
+                Div('discount_percent', css_class="col-md-6"),
+                Div('is_active', css_class="mt-5 col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div('avail_frequencies', css_class="col-md-6"),
+                Div('avail_weekdays', css_class="col-md-6"),
+                css_class='row'
+            ),
+
+             Div(
+                Div('image', css_class="col-md-6"),
+                Div('cancel_del_before', css_class="col-md-6"),
+                css_class='row'
+            ),
+
+
+            Div(
+                Div('prod_ids', css_class="col-md-8"),
+                
+                css_class='row'
+            ),
+        )
+    class Meta:
+        model = Package
+        fields = ('title','description', 'prod_ids','discount_percent','is_active','avail_frequencies','avail_weekdays', 'cancel_del_before','image')
+
+    def clean_prod_ids(self):
+        return ','.join(self.cleaned_data.get('prod_ids'))

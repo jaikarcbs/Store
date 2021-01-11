@@ -54,6 +54,34 @@
 
     
 }
+@media only screen and (max-width: 572px){
+    .fix_margin{
+        margin-left: 58px !important;
+    }
+    .log_fix{
+    width: 105px;
+    margin-right: -26px;
+    margin-left: -17px;
+    }
+
+
+    .ul_issue{
+    margin-left: -32px;
+    }
+}
+
+@media only screen and (min-width: 574px){
+    .rotate_log{
+    margin-left: -18px;
+    }
+}
+
+@media only screen and (min-width: 575px) and (max-width: 767px){
+    .cart_align{
+        margin-right: -143px !important;
+    }
+}
+
 </style>
 <div class="container-fluid p-0 shadow">
     <div class="container">
@@ -62,10 +90,11 @@
         <!-- <div class="d-flex flex-row"> -->
             <a class="navbar-brand" href="{% url 'new_home' %}"> 
                 <img class="d-none d-lg-flex" src="/static/dist/images/logo.svg" >
-                <img class="d-flex d-lg-none" src="/static/dist/images/logo.svg" style="width: 180px">
+                <img class="d-flex d-lg-none log_fix rotate_log" src="/static/dist/images/logo.svg">
+                <!-- <img class="d-flex d-lg-none" src="/static/dist/images/logo.svg" style="width: 180px"> -->
 
             </a>
-            <a href="" class="nav-link delivery_link col-md-4  col-5 pl-0 pr-0 font_size_14" data-toggle="modal" data-target="#delivery_modal">
+            <a href="" class="nav-link delivery_link col-md-4  col-5 pl-0 pr-0 font_size_14" data-toggle="modal" data-target="#delivery_modal" style="white-space : nowrap;">
                     {% if not request.user.is_superuser and not request.user.is_staff  %}
                 <img src="/static/dist/images/location_pin.svg">&nbsp;
                 <span class="mb-0 delivery_link" >
@@ -81,6 +110,12 @@
 
         <!-- </div> -->
           <div class="d-flex flex-row mb-4">
+
+            <button class="navbar-toggler  mt-2 ml-2" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <div class="input-group ">
                 <form class=" mt-3" id="search" action="{% url 'search_products' %}" method="GET">
                                 <div class="input-group">
@@ -102,37 +137,8 @@
                                 {% csrf_token %}
                             </form> 
             </div>
-
-            <button class="navbar-toggler  mt-2 ml-2" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-        </div>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
             
-                <ul class="navbar-nav ml-auto font_size_14 d-flex flex-row justify-content-end">
-                    <!-- <li class="nav-item"> -->
-                        <!-- <div class="input-group">
-                            <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                                <div class="input-group mb-3">
-                                    <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}" style="width: 50px;height: 38px;">
-                                    <div class="input-group-append">
-                                       <div class="col-lg1-3">
-                                         <button class="input-group-text   
-                                           product  font_size_14 pr-search-btn" 
-                                           style="width: 50px;height: 38px;" type="submit"
-                                            ><img src="/static/dist/images/search_glass.svg" class="font_size_14">
-                                        </button>
-                                       </div>
-                                    </div>
-                                </div>
-                                <input type="hidden" name="di" />
-                                <input type="hidden" name="new_search_request" value="yes" />
-                                {% csrf_token %}
-                            </form> 
-
-                        </div> -->
-                    <!-- </li> -->
-                
+                <ul class="navbar-nav font_size_14 d-flex flex-row justify-content-between mt-2 ul_issue">
 
                      <li class="nav-item ml-3 mt-1">
                         {% if request.user.is_authenticated %}
@@ -145,7 +151,7 @@
                         </a>
                     {% endif %}
                     </li>
-                    <li class="nav-item  ml-3 mt-1  list-unstyled">
+                    <li class="nav-item  ml-3 mt-1  list-unstyled fix_margin cart_align">
                             {% cart_box request %}
                     </li>
                     <li class="nav-item ml-3 mt-1">

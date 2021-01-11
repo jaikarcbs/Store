@@ -23,7 +23,7 @@ from catalog.models import (AttributeOption, Brand, Category, HsnCode,
                             PayableToVendorDetail, Product, ProductAttribute,
                             ProductCategories, ProductVariationAttribute,
                             StateProvince, Taxclass, Vendor, VendorAdminUser,
-                            VendorProduct,DeliveryOption,VendorZipCode,VendorShippingChargesGroup,ShippingChargesSlab,FreeShippingOrderValue,VenFreeShpOrdVal,Picture)
+                            VendorProduct,DeliveryOption,VendorZipCode,VendorShippingChargesGroup,ShippingChargesSlab,FreeShippingOrderValue,VenFreeShpOrdVal,Picture,Package,Subscription)
 # from django.core.context_processors import csrf
 from catalog.views import get_product_reward_points
 from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
@@ -92,7 +92,8 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken,ServPointZipCode,ServPoint
 from checkout.views import paypal_refund_amount
-from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm,ServicePointForm
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm,ServicePointForm,AsgnDunzoForm,SubscriptionForm
+from catalog.forms import PackageAdminForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
@@ -9484,4 +9485,134 @@ def delete_servicepoint(request, pk,vendor_slug=None):
         service = ServPoint.objects.get(pk=pk)
         service.delete()
         messages.error(request,"Successfully Deleted Service Point ")
+        return HttpResponseRedirect(success_url)
+
+def assign_to_dunzo(request, template_name='dashboard/assign_to_dunzo_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('pending_order_list_all')
+    form = AsgnDunzoForm()
+    if request.method == "POST":
+        form = AsgnDunzoForm(request.POST)
+
+        if form.is_valid():
+            return HttpResponseRedirect(success_url)
+
+
+    context = {'form':form,'title':"Dunzo Task"}
+    return render(request, template_name,context )
+
+def vendor_dashboard_catalog_setup_package(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_package.html'):
+    use_shared_catalog = USE_SHARED_CATALOG
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    pack_qs = Package.objects.all()
+    return render(request, template_name, locals())
+
+def add_vendor_package(request,vendor_slug,template_name='dashboard/vendor_dashboard_package_form.html'):
+    allow_admin_users_only(request)
+
+    # vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    # vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_catalog_setup_package',kwargs={"vendor_slug":vendor_slug})
+    pack_qs =Package.objects.all()
+
+    if request.method == "POST":
+        form = PackageAdminForm(request.POST,request.FILES)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = PackageAdminForm()
+    context = {'pack_qs':pack_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Package"}
+    return render(request, template_name,context )
+
+def edit_vendor_package(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_package_form.html'):
+    allow_admin_users_only(request)
+
+    success_url = reverse('vendor_dashboard_catalog_setup_package',kwargs={"vendor_slug":vendor_slug})
+    instance =Package.objects.get(pk=pk)
+
+    if request.method == "POST":
+        form = PackageAdminForm(request.POST,request.FILES, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = PackageAdminForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Package"}
+    return render(request, template_name,context )
+
+def delete_vendor_package(request,pk,vendor_slug):
+    allow_admin_users_only(request)
+    success_url = reverse('vendor_dashboard_catalog_setup_package',kwargs={"vendor_slug":vendor_slug})
+
+    dl =Package.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Package ")
+    return HttpResponseRedirect(success_url)
+
+def super_admin_dashboard_subscribe(request, template_name='dashboard/super_admin_dashboard_subscribe.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    sub_qs = Subscription.objects.all()
+    return render(request, template_name, locals())
+
+def add_subscription(request,template_name='dashboard/super_admin_dashboard_subscription_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+            return render(request, '404.html')
+    success_url = reverse('subscription_list')
+    subscribe_qs = Subscription.objects.all()
+
+    if request.method == 'POST':
+        form = SubscriptionForm(request.POST)
+
+        if form.is_valid():
+            with transaction.atomic():
+
+                subscribe = form.save(commit = False)
+                subscribe.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm()
+    context = {'form':form,'subscribe_qs':subscribe_qs,'title':"Add Subscription"}
+    return render(request,template_name,context)
+
+def edit_subscription(request,pk,template_name='dashboard/super_admin_dashboard_subscription_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('subscription_list')
+    instance =Subscription.objects.get(pk=pk)
+
+    if request.method == "POST":
+        form = SubscriptionForm(request.POST,instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm(instance=instance)
+    context = {'form':form,'instance':instance,'title':"Update Subscription"}
+    return render(request,template_name,context)
+
+def delete_subscription(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    else:
+        success_url = reverse('subscription_list')
+        subscribe_qs = Subscription.objects.get(pk=pk)
+        subscribe_qs.delete()
+        messages.error(request,"Successfully Deleted Subscription ")
         return HttpResponseRedirect(success_url)

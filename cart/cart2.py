@@ -24,7 +24,12 @@ from django.utils import timezone
 import pytz
 import attr
 from django.conf import settings
+from myutils.geo_code import ShipAddr, get_address_lat_lng
 
+
+import requests
+from checkout import checkout2
+import json
 # not needed yet but we will later
 CART_ID_SESSION_KEY = 'cart_id'
 # get the current user's cart id, sets new one if blank
@@ -838,6 +843,7 @@ class VendorCartForCheckout(object):
         self.cod_applicable = cod_applicable
         self.shipping_option = shipping_option
         self.delivery_args = delivery_args
+        self.error_line = ""
 
         # print("vendor carts for checkout",self.delivery_args)
         # print avail_credit
@@ -1026,14 +1032,15 @@ class VendorCartForCheckout(object):
 
         if delivery_data:
             shipping_charges = delivery_data.sum_ship_charge
-
+        error_line = None
         if svc_code_instance and svc_code_instance.del_api_enum == "dunzo":
             if 'shipaddr_data' in delivery_args.keys():
-                shipping_charges = get_dunzo_charges(self.vendor_id, delivery_args.get("shipaddr_data",None))
+                shipping_charges, error_line = get_dunzo_charges(self.vendor_id, delivery_args.get("shipaddr_data",None))
 
             # shipping_charges = get_dunzo_charges(store_address_id, ship_address_id)
 
-
+        if error_line :
+            self.error_line = error_line
         shipping_charges = get_free_shp_charges(vendor,total_product_price,shipping_charges)
                
         # else:
@@ -1316,6 +1323,17 @@ class CartsForCheckout(object):
                 break
 
         return can_redeem_reward_points
+
+    @property
+    def error_line(self):
+        error_line = None
+        for cart in self.vendor_carts:
+            if cart.error_line:
+                error_line = cart.error_line
+                return error_line
+
+
+        return error_line
 
     def __init__(self, shipping_option, cart_items, cash_on_delivery_percent, credit_summaries, vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option=None , shipping_state=None, payment_method=None, avail_credit=None , coupon = None , tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None,delivery_args={}):
 
@@ -1682,30 +1700,60 @@ def get_delivery_data(delivery_args, vendor_id, del_api_enum, total_weight_in_gr
 
 
 def get_dunzo_charges(vendor_id, shipaddr_data):
-    # get lat and lng for both store and ship addresses
-    # call api for quote
-    # shipaddr_data = None
-    # if 'shipaddr_data' in delivery_args.keys():
-    #     shipaddr_data = delivery_args.get('shipaddr_data')
-    #     pass
+   
     dunzo_credentials = get_dunzo_credentials()
-    print(dunzo_credentials,'shipaddr_data', vendor_id, shipaddr_data)
+    client_id = dunzo_credentials.get('client-id')
+    client_secret = dunzo_credentials.get('client-secret')
+    staging_link = dunzo_credentials.get('staging-link')
+    # print(dunzo_credentials,"dunzo_credentials")
+    vendor_instance = Vendor.objects.get(id = vendor_id)
+    if vendor_instance.lat and vendor_instance.lng:
+        vendor_addr_lat = vendor_instance.lat
+        vendor_addr_lng = vendor_instance.lng
+    else:
+        shipaddr = ShipAddr(
+            shipping_address_1 = vendor_instance.addressline1,
+            shipping_city_name = vendor_instance.city_name,
+            shipping_state = vendor_instance.state,
+            shipping_zip = vendor_instance.zipcode,
+            shipping_address_id = vendor_instance.id,
+            )
 
-    '''
-    curl -H 'client-id: id' \
-        -H 'Authorization: Token' \
-        -H 'Accept-Language: en_US' \
-        -H 'Content-Type: application/json' \
-        'https://<dunzo_host>/api/v1/quote?pickup_lat=12.9468154&
-        pickup_lng=77.6472151&drop_lat=12.9468354&drop_lng=77.6474151&
-        category_id=pickup_drop&delivery_type=SCHEDULED&schedule_time=
-        1597212508
-    '''
-    return 25
+
+        vendor_addr_lat, vendor_addr_lng = get_address_lat_lng(shipaddr)
+   
+    headers = {"Content-Type": "application/json", "client-id":client_id, "Accept-Language":'en_US',"client-secret":client_secret}
+    # print(staging_link)
+    token_api_url = "{0}/api/v1/token".format(staging_link)
+    token_response = requests.get(token_api_url, headers=headers, verify=False)
+
+    print('token response',token_response.json())
+    token = token_response.json().get('token')
+
+    headers = {"Content-Type": "application/json", "client-id":client_id, 'Authorization':token}
+
+    quote_api_url = "{0}/api/v1/quote?pickup_lat={1}&pickup_lng={2}&drop_lat=1{3}&drop_lng={4}&category_id=pickup_drop&delivery_type=SCHEDULED&schedule_time=1609849533".format(staging_link, vendor_addr_lat, vendor_addr_lng, shipaddr_data.shipping_address_lat, shipaddr_data.shipping_address_lng)
+    quote_response = requests.get(quote_api_url, headers=headers, verify=False)
+    quote_response_json = quote_response.json()
+    print('quote response',quote_response_json)
+    estimated_price = 0
+    error_line = None
+    if quote_response.status_code == 200:
+        estimated_price = quote_response_json.get('estimated_price')
+    # if quote_response.status_code == 200:
+    else:
+        estimated_price = 0
+        error_line = quote_response_json.get('message')
+
+
+     
+    
+    return estimated_price, error_line
 
 def get_dunzo_credentials():
-    delapiparam_qs = DelApiParam.objects.filter(del_api__del_api_enum="dunzo")
+    delapiparam_qs = DelApiParam.objects.filter(del_api__del_api_enum="dunzo").select_related('key')
     dunzo_creds_dict = {}
     for del_api_param in delapiparam_qs:
-        dunzo_creds_dict[del_api_param.key]= del_api_param.val
+        dunzo_creds_dict[del_api_param.key.name]= del_api_param.val
     return dunzo_creds_dict
+

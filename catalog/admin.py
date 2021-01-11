@@ -49,7 +49,8 @@ from ajax_select.admin import AjaxSelectAdmin
 
 from ajax_select.helpers import make_ajax_field
 from ajax_select.fields import AutoCompleteSelectField, AutoCompleteSelectMultipleField
-
+from .forms import PackageAdminForm
+from .models import Package
 # from catalog.models import Category as category2
 
 
@@ -3020,3 +3021,16 @@ class FlatPageAdmin(FlatPageAdmin):
 # Re-register FlatPageAdmin
 admin.site.unregister(FlatPage)
 admin.site.register(FlatPage, FlatPageAdmin)
+
+@admin.register(Package)
+class PackageAdmin(admin.ModelAdmin):
+    form = PackageAdminForm
+    list_display = (
+        u'id',
+        'title',
+        'discount_percent',
+        'prod_ids',
+    )
+    list_filter = ('title',)
+    search_fields = ['title', ]
+

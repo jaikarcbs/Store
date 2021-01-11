@@ -10,7 +10,7 @@ from checkout.models import Order,OrderPayment, OrderConversation,VendorDelOpt,V
         OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, \
         OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,VendorAdminUser,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,VendorAdminUser,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor,Package,Subscription
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 from checkout.models import PaymentGateway, PaymentGatewayParam, CollectionRequest,ServPointZipCode,ServPoint
@@ -3290,6 +3290,111 @@ class ServicePointForm(forms.ModelForm):
                     raise forms.ValidationError(msg)
         return self.cleaned_data
 
+class AsgnDunzoForm(forms.Form):
+    reference_id = forms.CharField(max_length=255, required=True)
+    # order_qs = Order.objects.filter(status=1,del_api_enum = "dunzo")
+    order_qs = []
+    order_list=[(ord.id,"%s-%s" %(ord.id, ord.shipping_name))for ord in order_qs]
+    orders_list = forms.MultipleChoiceField(choices=order_list, widget=forms.SelectMultiple, required=False)
+    optimised_route = forms.BooleanField(initial=False, required=True)
+    schedule_time = forms.IntegerField(required=True)
+
+    CASH_ON_DELIVERY = 1
+    DUNZO = 2
+    payment_method = forms.ChoiceField(choices=(
+        (CASH_ON_DELIVERY,'Cash On Delivery'),
+         (DUNZO,'Dunzo credit'),), required=True)
 
 
+    """docstring for AsgnDunzo"""
+    def __init__(self, *args, **kwargs):
+        super(AsgnDunzoForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.fields['reference_id'].label = "Reference ID"
+        self.fields['orders_list'].label = "Orders List"
+        self.fields['optimised_route'].label = "Optimised Route"
+        self.fields['schedule_time'].label = "Schedule Time"
+        self.fields['payment_method'].label = "Payment Method"
+        self.fields['schedule_time'].widget.attrs['placeholder'] = 'Enter timestamp in seconds'
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div(
 
+                Div('reference_id', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('orders_list', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('optimised_route', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('schedule_time', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('payment_method', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            
+
+
+        )
+
+class SubscriptionForm(forms.ModelForm):
+    """docstring for ClassName"""
+    def __init__(self, *args, **kwargs):
+        super(SubscriptionForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div(
+                Div('user', css_class="col-md-6"),
+                Div('package', css_class="col-md-6"),
+                css_class='row'
+            ),
+            # Div(
+            #     css_class='row'
+            # ),
+            Div(
+                Div('quantity', css_class="col-md-6"),
+                Div('frequency', css_class="col-md-6"),
+                css_class='row'
+            ),
+            # Div(
+            #     css_class='row'
+            # ),
+            Div(
+                Div('weekdays', css_class="col-md-6"),
+                Div('on_date', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('time_st', css_class="col-md-6"),
+                Div('time_end', css_class="col-md-6"),
+                
+                css_class='row'
+            ),
+            Div(
+                Div('active', css_class="col-md-8"),
+                
+                css_class='row'
+            ),
+        )
+
+    class Meta:
+        model = Subscription
+        fields = ('user','package', 'quantity','frequency','weekdays','on_date','time_st','time_end','active')

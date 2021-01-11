@@ -6,6 +6,9 @@ from .models import VendorProduct, VendorAdminUser, Product, Category, Brand, Ve
 from accounts.models import UserProfile
 from ajax_select import register, LookupChannel
 from django.contrib.auth.models import User
+from django.db.models import Q
+from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE, ECOMM_COUNTRY
+
 # review: remove all django-autocomplete-light, instead use django ajax selects
 
 
@@ -288,3 +291,33 @@ class VendorLookup(LookupChannel):
 # category
 # vendor_product
 # product
+
+@register('brand_products')
+class VPLookup(LookupChannel):
+    model = VendorProduct
+
+    def get_query(self, q, request):
+        # return self.model.objects.filter(user__username__icontains=q).select_related('user')
+        if not request.user.is_authenticated:
+            return VendorProduct.objects.none()
+        qs = self.model.objects.filter(product__is_active=True, is_active=True, vendor__status='approved').select_related('product')
+
+        if request.user.is_superuser:
+            # return qs
+            pass
+        elif request.user.is_staff:
+            vendor_admin_user = VendorAdminUser.objects.get(user=self.request.user)
+            qs = qs.filter(vendor_id=vendor_admin_user.vendor_id)
+
+        if q:
+            criteria= Q(Q(product__prod_id__icontains=q) | Q(product__title__icontains=q))
+            qs = qs.filter(criteria)
+
+        return qs[:20]
+
+    def format_item_display(self, item):
+        if PRODUCT_UNIQUE == "PROD_ID":
+            return "%s  %s-%s" %(item.product.prod_id, item.product.title, item.product.brand_info)
+        else:
+            return "%s-%s" %(item.product.title, item.product.brand_info)
+        

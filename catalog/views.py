@@ -34,7 +34,7 @@ from catalog.models import (Brand, Category, City, GmcOldProduct, GmcProduct,
                             ProductReviewSummary, ProductStockRecord,
                             ProductStockSummary, ProductVariationAttribute,
                             RowChunk, ShopByBrandBanner, ShopByVendorBanner,
-                            StateProvince, Vendor, VendorProduct,DeliveryOption, ZipCode, VendorZipCode)
+                            StateProvince, Vendor, VendorProduct,DeliveryOption, ZipCode, VendorZipCode,Package)
 from myutils.mail_utils import send_mail_util
 from catalog.templatetags.catalog_filters import url_delete
 from checkout import checkout2
@@ -5733,3 +5733,7 @@ def vendor_page_search_products(request,vendor_slug, template_name="search/searc
     vendor_slug = vendor_slug
     return render(request, template_name, locals())
 
+def basket_list(request, template_name="catalog/basket_list.html"):
+    basket_list = Package.objects.all()
+    return render(request, template_name, locals())
+    # pass

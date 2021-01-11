@@ -296,6 +296,11 @@
                         </ul>
                     </div>
                 </li>
+                <li class="nav-item">
+                    <div id="subscription_link" class="nav-link cursor_pointer" data-toggle="tab" href="#subscription" onclick="location.href='{% url 'subscription_list' %}'">
+                        Subscription
+                    </div>
+                </li>
             </ul>
         </div>
         <div class="col-md-9 col-sm-9 shadow">
@@ -354,7 +359,7 @@
                                 <tr>
                                     <td>{{main_banner.page_chunk.start}}</td>
                                     <td>{{main_banner.page_chunk.end}}</td>
-                                    <td><a href="#">
+                                    <td><a href="{% url 'detail_page_chunk' page_type_slug='home-page' page_id=object.id pk=main_banner.page_chunk.id%}?banner_type_slug={{main_banner_slug}}">
                                             <font color="color_pink">{{main_banner.page_chunk.title}}</font>
                                         </a></td>
                                     {% comment %}
@@ -411,7 +416,7 @@
                                 <tr>
                                     <td>{{sub_banner.page_chunk.start}}</td>
                                     <td>{{sub_banner.page_chunk.end}}</td>
-                                    <td><a href="#">
+                                    <td><a href="{% url 'detail_page_chunk' page_type_slug='home-page' page_id=object.id pk=sub_banner.page_chunk.id%}?banner_type_slug={{sub_banner1_slug}}">
                                             <font color="color_pink">{{sub_banner.page_chunk.title}}</font>
                                         </a></td>
                                     {% comment %}
@@ -467,7 +472,7 @@
                                 <tr>
                                     <td>{{sub_banner.page_chunk.start}}</td>
                                     <td>{{sub_banner.page_chunk.end}}</td>
-                                    <td><a href="#">
+                                    <td><a href="{% url 'detail_page_chunk' page_type_slug='home-page' page_id=object.id pk=sub_banner.page_chunk.id%}?banner_type_slug={{sub_banner2_slug}}">
                                             <font color="color_pink">{{sub_banner.page_chunk.title}}</font>
                                         </a></td>
                                     {% comment %}
@@ -602,7 +607,7 @@
                                 <tbody>
                                     {% for row_chunk in row.row.row_chunks.all %}
                                     <tr> {% if row_chunk.page_chunk %}
-                                        <td><a href="#">
+                                        <td><a href="{% url 'detail_page_chunk' page_type_slug='home-page' page_id=object.id pk=row_chunk.page_chunk.id%}?row_id={{row.row.id}}&row_chunk_id={{row_chunk.id}}">
                                                 <font color="color_pink">{{row_chunk.page_chunk.title}}</font>
                                             </a></td>
                                         {% else %}

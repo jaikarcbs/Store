@@ -29,9 +29,11 @@ from model_utils.fields import StatusField
 from model_utils.models import TimeFramedModel
 from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
-from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE
+from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE, ECOMM_COUNTRY
 from myutils.decimal_utils import round_decimal
 from simple_history.models import HistoricalRecords
+
+from multiselectfield import MultiSelectField
 
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
@@ -44,6 +46,10 @@ def get_upload_path(instance, filename):
 def get_thumbnail_upload_path(instance, filename):
     return "product/thumbnails/%s" % (filename)
 
+def get_pkg_upload_path(instance, filename):
+    return "package/images/%s" % (filename)
+def get_pkg_thumbnail_upload_path(instance, filename):
+    return "package/thumbnails/%s" % (filename)
 
 class Country(models.Model):
     """Model for countries"""
@@ -362,6 +368,9 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
                                      null=True)
     meta_description = models.CharField("Meta Description", max_length=1024,
                                         help_text='Content for description meta tag', blank=True, null=True)
+
+    lat = models.DecimalField( max_digits=15, decimal_places=11,default=0)
+    lng = models.DecimalField( max_digits=15, decimal_places=11,default=0)
 
     def __str__(self):
         return self.title
@@ -981,10 +990,21 @@ class VendorProduct(TimeStampedModel):
 
     def __str__(self):
         # return "%s" % (self.id)
-        return "%s-%s" % (self.product, self.vendor)
+        if ECOMM_COUNTRY == "UK":
+            return "%s-%s" % (self.product, self.vendor)
+        else:
+            if PRODUCT_UNIQUE == "PROD_ID":
+                return "%s  %s-%s" % (self.product.prod_id, self.product, self.product.brand_info)
+            else:
+                return "%s-%s" % (self.product, self.product.brand_info)
+        # return "%s-%s" % (self.product, self.vendor)
 
     def get_title(self):
-        return "%s-%s" % (self.product, self.vendor)
+        if ECOMM_COUNTRY == "UK":
+            return "%s-%s" % (self.product, self.vendor)
+        else:
+            return "%s-%s" % (self.product, self.product.brand_info)
+            
 
     # def get_discounted_price(self):
     #     discounted_price = self.price_excl_tax
@@ -3087,3 +3107,260 @@ class BackInStkNotify(TimeStampedModel):
     class Meta:
         verbose_name = "BackInStkNotify"
         verbose_name_plural = "BackInStkNotifys"
+
+class Package(TitleSlugDescriptionModel, TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+    FREQ_CHOICES = (
+        (DAILY, 'Daily'),
+        (WEEKLY, 'Weekly'),
+        (CUSTOM_DAY, 'Custom weekdays'),
+        (FORTNIGHTLY, 'Fortnightly'),
+        (MONTHLY, 'Monthly'),
+        )
+
+    SU = 'sunday'
+    MO = 'monday'
+    TU = 'tuesday'
+    WE = 'wednesday'
+    TH = 'thursday'
+    FR = 'friday'
+    SA = 'saturday'
+
+    DAY_CHOICES = (
+        (SU, 'Sunday'),
+        (MO, 'Monday'),
+        (TU, 'Tuesday'),
+        (WE, 'Wednesday'),
+        (TH, 'Thursday'),
+        (FR, 'Friday'),
+        (SA, 'Saturday'),
+
+        )
+    image = models.ImageField(max_length=1024, upload_to=get_pkg_upload_path, blank=True, null=True)
+    avail_weekdays = MultiSelectField(choices=DAY_CHOICES, blank=True, null=True)
+    avail_frequencies = MultiSelectField(choices=FREQ_CHOICES, blank=True, null=True)
+    # avail_frequency = models.CharField(choices=FREQ_CHOICES, max_length=12, blank=True, null=True)
+    vendor = models.ForeignKey(Vendor,related_name="+", blank=True, null=True, on_delete=models.CASCADE)
+    prod_ids = models.TextField(blank=True,null=True) # comma seperated product ids
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+    is_active = models.BooleanField(default=True)
+    # avail_week_days = models.CharField(max_length=255,blank=True, null=True) #"su, mo, tu, we, th, fr,sa" a string field for weekly or multiple-weekdays
+    cancel_del_before = models.IntegerField(default=0,blank=True, null=True)
+    
+    class Meta:
+        verbose_name = "Package"
+        verbose_name_plural = "Packages"
+
+    def get_prod_ids(self):
+        # convert to list from string and read each value and assign to a list and send
+        prod_ids_string = self.prod_ids
+        prod_ids_list = list(prod_ids_string.split(",")) 
+        return prod_ids_list 
+
+    def get_product_names(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append("%s by %s" %(v.product.title, v.product.brand_info.title))
+        return products_list
+
+    def get_product_pids(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append(v.product.prod_id)
+        return products_list
+
+    def get_product_name_pids(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append("%s  %s" %(v.product.prod_id, v.product.title))
+        return products_list
+
+    def get_products_qs(self):
+        prod_ids_list = self.get_prod_ids()
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        
+        return vps
+
+    def __str__(self):
+        return self.title
+
+    def get_pkg_product(self, p_id):
+        vp = VendorProduct.objects.get(id=p_id)
+        return vp
+
+    def get_price_excl_tax_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+
+        return vp.get_price_excl_tax()
+
+    def get_discount_percent_pkg(self, p_id):
+        if self.discount_percent > 0:
+            return self.discount_percent
+        else:
+            vp = self.get_pkg_product(p_id)
+            return vp.get_discount_percent()
+
+    def get_discounted_price_pkg(self, p_id):
+
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+        if self.discount_percent > 0:
+            price = vp.get_price_excl_tax()
+            return  round_decimal(
+                price - (price * self.get_discount_percent_pkg() / decimal.Decimal(100))
+            )
+        else:
+            return vp.get_discounted_price_excl_tax()
+
+    def get_tax_amount_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+        return vp.get_tax_amount(qty)
+
+    def get_item_total_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        price = vp.get_price()
+        return round_decimal(qty * price)
+
+    def get_total_weight_in_grams_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        return round_decimal(vp.product.weight_in_grams * qty)
+
+    def get_universal_product_sku_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        return vp.product.get_universal_product_sku()
+
+    def get_vendor_sku_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        return vp.get_vendor_sku()
+
+    def get_hsn_code_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        return vp.product.get_hsn_code()
+
+    def get_hsn_code_title_pkg(self, p_id):
+        vp = self.get_pkg_product(p_id)
+        if vp.product.hsn_code:
+            return vp.product.hsn_code.title
+        return None
+
+    def get_tax_amount_split_pkg(self, p_id, qty):
+        vp = self.get_pkg_product(p_id)
+        vp.set_tax_classes( vp.product.intra_state_taxes.all())
+        return vp.get_tax_split(qty)
+
+
+    def get_discounted_price_pkg_item(self, p_id, qty):
+        disc_price = self.get_discounted_price_pkg(p_id)
+        return disc_price * qty
+
+
+    
+
+
+
+
+   
+
+
+from accounts.models import UserAddress
+class Subscription(TimeStampedModel):
+    """
+    Description: Model Description
+    subscription can be deactivated if notified before 24 hours.
+    based on user get all his subscribed items and its frquency.
+    can delete each record
+
+    save this model only if he opted for subscribe
+   
+    """
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+    FREQ_CHOICES = (
+        (DAILY, 'Daily'),
+        (WEEKLY, 'Weekly'),
+        (CUSTOM_DAY, 'Custom weekdays'),
+        (FORTNIGHTLY, 'Fortnightly'),
+        (MONTHLY, 'Monthly'),
+        )
+    SU = 'sunday'
+    MO = 'monday'
+    TU = 'tuesday'
+    WE = 'wednesday'
+    TH = 'thursday'
+    FR = 'friday'
+    SA = 'saturday'
+
+    DAY_CHOICES = (
+        (SU, 'Sunday'),
+        (MO, 'Monday'),
+        (TU, 'Tuesday'),
+        (WE, 'Wednesday'),
+        (TH, 'Thursday'),
+        (FR, 'Friday'),
+        (SA, 'Saturday'),
+
+        )
+    
+    user = models.ForeignKey(User,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    package =  models.ForeignKey(Package, related_name='subscribed_packages',on_delete=models.CASCADE, blank=True, null=True)
+    quantity = models.IntegerField(default=0,blank=True, null=True)
+    active = models.BooleanField(default=False)#-- present in subscription list or not skip for next
+
+    frequency = models.CharField(choices=FREQ_CHOICES, max_length=12)
+    on_date = models.DateField(blank=True, null=True)
+    weekdays = MultiSelectField(choices=DAY_CHOICES, blank=True, null=True)
+
+
+    time_st = models.TimeField(blank=True, null=True)
+    time_end = models.TimeField(blank=True, null=True)
+    
+    shipping_address = models.ForeignKey(UserAddress,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    billing_address = models.ForeignKey(UserAddress,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    skip_up_del = models.IntegerField(default=0,blank=True, null=True)
+    skip_dates = models.TextField(blank=True,null=True) # comma seperated dates "01-01-21, 02-01-21, 05-01-21"
+
+    def get_weekdays(self):
+        
+        return self.weekdays
+
+    def get_weekdays_names(self):
+        # convert to list from string and read each value and assign to a list and send
+        weekday_dict = {
+        'su':"Sunday",
+        'mo':"Monday",
+        'tu':"Tuesday",
+        'we':"Wednesday",
+        'th':"Thursday",
+        'fr':"Friday",
+        'sa':"Saturday",
+
+        }
+        weekdays_list = self.get_weekdays()
+        weekdays_names_list = []
+        if weekdays_list:
+            for week_day in weekdays_list:
+                weekdays_names_list.append(weekday_dict.get(week_day))
+        return weekdays_names_list 
+
+    class Meta:
+        verbose_name = "Subscription"
+        verbose_name_plural = "Subscriptions"
+    

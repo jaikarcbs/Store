@@ -105,6 +105,9 @@ table.dataTable tr th.select-checkbox.selected::after {
                       <li class="nav-item">
                           <a id="shipping_link" class="nav-link active" data-toggle="tab" href="#shipping" onclick="location.href='{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Shipping Charges Group</a>
                       </li>
+                      <li class="nav-item">
+                          <a id="package_link" class="nav-link" data-toggle="tab" href="#package" onclick="location.href='{% url 'vendor_dashboard_catalog_setup_package' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Package</a>
+                      </li>
                     </ul>
                   </div>
               </li>

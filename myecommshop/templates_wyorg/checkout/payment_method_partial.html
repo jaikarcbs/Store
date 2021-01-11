@@ -6,6 +6,7 @@
         <div class="card-body">
             <div class="col-md-3">
             {{form.delivery_option|as_crispy_field}}
+            <p id="del_error" style="color:red"></p>
             {{form.del_charge|as_crispy_field}}
             {% if form.can_avail_credit.value == True %}
             
@@ -421,7 +422,13 @@ $('input[name="delivery_option"]:radio').change(function() {
 
                 // $('#collapseThree').collapse('hide');
                 // $('#collapseFour').collapse('show');
-
+                var ref = $('#payment_method_submit').attr("href")
+                if (response.del_error){
+                    document.getElementById("del_error").innerHTML = response.del_error;
+                }else{
+                    document.getElementById("del_error").innerHTML = '';
+                }
+             
                 $('#id_total').val(response.total)
                 $('#id_del_charge').val(response.del_charge)
                 $('#id_total_cash_on_delivery_charges').val(response.cash_on_delivery_charges)

@@ -1,7 +1,7 @@
-from catalog.models import Vendor, VendorAdminUser
+from catalog.models import Vendor, VendorAdminUser, Package
 from cart import cart2
 from executive.views import calculate_commission_for_executive
-from .models import Order, OrderItem,NoStockError , OrderItemTax,OrderPayment,ServiceCode, ConsignStatus,DelChoiceSvcCodeMap,SvcCodeDelSlotMap, OrdCnsgnStatus
+from .models import Order, OrderItem,NoStockError , OrderItemTax,OrderPayment,ServiceCode, ConsignStatus,DelChoiceSvcCodeMap,SvcCodeDelSlotMap, OrdCnsgnStatus, Cash_On_Delivery_Charges
 from .forms import CheckoutForm,PayPalCheckoutForm
 from myecommshop import settings
 from django.urls import reverse
@@ -26,7 +26,10 @@ from  django.utils.http import urlencode
 from company.models import CompanyProfile
 logger = logging.getLogger(__name__)
 import urllib
-from datetime import datetime
+from datetime import datetime, date, timedelta
+import attr
+from myutils.geo_code import ShipAddr
+
 class NotEnoughCreditError(Exception):
     pass
 
@@ -69,10 +72,21 @@ def process_2(request, form_dict):
         delivery_choice = form_dict['delivery_choice']
     if 'delivery_slot' in form_dict:
         delivery_slot = form_dict['delivery_slot']
+
+    shipaddr = ShipAddr(
+        shipping_address_1 = postdata.get('shipping_address_1', None),
+        shipping_city_name = postdata.get('shipping_city_name', None),
+        shipping_state = postdata.get('shipping_state', None),
+        shipping_country = postdata.get('shipping_country', None),
+        shipping_zip = postdata.get('shipping_zip', None),
+        shipping_address_id = postdata.get('shipping_address_id', None),
+        shipping_address_2 = postdata.get('shipping_address_2', None),
+        )
     delivery_args = {
                     'svc_code_id':delivery_option,
                     'del_choice_id':delivery_choice,
                     'del_slot_id':delivery_slot,
+                    'shipaddr_data':shipaddr
                 }
     print(delivery_args)
     coupon_code = form_dict.get('coupon_code', '')
@@ -935,3 +949,160 @@ def deduct_reward_points(order):
 
 
 
+def create_order_from_subscription(username, package_qty_dict, vendor_id):
+    username = username
+    # user = User.objects.get(username=username)
+    # shipping_address = UserAddress.objects.filter(address_type = "shipping_information", set_default_address=True).first()
+    # billing_address = UserAddress.objects.filter(address_type = "billing_information", set_default_address=True).first()
+    previous_order = Order.objects.filter(user__username=username).last()
+    print(previous_order.__dict__)
+    with transaction.atomic():
+        current_order = previous_order.__dict__
+        current_order.pop('_state')
+        current_order.pop('id')
+        current_order.pop('created')
+        current_order.pop('modified')
+        current_order.pop('order_date')
+        current_order.pop('delivery_date')
+        current_order.pop('transaction_id')
+        current_order.pop('payment_method')
+
+        today = date.today()
+        tomo_date = today + timedelta(days = 1)
+        current_order['order_date'] = today
+        current_order['delivery_date'] = tomo_date
+        current_order['transaction_id'] = uuid.uuid1()
+        current_order['payment_method'] = "cod"
+        current_order['del_api_enum'] = "self"
+        
+
+
+
+        delivery_args = {
+                        'svc_code_id':current_order['svc_code_id'],
+                        'del_choice_id':current_order['del_choice_id'],
+                        'del_slot_id':current_order['del_slot_id'],
+
+                    }
+
+
+        total_price = decimal.Decimal(0)
+        total_weight_in_grams = decimal.Decimal(0)
+
+
+        package = Package()
+        for p_id, qty in package_qty_dict.items():
+               
+           
+
+            vp = package.get_pkg_product(p_id)
+
+            vp.set_tax_classes( vp.product.intra_state_taxes.all())
+            weight_in_grms = package.get_total_weight_in_grams_pkg(p_id, qty)
+            total_weight_in_grams += weight_in_grms
+            disc_price_for_qty = package.get_discounted_price_pkg_item(p_id, qty)
+            total_price += disc_price_for_qty
+
+        delivery_data = cart2.get_delivery_data(delivery_args, vendor_id, "self", total_weight_in_grams)
+
+        if delivery_data:
+                shipping_charges = delivery_data.sum_ship_charge
+
+        vendor= Vendor.objects.get(id=vendor_id)
+        shipping_charges = cart2.get_free_shp_charges(vendor,total_price,shipping_charges)
+
+
+        balance_payable_by_payment_method = total_price
+        grand_total = total_price
+        cash_on_delivery_percent = decimal.Decimal(0)
+        cash_on_delivery_charges = decimal.Decimal(0)
+        # calculate_total = get_total_price()
+        if settings.ECOMM_COUNTRY != "UK":
+            try:
+                cash_on_delivery_percent = Cash_On_Delivery_Charges.objects.first().charge_percent
+            except Exception as e:
+                raise Exception("COD charges not setup !")
+            if cash_on_delivery_percent > 0:
+                        # print "here"
+
+                        cash_on_delivery_charges =round_decimal(balance_payable_by_payment_method * \
+                            cash_on_delivery_percent / decimal.Decimal(100))
+
+                        if cash_on_delivery_charges < decimal.Decimal(50):
+                            cash_on_delivery_charges = decimal.Decimal(50)
+
+                        balance_payable_by_payment_method = round_decimal( balance_payable_by_payment_method \
+                            + cash_on_delivery_charges)
+                        grand_total = round_decimal( grand_total + cash_on_delivery_charges)
+
+        current_order['cash_on_delivery_percent'] = cash_on_delivery_percent
+        current_order['cash_on_delivery_charges'] = cash_on_delivery_charges
+
+        current_order['shipping_charges'] = shipping_charges
+        current_order['del_api_enum'] = "self"
+        current_order['cnsgn_status_dt'] = today
+        # current_order.pop('cnsgn_status_id')
+        order = Order.objects.create(**current_order)
+        consignstatus = None
+        try:
+            consignstatus = ConsignStatus.objects.get(del_api_enum="self", milestone_type="st")
+        except Exception as e:
+            raise Exception("Consignment Status is not defined")
+
+
+
+        OrdCnsgnStatus.objects.create(order=order,del_api_enum=order.del_api_enum,status=consignstatus,status_dt=order.order_date)
+       
+        order_items = []
+        if order.pk:
+
+            for p_id, qty in package_qty_dict.items():
+
+    #             # create order item for each cart item
+                oi = OrderItem()
+                vp = package.get_pkg_product(p_id)
+
+                vp.set_tax_classes( vp.product.intra_state_taxes.all())
+                oi.title = vp.product.title
+                oi.vendor_product = vp
+                oi.quantity = qty
+                oi.price_excl_tax = package.get_price_excl_tax_pkg(p_id)
+                oi.discount_percent = package.get_discount_percent_pkg(p_id)
+                oi.discounted_price = package.get_discounted_price_pkg_item(p_id, qty)
+                oi.order = order
+
+                oi.tax_class = None
+                oi.tax_class_title = None
+                oi.tax_class_percent = decimal.Decimal(0)
+                # oi.tax_class = package.get_tax_class()
+                # oi.tax_class_title = package.get_tax_class_title()
+                # oi.tax_class_percent = package.get_tax_percent()
+                oi.price = package.get_price_excl_tax_pkg(p_id)
+
+                oi.tax_amount = package.get_tax_amount_pkg(p_id, qty)
+                oi.item_total = package.get_item_total_pkg(p_id, qty)
+
+                oi.weight_in_grams = vp.product.get_weight_in_grams()
+                oi.total_weight_in_grams = package.get_total_weight_in_grams_pkg(p_id, qty)
+
+                oi.universal_product_sku = package.get_universal_product_sku_pkg(p_id)
+                oi.vendor_sku = package.get_vendor_sku_pkg(p_id)
+
+                oi.hsn_code = package.get_hsn_code_pkg(p_id)
+                oi.hsn_code_title = package.get_hsn_code_title_pkg(p_id)
+
+                oi.save()
+
+                for tax_class, tax_amount in package.get_tax_amount_split_pkg(p_id,qty):
+
+                    OrderItemTax.objects.create(order_item = oi , tax_class = tax_class, tax_class_title = tax_class.get_tax_class_title() , tax_class_percent = tax_class.get_tax_percent() , tax_amount = tax_amount)
+
+
+                order_items.append(oi)
+
+
+    #     calculate_commission_for_executive(request, order)
+    #     # update_reward_points(request, order_items)
+
+    # # send order notification to vendoradmin
+    return (order, order_items)
