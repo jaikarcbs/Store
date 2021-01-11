@@ -663,17 +663,15 @@ class CreateOrderSerializer(serializers.Serializer):
     gst_no = serializers.CharField(max_length=50, required=False,allow_null=True,allow_blank=True)
 
     # shipping information
-    shipping_name = serializers.CharField(max_length=50, required=True)
-    shipping_address_1 = serializers.CharField(max_length=50, required=True)
+    shipping_name = serializers.CharField(max_length=50, required=False)
+    shipping_address_1 = serializers.CharField(max_length=50, required=False)
     shipping_address_2 = serializers.CharField(max_length=50,allow_blank=True,allow_null=True, required=False)
 
-    shipping_city_name = serializers.CharField(max_length=255, required=True)
-    shipping_state = serializers.PrimaryKeyRelatedField(
-        required=True, queryset=StateProvince.objects.all())
+    shipping_city_name = serializers.CharField(max_length=255, required=False)
+    shipping_state = serializers.PrimaryKeyRelatedField(required=False, queryset=StateProvince.objects.all())
 
-    shipping_country = serializers.CharField(
-        max_length=50, required=True, allow_blank=True)
-    shipping_zip = serializers.CharField(max_length=10, required=True)
+    shipping_country = serializers.CharField(max_length=50, required=False, allow_blank=True)
+    shipping_zip = serializers.CharField(max_length=10, required=False)
 
     # billing information
     billing_name = serializers.CharField(max_length=50, required=True)
@@ -757,19 +755,75 @@ class CreateOrderSerializer(serializers.Serializer):
 
         # **************************************
         cart_id = data.get("cart_id")
+        request = self.context.get('request')
+
+        servpoint_instance = data.get('serv_point',None)
+        if servpoint_instance:
+            try:
+                user = request.user
+                userprofile_ins = UserProfile.objects.get(user__username=user)
+                # servpoint_instance = ServPoint.objects.get(id=serv_id.id)
+                shipping_addr_dict = model_to_dict(servpoint_instance)
+                shipping_addr_dict.pop('title')
+                shipping_addr_dict.pop('description')
+                shipping_addr_dict.pop('is_active')
+                shipping_addr_dict['name'] = servpoint_instance.title
+                shipping_addr_dict['state'] = servpoint_instance.state
+                initial_shipping_data_dict = {}
+                initial_shipping_data_dict['shipping_name'] = servpoint_instance.title
+                initial_shipping_data_dict['shipping_phone_no'] = servpoint_instance.phone_no
+                initial_shipping_data_dict['shipping_address_1'] = servpoint_instance.address_1
+                initial_shipping_data_dict['shipping_address_2'] = servpoint_instance.address_2
+                initial_shipping_data_dict['shipping_city_name'] = servpoint_instance.city
+                initial_shipping_data_dict['shipping_state'] = servpoint_instance.state
+                initial_shipping_data_dict['shipping_county'] = servpoint_instance.county
+                initial_shipping_data_dict['shipping_country'] = servpoint_instance.country
+                initial_shipping_data_dict['shipping_zip'] = servpoint_instance.pincode
+                initial_shipping_data_dict['billing_address_same_as_shipping_address'] = False
+                # UserAddress.objects.get(userprofile_insro)
+                data.update(initial_shipping_data_dict)
+                try:
+                    shipping_addr_instance = UserAddress.objects.get(user_name=userprofile_ins, address_type="shipping_information", name=shipping_addr_dict['name'])
+                    if shipping_addr_instance:
+                        shipping_addr = UserAddress.objects.filter(user_name=userprofile_ins, address_type="shipping_information",name=shipping_addr_dict['name']).update(**shipping_addr_dict)
+                except UserAddress.DoesNotExist:
+                    shipping_addr = UserAddress.objects.create(user_name=userprofile_ins, address_type="shipping_information", **shipping_addr_dict)
+                except Exception as e:
+                    pass
+            except ServPoint.DoesNotExist:
+                raise serializers.ValidationError({'error':"ServPoint Does Not Exist"})
+        else:
+            if not data.get('shipping_name'):
+                raise serializers.ValidationError({'shipping_name':"shipping_name This Field is required"})
+            
+            if not data.get('shipping_address_1'):
+                raise serializers.ValidationError({'shipping_address_1':"shipping_address_1 This Field is required"})
+                        
+            if not data.get('shipping_city_name'):
+                raise serializers.ValidationError({'shipping_city_name':"shipping_city_name This Field is required"})
+                        
+            if not data.get('shipping_state'):
+                raise serializers.ValidationError({'shipping_state':"shipping_state This Field is required"})
+                        
+            if not data.get('shipping_country'):
+                raise serializers.ValidationError({'shipping_country':"shipping_country This Field is required"})
+                                  
+            if not data.get('shipping_zip'):
+                raise serializers.ValidationError({'shipping_zip':"shipping_zip This Field is required"})
+                        
 
         # cart_id is required *****
         vendor_qs = Vendor.objects.filter(status='approved')
         vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
 
         self.cart_items = cart2.get_cart_items_by_cartid(cart_id)
+        if not self.cart_items:
+            raise serializers.ValidationError({'error':"Invalid Cart ID."})
 
         # cart cannot be  empty***************
 
         self.vendor_carts = cart2.group_cart_by_vendor(
             self.cart_items, vendor_dict)
-
-        request = self.context.get('request')
 
         coupon_code = data.get('coupon_code', '')
         if coupon_code:
@@ -806,8 +860,7 @@ class CreateOrderSerializer(serializers.Serializer):
 
         # else:
         #     if not payment_method:
-        #         raise serializers.ValidationError('Please select a Payment Method')
-
+                # raise serializers.ValidationError('Please select a Payment Method')
         return data
 
     def create(self, validated_data):
@@ -839,46 +892,7 @@ class CreateOrderSerializer(serializers.Serializer):
                 form_dict["shipping_state"] = state_province.iso_code
                 form_dict["shipping_state_back"] = state_province
 
-        # if 'serv_point' in form_dict:
-        #     serv_id = form_dict.get('serv_point',None)
-        #     if serv_id:
-        #         try:
-        #             form_dict['']
-        #             form_dict['']
-        #             form_dict['']
-        #             form_dict['']
-        #             form_dict['']
-        #             form_dict['']
-        #             user = request.user
-        #             userprofile_ins = UserProfile.objects.get(user__username=user)
-        #             servpoint_instance = ServPoint.objects.get(id=serv_id)
-        #             shipping_addr_dict = model_to_dict(servpoint_instance)
-        #             initial_shipping_data_dict = {}
-        #             initial_shipping_data_dict['shipping_name'] = shipping_addr_dict['title']
-        #             initial_shipping_data_dict['shipping_phone_no'] = shipping_addr_dict['phone_no']
-        #             initial_shipping_data_dict['shipping_address_1'] = shipping_addr_dict['address_1']
-        #             initial_shipping_data_dict['shipping_address_2'] = shipping_addr_dict['address_2']
-        #             initial_shipping_data_dict['shipping_city_name'] = shipping_addr_dict['city']
-        #             initial_shipping_data_dict['shipping_state'] = shipping_addr_dict['state']
-        #             initial_shipping_data_dict['shipping_county'] = shipping_addr_dict['county']
-        #             initial_shipping_data_dict['shipping_country'] = shipping_addr_dict['country']
-        #             initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
-        #             initial_shipping_data_dict['billing_address_same_as_shipping_address'] = False
-        #             # UserAddress.objects.get(userprofile_insro)
-        #             shipping_addr_instance = None
-        #             try:
-        #                 # pass
-        #                 shipping_addr_instance = UserAddress.objects.get(user_name=userprofile_ins, address_type="shipping_information", name=shipping_addr_dict['title'])
-        #             except Exception as e:
-        #                 pass
-        #             if shipping_addr_instance:
-        #                 initial_shipping_data_dict['shipping_address_id'] = shipping_addr_instance.id
-     
-        #         except ServPoint.DoesNotExist:
-        #             raise serializers.ValidationError({'error':"ServPoint Does Not Exist"})
-        
         order_placed = False
-
         try:
             response = checkout2.process_order_api(request, form_dict)
             order_placed = True

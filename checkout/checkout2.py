@@ -238,8 +238,8 @@ def process_order_api(request, form_dict):
                                              delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,
                                              coupon_code=coupon_code, cart_id=cart_id, redeem_reward_points=redeem_reward_points,delivery_args=delivery_args)
     except Exception as e:
-        logger.exception("error while getting carts for checkout:")
-
+        logger.exception("error while getting carts for checkout:%s"%e)
+        raise Exception("error while getting carts for checkout:%s"%e)
         # pass
         # print e
     else:
