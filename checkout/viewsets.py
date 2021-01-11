@@ -764,6 +764,7 @@ class CreateOrderSerializer(serializers.Serializer):
                 userprofile_ins = UserProfile.objects.get(user__username=user)
                 # servpoint_instance = ServPoint.objects.get(id=serv_id.id)
                 shipping_addr_dict = model_to_dict(servpoint_instance)
+                shipping_addr_dict.pop('id')
                 shipping_addr_dict.pop('title')
                 shipping_addr_dict.pop('description')
                 shipping_addr_dict.pop('is_active')
