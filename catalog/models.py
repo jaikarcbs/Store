@@ -3278,6 +3278,7 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
 
 
 from accounts.models import UserAddress
+from checkout.models import DelChoice,ServiceCode,DelSlot
 class Subscription(TimeStampedModel):
     """
     Description: Model Description
@@ -3288,6 +3289,22 @@ class Subscription(TimeStampedModel):
     save this model only if he opted for subscribe
    
     """
+    NET_BANKING_PAYMENT = 'net_banking'
+    CREDIT_DEBIT_CARD_PAYMENT = 'credit_or_debit_card'
+    CASH_ON_DELIVERY = 'cod'
+    # STORE_CREDIT = 'store_credit'
+    PAYTM_WALLET = 'paytm_wallet'
+    PAYPAL_CHECKOUT = 'paypal_checkout'
+    PAYPAL_CREDIT_DEBIT_CARD = 'paypal_debit_or_credit'
+
+
+    PAYMENT_METHODS = (
+        (NET_BANKING_PAYMENT, 'Net Banking'),
+        (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
+        (CASH_ON_DELIVERY, 'Cash on Delivery'),
+        (PAYPAL_CHECKOUT, 'Paypal Checkout'),
+        (PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'), )
+    
     DAILY = 'daily'
     WEEKLY = 'weekly'
     CUSTOM_DAY = 'custom_day'
@@ -3336,6 +3353,11 @@ class Subscription(TimeStampedModel):
     billing_address = models.ForeignKey(UserAddress,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
     skip_up_del = models.IntegerField(default=0,blank=True, null=True)
     skip_dates = models.TextField(blank=True,null=True) # comma seperated dates "01-01-21, 02-01-21, 05-01-21"
+
+    payment_method = models.CharField(choices=PAYMENT_METHODS, max_length=50, blank=True, null=True)
+    del_choice = models.ForeignKey(DelChoice,related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
+    svc_code = models.ForeignKey(ServiceCode,related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
+    del_slot = models.ForeignKey(DelSlot, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
 
     def get_weekdays(self):
         
