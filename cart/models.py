@@ -1,5 +1,5 @@
 from django.db import models
-from catalog.models import Product, Vendor, VendorProduct, Taxclass
+from catalog.models import Product, Vendor, VendorProduct, Taxclass, Package
 from django_extensions.db.models import TimeStampedModel
 import decimal
 from myutils.decimal_utils import round_decimal
@@ -14,8 +14,9 @@ class CartItem(TimeStampedModel):
 
     is_buy_now = models.BooleanField(default=False)
 
-    is_package_item = models.BooleanField(default=False)
+    # is_package_item = models.BooleanField(default=False)
     package_id = models.IntegerField(blank=True, null=True)
+    subscription_id = models.IntegerField(blank=True, null=True)
 
     intra_state_tax_strategy = True
 
@@ -69,8 +70,8 @@ class CartItem(TimeStampedModel):
 
     def get_discount_percent(self):
         discount_percent = decimal.Decimal(0)
-        if self.is_package_item:
-            discount_percent = self.get_package_discount_percent
+        if self.package_id:
+            discount_percent = self.get_package_discount_percent()
         if discount_percent < 0:
             return self.vendor_product.get_discount_percent()
         else:
@@ -83,8 +84,18 @@ class CartItem(TimeStampedModel):
             return self.vendor_product.product.inter_state_taxes.all()
 
     def get_price(self):
+        if self.package_id:
+            # pass
+            discounted_price = self.vendor_product.price_incl_tax
+            if self.get_discount_percent() > 0:
+                discounted_price = round_decimal(
+                    self.vendor_product.price_incl_tax -
+                    (self.vendor_product.price_incl_tax * self.get_discount_percent() / decimal.Decimal(100))
+                )
 
-        return self.vendor_product.get_price()
+            return discounted_price
+        else:
+            return self.vendor_product.get_price()
     # def get_price(self):
 
     #     discount_price = self.get_price_incl_tax() - \

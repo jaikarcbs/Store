@@ -29,6 +29,7 @@ import urllib
 from datetime import datetime, date, timedelta
 import attr
 from myutils.geo_code import ShipAddr
+from catalog.models import Subscription
 
 class NotEnoughCreditError(Exception):
     pass
@@ -74,13 +75,13 @@ def process_2(request, form_dict):
         delivery_slot = form_dict['delivery_slot']
 
     shipaddr = ShipAddr(
-        shipping_address_1 = postdata.get('shipping_address_1', None),
-        shipping_city_name = postdata.get('shipping_city_name', None),
-        shipping_state = postdata.get('shipping_state', None),
-        shipping_country = postdata.get('shipping_country', None),
-        shipping_zip = postdata.get('shipping_zip', None),
-        shipping_address_id = postdata.get('shipping_address_id', None),
-        shipping_address_2 = postdata.get('shipping_address_2', None),
+        shipping_address_1 = form_dict.get('shipping_address_1', None),
+        shipping_city_name = form_dict.get('shipping_city_name', None),
+        shipping_state = form_dict.get('shipping_state', None),
+        shipping_country = form_dict.get('shipping_country', None),
+        shipping_zip = form_dict.get('shipping_zip', None),
+        shipping_address_id = form_dict.get('shipping_address_id', None),
+        shipping_address_2 = form_dict.get('shipping_address_2', None),
         )
     delivery_args = {
                     'svc_code_id':delivery_option,
@@ -602,8 +603,14 @@ def create_order_2(request, form_dict, transaction_id, cart):
         # import pdb; pdb.set_trace()
         # create a order instance and update from cart
         order = Order()
-        # print form_dict
+        billing_address_same_as_shipping_address = form_dict.get('billing_address_same_as_shipping_address')
+        shipping_address_id = form_dict.get('shipping_address_id')
+        billing_address_id = form_dict.get('billing_address_id')
 
+        if billing_address_same_as_shipping_address:
+            billing_address_id = shipping_address_id
+
+        print (billing_address_id, shipping_address_id, 'billing_address_id shipping_address_id')
         if settings.ECOMM_COUNTRY == "UK":
             checkout_form = PayPalCheckoutForm(form_dict, instance=order)
         else:
@@ -859,10 +866,13 @@ def create_order_2(request, form_dict, transaction_id, cart):
         # 'item_total',
 
         # if the order save succeeded
+        # save_address_to_subscription
+        subscription_ids = []
         if order.pk:
 
             for ci in cart.cart_items:
-
+                if ci.subscription_id:
+                    subscription_ids.append(ci.subscription_id)
                 # create order item for each cart item
                 oi = OrderItem()
                 oi.title = ci.vendor_product.product.title
@@ -902,7 +912,14 @@ def create_order_2(request, form_dict, transaction_id, cart):
 
                 order_items.append(oi)
 
-
+            if subscription_ids:
+                address_data = {
+                'shipping_address_id':shipping_address_id,
+                'billing_address_id':billing_address_id,
+                'user':order.user,
+                }
+                
+                Subscription.objects.filter(id__in=subscription_ids).update(**address_data)
         calculate_commission_for_executive(request, order)
         # update_reward_points(request, order_items)
 

@@ -5235,16 +5235,45 @@ def basket_landing_page(request,template_name='tags/basket_landing_page.html'):
     return render(request, template_name, context)
 
 
-
+from cart import cart2
 def add_basket_subscription(request,package_id,template_name='accounts/add_basket_subscription.html'):
     print(request.POST)
     success_url = reverse('basket_landing_page')
     accompri = Subscription.objects.all()
+    package = Package.objects.get(id=package_id)
     if request.method == 'POST':
         form = SubscriptionForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
+                sub = form.save(commit=False)
+                sub.package_id = package_id
+                sub.save()
+                subscription_id = sub.id
+                # if subscribe == true
+                # subscribe save here
+                # else
+                # pass a variable here withname subscription id get it in checkout if true save the address to that subscription id
+
+                # post checkout check username and package id is created for this 
+                package_vps = package.get_products_qs()
+                # request.session['subscription_id'] = subscription_id
+
+                for package_vp in package_vps:
+                    product_slug = package_vp.product.slug
+                    vendor_id = package_vp.vendor_id
+                    quantity = 1
+                    try:
+                        cart2.add_to_cart(request, product_slug, vendor_id, quantity, package_id,subscription_id)
+
+
+                        # get cart item here and update package_id and subscription id
+                    except Exception as e:
+                        print(e)
+                        raise e
+
+            # add_package_to_cart(request, package_id, subscribe=True)
+
+
             return HttpResponseRedirect(success_url)
     else:
         form = SubscriptionForm(initial={'package':package_id})
