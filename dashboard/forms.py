@@ -3398,3 +3398,30 @@ class SubscriptionForm(forms.ModelForm):
     class Meta:
         model = Subscription
         fields = ('user','package', 'quantity','frequency','weekdays','on_date','time_st','time_end','active')
+
+
+
+class ProductFilterForm(forms.Form):
+    """docstring for ProductOrderForm"""
+    brand_qs = Brand.objects.all()
+    # order_list=[(ord.id,"%s-%s" %(ord.id, ord.shipping_name))for ord in order_qs]
+
+    brands =[(br.id,br.title)for br in brand_qs] 
+    brand_list = forms.ChoiceField(choices = brands)
+    def __init__(self, *args, **kwargs):
+        super(ProductFilterForm, self).__init__(*args, **kwargs)
+        # self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
+        
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+             Div(
+               Div(Field('brand_list'), css_class="col-md-6"),
+                css_class='row'
+            ),  
+            
+        )
+    
+    
+

@@ -9618,3 +9618,62 @@ def delete_subscription(request, pk,vendor_slug=None):
         subscribe_qs.delete()
         messages.error(request,"Successfully Deleted Subscription ")
         return HttpResponseRedirect(success_url)
+
+
+@attr.s
+class VenProd(object):
+    products = attr.ib()
+    ven_product_count = attr.ib()
+    ven_prod_list = attr.ib()
+
+def admin_dashboard_ordersummary(request,template_name='dashboard/admin_dashboard_ordersummary.html'):
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
+
+    
+    brand_list = None
+    brand_id = None
+    title = []
+    ven_title_list = []
+    if request.method == 'POST':
+        form = ProductFilterForm(request.POST)
+        if form.is_valid():
+            brand_list = form.cleaned_data.get('brand_list')
+            brand_id = form.cleaned_data.get("brand_list")
+
+    else:
+        initial = {'brand_list': Brand.title}
+        brand_list = Brand.title
+        form = ProductFilterForm(initial=initial)
+    
+
+    product_brand_dict = collections.defaultdict(list)
+    product_brand_qs = OrderItem.objects.filter(vendor_product__product__brand_info_id=brand_id).select_related('vendor_product').select_related('vendor_product__product')
+
+    # product_brand_qs = OrderItem.objects.filter(vendor_product_brand_info_id=brand_id).select_related('vendor_product').select_related('vendor_product__product')
+    order_qs = Order.objects.all()
+
+    for pb in product_brand_qs:
+        if pb.vendor_product:
+            product_brand_dict[pb.vendor_product.product.title].append(pb.vendor_product.product)
+
+    vendor_product_list = []
+    for products,ven_product in  product_brand_dict.items():
+        ven_product_count = len(ven_product)
+        venprod = VenProd(
+            products = products,
+            ven_product_count = ven_product_count,
+            ven_prod_list = ven_product,)
+        vendor_product_list.append(venprod)
+        # print(vendor_product_list)
+
+    context = {'form':form,'vendor_product_list':vendor_product_list,'order':order_qs}
+
+    return render(request,template_name,context)
+
+
+
+
+
+
+
