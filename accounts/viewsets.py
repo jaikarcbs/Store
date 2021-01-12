@@ -2851,10 +2851,15 @@ def basket_add(request, package_id):
         pack_dict = {}
         product_name = []
         pack_dict['id'] = pack.id
-        pack_dict['image'] = pack.image.url
+        pack_dict['package_name'] = pack.title
+        if pack.image:
+            pack_dict['image'] = pack.image.url
+        else:
+            pack_dict['image'] = ""
+
+
         # for prod in pack.get_product_names:
             # product_name.append(prod)
-
         pack_dict['package_products'] = pack.get_product_names()
         pack_list.append(pack_dict)
 
