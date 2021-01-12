@@ -7,7 +7,8 @@ from accounts.viewsets import (Edit_delete_user_address,
                                ChangePasswordView,user_mobile_update,
                                update_user_email,reward_points_api,
                                help_topic_list,new_user_profile_register,faqs_list,
-                               user_list,new_order_cancel,order_return_ck,OrderReturnItemView,order_item_cancel,basket_detail)
+                               user_list,new_order_cancel,order_return_ck,OrderReturnItemView,
+                               order_item_cancel,basket_detail,basket_add)
 
 from cart.viewsets import (create_cart,add_to_cart_api,get_cart_items,
                            reset_password_request_token, replace_cart_item,move_to_wishlist)
@@ -216,6 +217,7 @@ urlpatterns = [
 
     url(r'^move_to_wishlist/$', move_to_wishlist, name='api-move-to-wishlist'),
     url(r'^basket_detail/$', basket_detail, name='basket_detail'),
+    url(r'^basket_add/(?P<package_id>.*)/$', basket_add, name='basket_add'),
 
     # url(r'^realated_similar_product/(?P<pk>.*)/$', realated_similar_product, name='realated_similar_product'),
 

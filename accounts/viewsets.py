@@ -2808,11 +2808,15 @@ def basket_detail(request):
     package = Package.objects.all()
     pack_data = []
 
-    pack_dict = {}
     for pack in package:
+        pack_dict = {}
         pack_dict['id'] = pack.id
         pack_dict['title'] = pack.title
-        pack_dict['image'] = pack.image.url
+        if pack.image:
+            pack_dict['image'] = pack.image.url
+        else:
+            pack_dict['image'] = ""
+
         pack_data.append(pack_dict)
 
     # print(pack_data,"jjjjjjjj")
@@ -2831,23 +2835,30 @@ class Package_add(serializers.ModelSerializer):
 
 
 @api_view(['POST', 'GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def basket_add(request, package_id):
     print(package_id,'package_id')
 
     try:
         pack = Package.objects.get(id=package_id)
+        print(pack.get_product_names,"produt")
     except Package.DoesNotExist:
         return Response(status=status.HTTP_404_NOT_FOUND)
 
     if request.method == "GET":
+        pack_list =[]
         pack_dict = {}
+        product_name = []
+        pack_dict['id'] = pack.id
+        pack_dict['image'] = pack.image.url
+        # for prod in pack.get_product_names:
+            # product_name.append(prod)
 
-        pack_dict['image'] = pack.image
-        pack_dict['package_products'] = pack.get_product_names
+        pack_dict['package_products'] = pack.get_product_names()
+        pack_list.append(pack_dict)
 
 
-        return Response(pack_dict)
+        return Response(pack_list)
     else:
         pass
