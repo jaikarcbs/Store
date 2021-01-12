@@ -11,54 +11,54 @@
 
 {% block content_body %}
 <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
-    <div class="d-row">
+  <div class="d-row">
 
 
-<div class="container-fluid mt-5 mb-5">
-        <div class="row">
-<div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-5">
-                <form method="post" action="" enctype="multipart/form-data" >
-                           {% csrf_token %}
-                          <div class="container mb-5">
-               <div class="row">
-                    <div class="col-md-6">
+    <div class="container-fluid mt-5 mb-5">
+      <div class="row">
+        <div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-5">
+          <form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+           <div class="container mb-5">
+             <div class="row">
+              <div class="col-md-6">
                {{ form.package|as_crispy_field}}
-               </div>
-                    <div class="col-md-6">
+             </div>
+             <div class="col-md-6">
                {{ form.quantity|as_crispy_field}}
-               </div>
-                <div class="col-md-6">
+             </div>
+             <div class="col-md-6">
                {{ form.frequency|as_crispy_field}}
-                </div>
-                    <div class="col-md-6">
+             </div>
+             <div class="col-md-6">
                {{ form.on_date|as_crispy_field}}
-                </div>
-                    <div class="col-md-6">
+             </div>
+             <div class="col-md-6">
                {{ form.time_st|as_crispy_field}}
-                </div>
-                    <div class="col-md-6">
+             </div>
+             <div class="col-md-6">
                {{ form.time_end|as_crispy_field}}
-                </div>
-                <div class="col-md-6">
+             </div>
+             <div class="col-md-6">
                {{ form.weekdays|as_crispy_field}}
-                </div>
-               
-                <div class="col-md-6">
+             </div>
+             
+             <div class="col-md-6">
                {{ form.active|as_crispy_field}}
-                </div>
-                </div>
-                            {% comment %}
-                            {% crispy form %}
-                            {% endcomment %}
-                      <br>
-                      <div style="margin-left: 40%;">
-                <!-- <input type="submit" value="Save" class="btn btn_orange"> -->
-               <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Continue to Checkout">
-                </form>
-</div>
-</div>
-</div>
-</div>
+             </div>
+           </div>
+           {% comment %}
+           {% crispy form %}
+           {% endcomment %}
+           <br>
+           <div style="margin-left: 40%;">
+            <!-- <input type="submit" value="Save" class="btn btn_orange"> -->
+            <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Continue to Checkout">
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 {% endblock content_body %}

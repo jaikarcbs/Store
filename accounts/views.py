@@ -5236,18 +5236,23 @@ def basket_landing_page(request,template_name='tags/basket_landing_page.html'):
 
 
 from cart import cart2
-def add_basket_subscription(request,package_id,template_name='accounts/add_basket_subscription.html'):
+def add_basket_subscription(request,package_id,template_name='tags/basket_landing_page.html'):
+
     print(request.POST)
+    basket = 'detail and add page'
     success_url = reverse('basket_landing_page')
     accompri = Subscription.objects.all()
     package = Package.objects.get(id=package_id)
+    package_exclude = Package.objects.exclude(id=package_id)
     if request.method == 'POST':
         form = SubscriptionForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
                 sub = form.save(commit=False)
                 sub.package_id = package_id
+                # sub.package
                 sub.save()
+                print(sub, sub.id,"hhhhhhhhhhhhhhhhhh")
                 subscription_id = sub.id
                 # if subscribe == true
                 # subscribe save here
@@ -5277,5 +5282,5 @@ def add_basket_subscription(request,package_id,template_name='accounts/add_baske
             return HttpResponseRedirect(success_url)
     else:
         form = SubscriptionForm(initial={'package':package_id})
-    context = {'accompri' : accompri, 'form' : form, 'title' : 'Add Subscription'}
+    context = {'accompri' : accompri,'package' :package, 'form' : form,'package_exclude':package_exclude,'basket' : basket, 'title' : 'Add Subscription'}
     return render(request, template_name, context)
