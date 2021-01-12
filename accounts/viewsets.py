@@ -6,7 +6,7 @@ import logging
 import random
 
 import django.contrib.auth.password_validation as validators
-from catalog.models import City, Product, Vendor, VendorProduct,StateProvince,Package
+from catalog.models import City, Product, Vendor, VendorProduct,StateProvince,Package,Subscription
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem,ReturnProductStockRecord,ProductStockIssue, OrderReturnPolicy, Refund,
@@ -2802,8 +2802,8 @@ class OrderReturnItemView(APIView):
 
 
 @api_view(['POST', 'GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, ))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication, ))
 def basket_detail(request):
     print(request.method)
     package = Package.objects.all()
@@ -2813,3 +2813,22 @@ def basket_detail(request):
         pack_dict[pack.id] = pack.title
     # print(pack_dict,"jjjjjjjj")
     return Response(pack_dict)
+
+
+
+
+# class Package_add(serializers.ModelSerializer):
+
+#     class meta:
+#         model = models.Subscription
+#         fields = ['user','package','quantity','active','frequency','on_date','weekdays','time_st','time_end','shipping_address','billing_address','skip_up_del','skip_dates','payment_method','del_choice','svc_code','del_slot']
+
+
+
+
+# @api_view(['POST', 'GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# def basket_add(request, package_id):
+#     print(package_id,'package_id')
+
