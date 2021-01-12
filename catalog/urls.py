@@ -249,6 +249,7 @@ urlpatterns = [
     url(r'^dashboard/google-merchant-center-products/search/superadmin_gmc_product_apply_cust_labels', views.superadmin_gmc_product_apply_cust_labels, name='superadmin_gmc_product_apply_cust_labels'),
     url(r'^shop_by_brand/(?P<vendor_slug>[-\w]+)/$', views.vendor_shop_by_brand, name='vendor_shop_by_brand'),
 
+    url(r'^dashboard/basket_list', views.basket_list, name='basket_list'),
 
 
 

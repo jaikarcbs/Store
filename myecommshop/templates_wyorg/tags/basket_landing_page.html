@@ -1,0 +1,270 @@
+{% extends "adminlte_base2.html" %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load site_helper_tags %}
+{% load static %}
+{% load cache %}
+{% block styles %}
+{{ block.super }}
+<link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+<!-- <link rel="stylesheet" href="/static/dist/image-zoom.css"> -->
+{% endblock styles%}
+
+{% block inline_css_style %}
+	.padding_button{
+		margin-left: 4px;
+	}
+
+	.card_:hover{
+		  border : none;
+		  box-shadow: grey 0px 3px 6px;
+	}
+
+	.align_img{
+	margin-left: 0.8rem !important;
+}
+	.buy_once_{
+	    margin-left: 46px;
+	}
+
+	.display_none {
+	    display: none;
+	}
+
+{% endblock inline_css_style %}
+
+{% block content_body %}
+
+
+
+{% comment %}
+<div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
+{% for pack_ in pack%}
+<div class="col-md-6 col-sm-6">
+   <div id="saved_profile_ship_addr" class="card ship_address_card mb-3 selected font_size_14">
+      <div class="card-body">
+         <p>{{pack_.title}}</p>
+
+
+		<p>{% for pname in pack_.get_product_names %}
+        {{pname}},<br>
+	    {% endfor %}
+        </p>
+         <a class="btn btn-outline-success" href="{% url 'add_basket_subscription' package_id=pack_.id%}">Subscription</a>
+         <a class="btn btn-outline-success" href="">Buy Once</a>
+		{% if su.active == True %}
+		<a href="">Unsubscribe</a>
+        {% endif %}
+         <p>
+
+         </p>
+      </div>
+   </div>
+</div>
+
+{% endfor %}
+</div>
+{% endcomment %}
+
+{% if basket != 'detail and add page' %}
+<div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
+	{% for pack_ in pack %}
+	<div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
+
+
+		<div class="card card_ m-3">
+			<div class="card-body align_img">
+				{% if pack_.image %}
+				<img class="  product_img  img-fluid text-dark" src="{{pack_.image.url}}" alt="{{pack_.title}}-image" style="max-height: 200px;">
+				{% else %}
+				<img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{pack_.title}}-image">
+				{% endif  %}
+				<p class="text-dark text-center">{{pack_.title}}</p>
+
+				<div class=" " style="text-align:center">
+					<a class="btn btn-outline-success" href="{% url 'add_basket_subscription' package_id=pack_.id%}">View Detail</a>  
+				</div>   
+			</div>   
+		</div>
+	</div>
+	{% endfor %}
+</div>
+{% else %}
+
+
+{% if package %}
+<div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
+
+	<div class="container mb-5">
+		<div class="row">
+			<div class="col-md-5">
+				<div class="main-image">
+					{% if package.image %}
+					<img class="img-fluid text-dark" src="{{package.image.url}}" alt="{{package.title}}-image" style="max-height: 200px;">
+					{% else %}
+					<img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ package.title }}" style="max-height:500px;"/>
+					{% endif %}
+				</div>
+
+				<h2>Product's</h2>
+				<div class="">
+					{% for name in package.get_product_names%}
+					<!-- <p style="white-space: nowrap;">{{name}},</p> -->
+					<dl style="white-space: nowrap;">
+						<!-- <dd>- {{name|truncatechars:30}}</dd> -->
+						<dd>- {{name}}</dd>
+					</dl>
+					{% endfor %}
+					
+				</div>
+			</div>
+			<div class="col-md-7">
+				<div class="ml-3" >
+					<a id="subscribe_id"class="btn btn-outline-success">Subscribe</a>
+					<a class="btn btn-outline-success">Buy once</a>
+				</div>
+
+
+
+				<form method="post" action="" id="basket_form" class="display_none" enctype="multipart/form-data" >
+					{% csrf_token %}
+					<div class="container">
+						<div class="row">
+							<div class="col-md-6">
+								{{ form.package|as_crispy_field}}
+							</div>
+							<div class="col-md-6">
+								{{ form.quantity|as_crispy_field}}
+							</div>
+							<div class="col-md-6">
+								{{ form.frequency|as_crispy_field}}
+							</div>
+							<div class="col-md-6">
+								{{ form.on_date|as_crispy_field}}
+							</div>
+							<div class="col-md-6">
+								{{ form.time_st|as_crispy_field}}
+							</div>
+							<div class="col-md-6">
+								{{ form.time_end|as_crispy_field}}
+							</div>
+							<div class="col-md-6">
+								{{ form.weekdays|as_crispy_field}}
+							</div>
+							{% comment %}
+							<div class="col-md-6">
+								{{ form.active|as_crispy_field}}
+							</div>
+							{% endcomment %}
+						</div>
+					</div>
+					{% comment %}
+					{% crispy form %}
+					{% endcomment %}
+					<br>
+					<!-- <div style="margin-left: 40%;"> -->
+						<input type="submit"class="btn btn_green border_radius px-4" value="Save">
+						<a class="btn btn-secondary border_radius" href="{% url 'basket_landing_page' %}">Cancel</a>
+					</form>
+
+				</div>
+			</div>
+
+{% comment %}
+			<section class="slideshow_ mt-3">
+				{% for pack_excl in package_exclude %}
+				<div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
+					<a href="{% url 'add_basket_subscription' package_id=pack_excl.id%}">
+						<div class="card">
+							<!-- <div class="card-body"> -->
+								<img src="{{pack_excl.image.url}}" alt="{{pack_excl.title}}" />
+								<div class="text-center text-dark">
+									<p> {{pack_excl.title}}</p>
+								</div>
+							</div>
+						</a>
+					</div>
+					{% endfor %}
+				</section>
+{% endcomment %}
+
+
+
+			</div>
+		</div>
+		{% endif %}
+		{% endif %}
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+    {{ block.super }}
+		
+
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.css">
+
+<script src="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.js"></script>
+
+<script type="text/javascript">
+
+	$('.dateinput').each(function() {
+		$(this).datepicker(
+			{ dateFormat: 'yy-mm-dd' })
+
+   // $(this).addClass('fix_ondate')
+});
+	$('.timeinput').each(function() {
+		$(this).timepicker(
+    // {timeFormat: 'H:m:ss',})
+
+    {
+    	timeFormat: 'h:mm:ss',
+    	interval: 30,
+    	minTime: '10',
+    	maxTime: '6:00pm',
+    	defaultTime: '11',
+    	startTime: '10:00',
+    	dynamic: false,
+    	dropdown: true,
+    	scrollbar: true})
+	});
+
+
+	$(document).ready(function () { 
+		$('#id_package').attr('disabled','disabled')
+	});
+
+
+	$(function () {
+		$(".slick-prev").css({"z-index": "1", "margin-left": "11px", "background-color" : "black"});
+		$(".slick-next").css({"z-index": "1", "margin-right": "16px", "background-color" : "black"});
+	});
+
+
+
+
+
+// $('#subscribe_id').click(function(){
+// $('#basket_form').removeAttr('hidden');
+// // $('#subscribe_id').att('id' ,'check_n_hide');
+// });
+
+
+$(document).ready(
+	function() {
+		$("#subscribe_id").click(function() {
+			$("#basket_form").fadeToggle();
+		});
+	});
+
+
+
+
+
+</script>
+{% endblock scripts %}
+

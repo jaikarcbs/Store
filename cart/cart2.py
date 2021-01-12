@@ -136,7 +136,7 @@ class NotEnoughProductStockWithVendorError(Exception):
             return str("Franchise -%s does not have enough stock of product -%s" % (self.vendor.title, self.product.title))
 
 # add an item to the cart*
-def add_to_cart(request, product_slug, vendor_id, quantity):
+def add_to_cart(request, product_slug, vendor_id, quantity, package_id=None, subscription_id=None):
     postdata = request.POST.copy()
 
     # product_slug = postdata.get('product_slug', '')
@@ -179,9 +179,15 @@ def add_to_cart(request, product_slug, vendor_id, quantity):
     # if present augument the qty
     product_in_cart = False
     for cart_item in cart_products:
-        if cart_item.vendor_product_id == vendor_product.id :
-            cart_item.augment_quantity(quantity)
-            product_in_cart = True
+            if cart_item.vendor_product_id == vendor_product.id :
+                if not package_id:
+                        cart_item.augment_quantity(quantity)
+                else:
+                    cart_item.quantity = quantity
+                    cart_item.package_id = package_id
+                    cart_item.subscription_id = subscription_id
+                    cart_item.save()
+                product_in_cart = True
 
     # else add the item to cart ***************************
     if not product_in_cart:
@@ -190,7 +196,8 @@ def add_to_cart(request, product_slug, vendor_id, quantity):
         ci.vendor_product= vendor_product
         ci.quantity = quantity
         ci.cart_id = _cart_id(request)
-
+        ci.package_id = package_id
+        ci.subscription_id = subscription_id
         if request.user.is_authenticated:
             ci.user= request.user
 
@@ -1756,4 +1763,7 @@ def get_dunzo_credentials():
     for del_api_param in delapiparam_qs:
         dunzo_creds_dict[del_api_param.key.name]= del_api_param.val
     return dunzo_creds_dict
+
+
+
 

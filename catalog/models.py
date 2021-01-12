@@ -33,6 +33,8 @@ from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE, ECOMM_COUNTRY
 from myutils.decimal_utils import round_decimal
 from simple_history.models import HistoricalRecords
 
+from multiselectfield import MultiSelectField
+
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
 
@@ -44,6 +46,10 @@ def get_upload_path(instance, filename):
 def get_thumbnail_upload_path(instance, filename):
     return "product/thumbnails/%s" % (filename)
 
+def get_pkg_upload_path(instance, filename):
+    return "package/images/%s" % (filename)
+def get_pkg_thumbnail_upload_path(instance, filename):
+    return "package/thumbnails/%s" % (filename)
 
 class Country(models.Model):
     """Model for countries"""
@@ -3106,10 +3112,48 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
     """
     Description: Model Description
     """
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+    FREQ_CHOICES = (
+        (DAILY, 'Daily'),
+        (WEEKLY, 'Weekly'),
+        (CUSTOM_DAY, 'Custom weekdays'),
+        (FORTNIGHTLY, 'Fortnightly'),
+        (MONTHLY, 'Monthly'),
+        )
+
+    SU = 'sunday'
+    MO = 'monday'
+    TU = 'tuesday'
+    WE = 'wednesday'
+    TH = 'thursday'
+    FR = 'friday'
+    SA = 'saturday'
+
+    DAY_CHOICES = (
+        (SU, 'Sunday'),
+        (MO, 'Monday'),
+        (TU, 'Tuesday'),
+        (WE, 'Wednesday'),
+        (TH, 'Thursday'),
+        (FR, 'Friday'),
+        (SA, 'Saturday'),
+
+        )
+    image = models.ImageField(max_length=1024, upload_to=get_pkg_upload_path, blank=True, null=True)
+    avail_weekdays = MultiSelectField(choices=DAY_CHOICES, blank=True, null=True)
+    avail_frequencies = MultiSelectField(choices=FREQ_CHOICES, blank=True, null=True)
+    # avail_frequency = models.CharField(choices=FREQ_CHOICES, max_length=12, blank=True, null=True)
+    vendor = models.ForeignKey(Vendor,related_name="+", blank=True, null=True, on_delete=models.CASCADE)
     prod_ids = models.TextField(blank=True,null=True) # comma seperated product ids
     discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
     is_active = models.BooleanField(default=True)
-
+    # avail_week_days = models.CharField(max_length=255,blank=True, null=True) #"su, mo, tu, we, th, fr,sa" a string field for weekly or multiple-weekdays
+    cancel_del_before = models.IntegerField(default=0,blank=True, null=True)
+    
     class Meta:
         verbose_name = "Package"
         verbose_name_plural = "Packages"
@@ -3233,15 +3277,34 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
    
 
 
-
+from accounts.models import UserAddress
+from checkout.models import DelChoice,ServiceCode,DelSlot
 class Subscription(TimeStampedModel):
     """
     Description: Model Description
     subscription can be deactivated if notified before 24 hours.
     based on user get all his subscribed items and its frquency.
     can delete each record
+
+    save this model only if he opted for subscribe
    
     """
+    NET_BANKING_PAYMENT = 'net_banking'
+    CREDIT_DEBIT_CARD_PAYMENT = 'credit_or_debit_card'
+    CASH_ON_DELIVERY = 'cod'
+    # STORE_CREDIT = 'store_credit'
+    PAYTM_WALLET = 'paytm_wallet'
+    PAYPAL_CHECKOUT = 'paypal_checkout'
+    PAYPAL_CREDIT_DEBIT_CARD = 'paypal_debit_or_credit'
+
+
+    PAYMENT_METHODS = (
+        (NET_BANKING_PAYMENT, 'Net Banking'),
+        (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
+        (CASH_ON_DELIVERY, 'Cash on Delivery'),
+        (PAYPAL_CHECKOUT, 'Paypal Checkout'),
+        (PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'), )
+    
     DAILY = 'daily'
     WEEKLY = 'weekly'
     CUSTOM_DAY = 'custom_day'
@@ -3254,7 +3317,25 @@ class Subscription(TimeStampedModel):
         (FORTNIGHTLY, 'Fortnightly'),
         (MONTHLY, 'Monthly'),
         )
+    SU = 'sunday'
+    MO = 'monday'
+    TU = 'tuesday'
+    WE = 'wednesday'
+    TH = 'thursday'
+    FR = 'friday'
+    SA = 'saturday'
 
+    DAY_CHOICES = (
+        (SU, 'Sunday'),
+        (MO, 'Monday'),
+        (TU, 'Tuesday'),
+        (WE, 'Wednesday'),
+        (TH, 'Thursday'),
+        (FR, 'Friday'),
+        (SA, 'Saturday'),
+
+        )
+    
     user = models.ForeignKey(User,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
     package =  models.ForeignKey(Package, related_name='subscribed_packages',on_delete=models.CASCADE, blank=True, null=True)
     quantity = models.IntegerField(default=0,blank=True, null=True)
@@ -3262,18 +3343,25 @@ class Subscription(TimeStampedModel):
 
     frequency = models.CharField(choices=FREQ_CHOICES, max_length=12)
     on_date = models.DateField(blank=True, null=True)
-    week_days = models.CharField(max_length=255,blank=True, null=True) #"su, mo, tu, we, th, fr,sa" a string field for weekly or multiple-weekdays
+    weekdays = MultiSelectField(choices=DAY_CHOICES, blank=True, null=True)
+
+
     time_st = models.TimeField(blank=True, null=True)
     time_end = models.TimeField(blank=True, null=True)
     
+    shipping_address = models.ForeignKey(UserAddress,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    billing_address = models.ForeignKey(UserAddress,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    skip_up_del = models.IntegerField(default=0,blank=True, null=True)
+    skip_dates = models.TextField(blank=True,null=True) # comma seperated dates "01-01-21, 02-01-21, 05-01-21"
+
+    payment_method = models.CharField(choices=PAYMENT_METHODS, max_length=50, blank=True, null=True)
+    del_choice = models.ForeignKey(DelChoice,related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
+    svc_code = models.ForeignKey(ServiceCode,related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
+    del_slot = models.ForeignKey(DelSlot, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
+
     def get_weekdays(self):
-        # convert to list from string and read each value and assign to a list and send
-        weekdays_string = self.week_days
-        weekdays_list = []
-        if weekdays_string:
-            weekdays_list = list(weekdays_string.split(","))
-        # print(weekdays_list) 
-        return weekdays_list
+        
+        return self.weekdays
 
     def get_weekdays_names(self):
         # convert to list from string and read each value and assign to a list and send

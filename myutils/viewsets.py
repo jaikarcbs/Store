@@ -185,3 +185,109 @@ def request_verify_otp(request):
         else:
             errors["error"] = "mobile and otp  required"
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+def resest_password_request_otp(request):
+    """
+    {
+    "mobile":9090989098
+    }
+    """
+    if request.method == 'POST':
+        data = request.data.copy()
+        mobile = data.get('mobile',None)
+        if not mobile:
+            return Response({"mobile": "This field required."}, status=status.HTTP_400_BAD_REQUEST)
+        if mobile:
+            try:
+                user = User.objects.get(username=mobile)
+                # if not user:
+            except User.DoesNotExist:
+                # pass
+                return Response({"error":"User with this mobile number Not Exists. Please signup."}, status=status.HTTP_400_BAD_REQUEST)
+
+            status_code, otp = SendMessage().send_otp(mobile)
+            try:
+                mobileotp = MobileOTP.objects.get(phone=mobile)
+                mobileotp.otp = otp
+                mobileotp.save()
+            except MobileOTP.DoesNotExist:
+                MobileOTP.objects.create(otp=otp,phone=mobile)
+            data = {}
+            if status_code == status.HTTP_200_OK:
+                data["type"] = "success"
+                data["message"] = "OTP sent successfully."
+            else:
+                data["message"] = 'Something went wrong please try again.'
+                data["type"] = "error"  
+
+
+
+        # send_otp = SendOTP()
+        # if "email" in data and data["email"] is not None:
+        #     try:
+        #         validate_email(data["email"])
+        #         data = send_otp.send(mobile=data["mobile"], email=data["email"])
+        #     except ValidationError as e:
+        #         data = send_otp.send(mobile=data["mobile"])
+        # else:
+            # data = send_otp.send(mobile=data["mobile"])
+            return Response(data, status=status.HTTP_200_OK)
+
+@api_view(['POST'])
+def reset_password_request_resend_otp(request):
+    """
+    {
+    "mobile":9090989098,
+    "retrytype":"text"
+    }
+    """
+    if request.method == 'POST':
+        data = request.data.copy()
+        errors = {}
+        mobile = data.get('mobile',None)
+        retrytype = data.get('retrytype',None)
+        if not mobile:
+            return Response({"mobile": "This field required."}, status=status.HTTP_400_BAD_REQUEST)
+        if not retrytype:
+            return Response({"mobile": "This field required."}, status=status.HTTP_400_BAD_REQUEST)
+       
+        if mobile and retrytype:
+            try:
+                user = User.objects.get(username=mobile)
+                # if not user:
+            except User.DoesNotExist:
+                # pass
+                return Response({"error":"User with this mobile number Not Exists. Please signup."}, status=status.HTTP_400_BAD_REQUEST)
+
+            # if "retrytype" in data and data["retrytype"] is not None:
+                # mobile = data["mobile"]
+            status_code, otp = SendMessage().send_otp(mobile)
+            try:
+                mobileotp = MobileOTP.objects.get(phone=mobile)
+                mobileotp.otp = otp
+                mobileotp.save()
+            except MobileOTP.DoesNotExist:
+                MobileOTP.objects.create(otp=otp,phone=mobile)
+            data = {}
+            otp_st = status.HTTP_200_OK
+            if status_code == status.HTTP_200_OK:
+                data["type"] = "success"
+                data["message"] = "OTP sent successfully."
+                data['status'] = status.HTTP_200_OK
+                otp_st = status.HTTP_200_OK
+            else:
+                data["message"] = 'Something went wrong please try again.'
+                data["type"] = "error" 
+                data['status'] = status.HTTP_400_BAD_REQUEST
+                otp_st= status.HTTP_400_BAD_REQUEST
+
+                # send_otp = SendOTP()
+                # data = send_otp.resend(mobile=data["mobile"], retrytype=data["retrytype"])
+
+            return Response(data, status=otp_st)
+            
+        else:
+            error_dt = {"error":"Something went wrong"}
+            return Response(error_dt, status=status.HTTP_400_BAD_REQUEST)

@@ -27,7 +27,7 @@ from accounts.forms import (CustomerCartDescForm, CustomerCartItemFormSet,
                             UserProfileBillingAddressForm,
                             UserProfileDoctorGSTForm,
                             UserProfileDoctorRegistrationNumberForm,
-                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe,SubscriptionForm)
+                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe,SubscriptionForm,SubscriptionSkipForm)
 # import the logging library
 from cart.models import CartItem
 from catalog.forms import ProductReviewForm
@@ -4959,23 +4959,24 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
         package_.append(pack.title)
         package_dict[pack.id] = pack
 
-    sub_ = []
-    sub_dic = []
+    # sub_ = []
+    # sub_dic = []
     sub = Subscription.objects.all()
-    for su in sub:
-        sub_dic.append(su.package.id)
-        sub_.append(su.package.title)
+    # for su in sub:
+    #     print(su.package.id, 'kkkkkkkkkkkkkkkkkkkkkkkkkk')
+    #     sub_dic.append(su.package.id)
+    #     sub_.append(su.package.title)
 
-    package_list = []
+    # package_list = []
 
-    for id, pack in package_dict.items():
-        if id not in sub_dic:
-            package_list.append(pack)
+    # for id, pack in package_dict.items():
+    #     if id not in sub_dic:
+    #         package_list.append(pack)
 
-    none_match = returnNotMatches(package_, sub_)
-    print(none_match, "oooooooooooooooo")
+    # none_match = returnNotMatches(package_, sub_)
+    # print(none_match, "oooooooooooooooo")
 
-    print(package_list, "package")
+    # print(package_list, "package")
 
 
 
@@ -4998,12 +4999,12 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
     if request.method == "POST":
         print(request.POST)
         user_ = request.user
-        resort_name = request.POST.get('qty')
+        qty = request.POST.get('qty')
         # check_in_date = request.POST.get('dpd1')
         # check_out_date = request.POST.get('dpd2')
         # adult = request.POST.get('adult_value')
         # children = request.POST.get('child_value')
-        print(resort_name,'resort_name')
+        print(qty,'qty')
         # pack = request.POST.get('pck')
         # frequency = request.POST.get('frq')
         # qty = request.POST.get('qty')
@@ -5030,7 +5031,7 @@ def productsubscribe(request, template_name='accounts/productsubscribe.html'):
             return HttpResponseRedirect(success_url)
 
 
-    context = {'form':form,'package' : package_,'sub' : sub,'package_list' : package_list,'package_dict':package_dict,'title':"Product Subscribe"}
+    context = {'form':form,'sub' : sub,'package_dict':package_dict,'title':"Product Subscribe"}
     return render(request, template_name,context )
 
 
@@ -5089,23 +5090,6 @@ def subscription_active_deactive(request, pk, value):
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # SubscriptionForm
 # subscriptionform
 
@@ -5150,7 +5134,47 @@ def edit_subscription_(request,pk, template_name='accounts/subscription_form.htm
         print(request.POST,"555555555555555555555555555555555555")
         form = SubscriptionForm(request.POST, instance=instance)
         if form.is_valid():
+            # week_days = form.cleaned_data.get('week_days')
+            # print(week_days, type(week_days), "www")
+            # str_week = ""
+            # for week in week_days:
+            #     if str_week:
+            #         str_week = "%s," %str_week
+            #     # str_week += week
+            #     str_week = "%s%s" %(str_week,week)
+
+            # curr_weekdays = ",".join(week_days)
+            # print(curr_weekdays, type(curr_weekdays))
+            with transaction.atomic():
+                form.save()
+                # form.week_days = str_week
+                # form.save()
+                # print(form.week_days)
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm(instance=instance)
+    context = {'form' : form, 'title' : 'Update Subscription'}
+    return render(request, template_name, context)
+
+def skip_subscription(request,pk, template_name='accounts/subscription_skip.html'):
+    # if not (request.user.is_authenticated):
+        # return render(request, '404.html')
+    # instance = Subscription.objects.get(id=pk)
+    # form1 = ProductSubscribe()
+    success_url = reverse('productsubscribe')
+    instance = Subscription.objects.get(pk=pk)
+    if request.method == 'POST':
+        # print(request.POST,"555555555555555555555555555555555555")
+        form = SubscriptionSkipForm(request.POST, instance=instance)
+        if form.is_valid():
             week_days = form.cleaned_data.get('week_days')
+            skip_dates = form.cleaned_data.get('skip_dates')
+            parts= skip_dates.split(',')
+            temp=[]
+            print(parts,"parts")
+            temp_days = ",".join(parts)
+            print(temp_days,"temp_days",type(temp_days))
+            # assert False
             # print(week_days, type(week_days), "www")
             str_week = ""
             for week in week_days:
@@ -5159,7 +5183,6 @@ def edit_subscription_(request,pk, template_name='accounts/subscription_form.htm
                 # str_week += week
                 str_week = "%s%s" %(str_week,week)
 
-            curr_weekdays = ",".join(week_days)
             # print(curr_weekdays, type(curr_weekdays))
             with transaction.atomic():
                 form.save()
@@ -5167,8 +5190,10 @@ def edit_subscription_(request,pk, template_name='accounts/subscription_form.htm
                 form.save()
                 # print(form.week_days)
             return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
     else:
-        form = SubscriptionForm(instance=instance)
+        form = SubscriptionSkipForm(instance=instance)
     context = {'form' : form, 'title' : 'Update Subscription'}
     return render(request, template_name, context)
 
@@ -5182,3 +5207,80 @@ def delete_subscription(request, pk):
     messages.error(request, "Successfully Deleted Subscription")
     return HttpResponseRedirect(success_url)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def basket_landing_page(request,template_name='tags/basket_landing_page.html'):
+    # basket = 'basket'
+    # context = {'basket' : basket}
+    pack = Package.objects.all()
+
+
+    context = {'pack' : pack}
+    return render(request, template_name, context)
+
+
+from cart import cart2
+def add_basket_subscription(request,package_id,template_name='tags/basket_landing_page.html'):
+
+    print(request.POST)
+    basket = 'detail and add page'
+    success_url = reverse('basket_landing_page')
+    accompri = Subscription.objects.all()
+    package = Package.objects.get(id=package_id)
+    package_exclude = Package.objects.exclude(id=package_id)
+    if request.method == 'POST':
+        form = SubscriptionForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                sub = form.save(commit=False)
+                sub.package_id = package_id
+                # sub.package
+                sub.save()
+                print(sub, sub.id,"hhhhhhhhhhhhhhhhhh")
+                subscription_id = sub.id
+                # if subscribe == true
+                # subscribe save here
+                # else
+                # pass a variable here withname subscription id get it in checkout if true save the address to that subscription id
+
+                # post checkout check username and package id is created for this 
+                package_vps = package.get_products_qs()
+                # request.session['subscription_id'] = subscription_id
+
+                for package_vp in package_vps:
+                    product_slug = package_vp.product.slug
+                    vendor_id = package_vp.vendor_id
+                    quantity = sub.quantity
+                    try:
+                        cart2.add_to_cart(request, product_slug, vendor_id, quantity, package_id,subscription_id)
+
+
+                        # get cart item here and update package_id and subscription id
+                    except Exception as e:
+                        print(e)
+                        raise e
+
+            # add_package_to_cart(request, package_id, subscribe=True)
+
+
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SubscriptionForm(initial={'package':package_id})
+    context = {'accompri' : accompri,'package' :package, 'form' : form,'package_exclude':package_exclude,'basket' : basket, 'title' : 'Add Subscription'}
+    return render(request, template_name, context)

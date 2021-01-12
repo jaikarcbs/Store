@@ -3292,7 +3292,8 @@ class ServicePointForm(forms.ModelForm):
 
 class AsgnDunzoForm(forms.Form):
     reference_id = forms.CharField(max_length=255, required=True)
-    order_qs = Order.objects.filter(status=1,del_api_enum = "dunzo")
+    # order_qs = Order.objects.filter(status=1,del_api_enum = "dunzo")
+    order_qs = []
     order_list=[(ord.id,"%s-%s" %(ord.id, ord.shipping_name))for ord in order_qs]
     orders_list = forms.MultipleChoiceField(choices=order_list, widget=forms.SelectMultiple, required=False)
     optimised_route = forms.BooleanField(initial=False, required=True)
@@ -3376,7 +3377,7 @@ class SubscriptionForm(forms.ModelForm):
             #     css_class='row'
             # ),
             Div(
-                Div('week_days', css_class="col-md-6"),
+                Div('weekdays', css_class="col-md-6"),
                 Div('on_date', css_class="col-md-6"),
 
                 css_class='row'
@@ -3396,7 +3397,9 @@ class SubscriptionForm(forms.ModelForm):
 
     class Meta:
         model = Subscription
-        fields = ('user','package', 'quantity','frequency','week_days','on_date','time_st','time_end','active')
+        fields = ('user','package', 'quantity','frequency','weekdays','on_date','time_st','time_end','active')
+
+
 
 class ProductFilterForm(forms.Form):
     """docstring for ProductOrderForm"""
@@ -3414,10 +3417,11 @@ class ProductFilterForm(forms.Form):
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
              Div(
-                Div(Field('brand_list'), css_class="col-md-6"),
+               Div(Field('brand_list'), css_class="col-md-6"),
                 css_class='row'
             ),  
             
         )
     
     
+

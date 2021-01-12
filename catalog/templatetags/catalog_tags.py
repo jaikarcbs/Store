@@ -27,6 +27,8 @@ from search import search
 from django.urls import reverse
 from wishlist.models import Wishlist, WishlistItem
 
+from catalog.models import Package
+
 @register.inclusion_tag("tags/wishlist_box.html")
 def wish_list_box(request):
     # vendor_qs = Vendor.objects.filter(status='approved')
@@ -808,11 +810,14 @@ def category_list3(request):
             other_cat_list.append((cat_hier_list[0][0], cat_hier_list))
     # print(cats_tree,"cats_tree")
 
+    package = Package.objects.all()
+
     return {
         'other_cats': other_cat_list,
         'cat_columns': cat_columns,
         'show_custom_cart': show_custom_cart,
         'cats_tree':cats_tree,
+        'package' :package,
     }
 
 
