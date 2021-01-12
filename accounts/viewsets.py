@@ -6,7 +6,7 @@ import logging
 import random
 
 import django.contrib.auth.password_validation as validators
-from catalog.models import City, Product, Vendor, VendorProduct,StateProvince
+from catalog.models import City, Product, Vendor, VendorProduct,StateProvince,Package
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem,ReturnProductStockRecord,ProductStockIssue, OrderReturnPolicy, Refund,
@@ -58,6 +58,8 @@ api  = postcodes.Api(debug_http=True)
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
+
+
 
 # from snippets.models import Snippet
 # from snippets.serializers import SnippetSerializer
@@ -2798,3 +2800,16 @@ class OrderReturnItemView(APIView):
         return Response(serializer.errors, status=400)
 
 
+
+@api_view(['POST', 'GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication, ))
+def basket_detail(request):
+    print(request.method)
+    package = Package.objects.all()
+    pack_dict = {}
+    # pack_ = []
+    for pack in package:
+        pack_dict[pack.id] = pack.title
+    # print(pack_dict,"jjjjjjjj")
+    return Response(pack_dict)
