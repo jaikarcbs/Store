@@ -45,7 +45,7 @@ from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, search_products,vendor_search_products)
 from myutils.viewsets import (request_otp, request_resend_otp,
-                              request_verify_otp)
+                              request_verify_otp, resest_password_request_otp, reset_password_request_resend_otp)
 from rest_framework.authtoken.views import obtain_auth_token
 
 admin.autodiscover()
@@ -109,6 +109,9 @@ urlpatterns = [
     url(r'^signup/request/otp/$', request_otp, name='api-signup-request-otp'),
     url(r'^signup/retry/otp/$', request_resend_otp, name='api-signup-retry-otp'),
     url(r'^signup/verify/otp/$', request_verify_otp, name='api-signup-verify-otp'),
+
+    url(r'^reset_pass/request/otp/$', resest_password_request_otp, name='api-reset-passwod-request-otp'),
+    url(r'^reset_pass/retry/otp/$', reset_password_request_resend_otp, name='api-reset-passwod-retry-otp'),
 
     url(r'^deliveryoption/$', get_delivery_options, name='api-deliveryoption-list'),
     url(r'^paymentmethod/$', get_payment_methods, name='api-paymentmethod-list'),

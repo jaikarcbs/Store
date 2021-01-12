@@ -917,6 +917,10 @@ def create_order_2(request, form_dict, transaction_id, cart):
                 'shipping_address_id':shipping_address_id,
                 'billing_address_id':billing_address_id,
                 'user':order.user,
+                'payment_method':order.payment_method,
+                'del_choice':order.del_choice,
+                'svc_code':order.svc_code,
+                'del_slot':order.del_slot,
                 }
                 
                 Subscription.objects.filter(id__in=subscription_ids).update(**address_data)

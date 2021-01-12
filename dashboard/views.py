@@ -9512,13 +9512,13 @@ def vendor_dashboard_catalog_setup_package(request,vendor_slug, template_name='d
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
-    pack_qs = Package.objects.all()
+    pack_qs = Package.objects.filter(vendor__slug = vendor_slug)
     return render(request, template_name, locals())
 
 def add_vendor_package(request,vendor_slug,template_name='dashboard/vendor_dashboard_package_form.html'):
     allow_admin_users_only(request)
 
-    # vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
     # vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
     success_url = reverse('vendor_dashboard_catalog_setup_package',kwargs={"vendor_slug":vendor_slug})
@@ -9528,7 +9528,9 @@ def add_vendor_package(request,vendor_slug,template_name='dashboard/vendor_dashb
         form = PackageAdminForm(request.POST,request.FILES)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
+                pkg = form.save(commit=False)
+                pkg.vendor = vendor
+                pkg.save()
             return HttpResponseRedirect(success_url)
     else:
         form = PackageAdminForm()

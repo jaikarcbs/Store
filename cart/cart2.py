@@ -183,6 +183,7 @@ def add_to_cart(request, product_slug, vendor_id, quantity, package_id=None, sub
                 if not package_id:
                         cart_item.augment_quantity(quantity)
                 else:
+                    cart_item.quantity = quantity
                     cart_item.package_id = package_id
                     cart_item.subscription_id = subscription_id
                     cart_item.save()
