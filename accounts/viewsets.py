@@ -2805,30 +2805,49 @@ class OrderReturnItemView(APIView):
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication, ))
 def basket_detail(request):
-    print(request.method)
     package = Package.objects.all()
+    pack_data = []
+
     pack_dict = {}
-    # pack_ = []
     for pack in package:
-        pack_dict[pack.id] = pack.title
-    # print(pack_dict,"jjjjjjjj")
-    return Response(pack_dict)
+        pack_dict['id'] = pack.id
+        pack_dict['title'] = pack.title
+        pack_dict['image'] = pack.image.url
+        pack_data.append(pack_dict)
+
+    # print(pack_data,"jjjjjjjj")
+    return Response(pack_data)
 
 
 
 
-# class Package_add(serializers.ModelSerializer):
+class Package_add(serializers.ModelSerializer):
 
-#     class meta:
-#         model = models.Subscription
-#         fields = ['user','package','quantity','active','frequency','on_date','weekdays','time_st','time_end','shipping_address','billing_address','skip_up_del','skip_dates','payment_method','del_choice','svc_code','del_slot']
-
-
+    class meta:
+        model = Subscription
+        fields = ['user','package','quantity','active','frequency','on_date','weekdays','time_st','time_end','shipping_address','billing_address','skip_up_del','skip_dates','payment_method','del_choice','svc_code','del_slot']
 
 
-# @api_view(['POST', 'GET'])
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-# def basket_add(request, package_id):
-#     print(package_id,'package_id')
 
+
+@api_view(['POST', 'GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def basket_add(request, package_id):
+    print(package_id,'package_id')
+
+    try:
+        pack = Package.objects.get(id=package_id)
+    except Package.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == "GET":
+        pack_dict = {}
+
+        pack_dict['image'] = pack.image
+        pack_dict['package_products'] = pack.get_product_names
+
+
+        return Response(pack_dict)
+    else:
+        pass
