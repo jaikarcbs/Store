@@ -3273,11 +3273,12 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
 
     def get_products_prices(self):
         products_qs = self.get_products_qs()
-        product_dict = {}
+        product_dict = []
         discount_percent = self.discount_percent
         for product in products_qs:
             disc_price = self.get_discounted_price_pkg_item(product.id, 1)
-            product_dict[product.id]={'price':product.get_price(), 'disc_price':disc_price}
+            # product_dict[product.id]={'title': product.product.title,  'price':product.get_price(), 'disc_price':disc_price}
+            product_dict.append({'title': product.product.title,  'price':product.get_price(), 'disc_price':disc_price})
 
         return product_dict
 
