@@ -6,7 +6,7 @@ import logging
 import random
 
 import django.contrib.auth.password_validation as validators
-from catalog.models import City, Product, Vendor, VendorProduct,StateProvince
+from catalog.models import City, Product, Vendor, VendorProduct,StateProvince,Package,Subscription
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem,ReturnProductStockRecord,ProductStockIssue, OrderReturnPolicy, Refund,
@@ -58,6 +58,8 @@ api  = postcodes.Api(debug_http=True)
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
+
+
 
 # from snippets.models import Snippet
 # from snippets.serializers import SnippetSerializer
@@ -2798,3 +2800,70 @@ class OrderReturnItemView(APIView):
         return Response(serializer.errors, status=400)
 
 
+
+@api_view(['POST', 'GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication, ))
+def basket_detail(request):
+    package = Package.objects.all()
+    pack_data = []
+
+    for pack in package:
+        pack_dict = {}
+        pack_dict['id'] = pack.id
+        pack_dict['title'] = pack.title
+        if pack.image:
+            pack_dict['image'] = pack.image.url
+        else:
+            pack_dict['image'] = ""
+
+        pack_data.append(pack_dict)
+
+    # print(pack_data,"jjjjjjjj")
+    return Response(pack_data)
+
+
+
+
+class Package_add(serializers.ModelSerializer):
+
+    class meta:
+        model = Subscription
+        fields = ['user','package','quantity','active','frequency','on_date','weekdays','time_st','time_end','shipping_address','billing_address','skip_up_del','skip_dates','payment_method','del_choice','svc_code','del_slot']
+
+
+
+
+@api_view(['POST', 'GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def basket_add(request, package_id):
+    print(package_id,'package_id')
+
+    try:
+        pack = Package.objects.get(id=package_id)
+        print(pack.get_product_names,"produt")
+    except Package.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == "GET":
+        pack_list =[]
+        pack_dict = {}
+        product_name = []
+        pack_dict['id'] = pack.id
+        pack_dict['package_name'] = pack.title
+        if pack.image:
+            pack_dict['image'] = pack.image.url
+        else:
+            pack_dict['image'] = ""
+
+
+        # for prod in pack.get_product_names:
+            # product_name.append(prod)
+        pack_dict['package_products'] = pack.get_product_names()
+        pack_list.append(pack_dict)
+
+
+        return Response(pack_list)
+    else:
+        pass

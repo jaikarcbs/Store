@@ -5284,6 +5284,6 @@ def add_basket_subscription(request,package_id,template_name='tags/basket_landin
 
             return HttpResponseRedirect(success_url)
     else:
-        form = SubscriptionForm(initial={'package':package_id})
+        form = SubscriptionForm(initial={'package':package_id,'quantity':1})
     context = {'accompri' : accompri,'package' :package, 'form' : form,'package_exclude':package_exclude,'basket' : basket, 'title' : 'Add Subscription'}
     return render(request, template_name, context)

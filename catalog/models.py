@@ -3219,10 +3219,12 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         vp = self.get_pkg_product(p_id)
         vp.set_tax_classes( vp.product.intra_state_taxes.all())
         if self.discount_percent > 0:
-            price = vp.get_price_excl_tax()
-            return  round_decimal(
-                price - (price * self.get_discount_percent_pkg() / decimal.Decimal(100))
+            price = vp.get_price()
+            disc_price = round_decimal(
+                price - (price * self.discount_percent / decimal.Decimal(100))
             )
+            # print(disc_price,"disc_price", price)
+            return  disc_price
         else:
             return vp.get_discounted_price_excl_tax()
 
@@ -3268,6 +3270,16 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         disc_price = self.get_discounted_price_pkg(p_id)
         return disc_price * qty
 
+
+    def get_products_prices(self):
+        products_qs = self.get_products_qs()
+        product_dict = {}
+        discount_percent = self.discount_percent
+        for product in products_qs:
+            disc_price = self.get_discounted_price_pkg_item(product.id, 1)
+            product_dict[product.id]={'price':product.get_price(), 'disc_price':disc_price}
+
+        return product_dict
 
     
 
