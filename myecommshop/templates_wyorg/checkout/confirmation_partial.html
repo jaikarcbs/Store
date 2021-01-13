@@ -195,11 +195,14 @@
                     </a></p>
                      <p>by {{cart.vendor.title}} </p>
                      <p>Unit Cost : &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>
+                            {{ item.get_price }}
+                        {% comment %}
+                            
                         {% if item.package_id %}
                             {{item.get_actual_price}}
                             {% else %}
-                            {{ item.get_price }}
                         {% endif %}
+                        {% endcomment %}
                      </strong>
                      {% if item.get_discount_percent %}
                         <p>Discount Percent :  &nbsp;&nbsp; &nbsp;&nbsp;<strong>{{ item.get_discount_percent }}</strong></p>
