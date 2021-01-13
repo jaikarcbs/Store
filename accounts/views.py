@@ -1726,10 +1726,13 @@ def ajax_login(request, template_name='accounts/login.html'):
                     except UserProfile.DoesNotExist:
                         pass
                 data = '/'
-                if request.user.is_staff == True and request.user.is_superuser == False:
+                if username == 'Brand_admin':
+                    data = 'Brandadmin'
+                elif request.user.is_staff == True and request.user.is_superuser == False:
                     data = 'staff'
                 elif request.user.is_superuser == True:
                     data = 'admin'
+        
                 else:
                     data = '/'
 
