@@ -194,7 +194,13 @@
                             <strong class="text-dark">{{ item.vendor_product.product.title }} </strong>
                     </a></p>
                      <p>by {{cart.vendor.title}} </p>
-                     <p>Unit Cost : &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>{{ item.get_price }}</strong>
+                     <p>Unit Cost : &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>
+                        {% if item.package_id %}
+                            {{item.get_actual_price}}
+                            {% else %}
+                            {{ item.get_price }}
+                        {% endif %}
+                     </strong>
                      {% if item.get_discount_percent %}
                         <p>Discount Percent :  &nbsp;&nbsp; &nbsp;&nbsp;<strong>{{ item.get_discount_percent }}</strong></p>
                         <p>Discount Price :  &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;<strong>{{ item.get_discounted_price|currency }}</strong></p>
