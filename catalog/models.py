@@ -3278,7 +3278,10 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         for product in products_qs:
             disc_price = self.get_discounted_price_pkg_item(product.id, 1)
             # product_dict[product.id]={'title': product.product.title,  'price':product.get_price(), 'disc_price':disc_price}
-            product_dict.append({'title': product.product.title,  'price':product.get_price(), 'disc_price':disc_price})
+            if product.product.image:
+                product_dict.append({'title': product.product.title, 'image' : product.product.image.url, 'price':product.get_price(), 'disc_price':disc_price})
+            else:
+                product_dict.append({'title': product.product.title,'image': None,'price':product.get_price(), 'disc_price':disc_price})
 
         return product_dict
 
