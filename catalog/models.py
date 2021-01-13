@@ -3219,7 +3219,7 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         vp = self.get_pkg_product(p_id)
         vp.set_tax_classes( vp.product.intra_state_taxes.all())
         if self.discount_percent > 0:
-            price = vp.get_price()
+            price = vp.price_incl_tax
             disc_price = round_decimal(
                 price - (price * self.discount_percent / decimal.Decimal(100))
             )
