@@ -9625,6 +9625,7 @@ class OrderData(object):
     product_name = attr.ib()
     items_required = attr.ib()
     brand_name = attr.ib()
+    vendor_name = attr.ib()
     product_id = attr.ib()
 
 def admin_dashboard_ordersummary(request,template_name='dashboard/admin_dashboard_ordersummary.html'):
@@ -9661,12 +9662,14 @@ def admin_dashboard_ordersummary(request,template_name='dashboard/admin_dashboar
         for oi_data in oi_datas:
             total_count =+ oi_data
         brand_name = vp.product.brand_info
+        vendor_name = vp.vendor
         product_name = vp.product.title
         product_id = vp.product.id
         orderdata = OrderData(
             product_name = product_name,
             items_required = total_count,
             brand_name = brand_name,
+            vendor_name = vendor_name,
             product_id=product_id,
             )
         orderdata_list.append(orderdata)

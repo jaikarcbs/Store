@@ -104,7 +104,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                         <thead>
                             <tr>
                                 <th>Product Name</th>
-                                <th>Vendor name</th>
+                                <th>Location/Franchisee</th>
                                 <!--<th>Brand Name</th>
                                 <th>Order Date</th> -->
                                 <th>Product Count</th>
@@ -115,11 +115,11 @@ table.dataTable tr th.select-checkbox.selected::after {
                             {% for orderdata in orderdata_list  %}
                                  <tr>
                                       <td>{{orderdata.product_name}}</td>
-                                      <td style="width: 200px"></td>
+                                      <td style="width: 200px">{{orderdata.vendor_name}}</td>
                                       
                                       <!--<td>{{orderdata.brand_name}}</td>-->
                                       <td style="width: 200px">{{orderdata.items_required}}</td>  
-                                      <td class="qty-input" style="width: 200px"><input id="{{orderdata.product_id}}" type="number" name="avail_qty" class="form-control avail_qty"></td>
+                                      <td class="qty-input" style="width: 200px"><input id="{{orderdata.product_id}}" type="number" name="avail_qty" class="form-control avail_qty" value="1"></td>
                                 </tr>
                             {% endfor %}
 
