@@ -3406,13 +3406,15 @@ class ProductFilterForm(forms.Form):
     brand_qs = Brand.objects.all()
     # order_list=[(ord.id,"%s-%s" %(ord.id, ord.shipping_name))for ord in order_qs]
 
-    brands =[(br.id,br.title)for br in brand_qs] 
+    brands =[('','--------')]+[(br.id,br.title)for br in brand_qs] 
     brand_list = forms.ChoiceField(choices = brands)
+
     def __init__(self, *args, **kwargs):
         super(ProductFilterForm, self).__init__(*args, **kwargs)
         # self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
         
         self.helper = FormHelper()
+        self.fields['brand_list'].label = "Select Brand"
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
