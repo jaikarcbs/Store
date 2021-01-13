@@ -2855,15 +2855,14 @@ def basket_add(request, package_id):
         if pack.image:
             pack_dict['image'] = pack.image.url
         else:
-            pack_dict['image'] = ""
-
-
-        # for prod in pack.get_product_names:
-            # product_name.append(prod)
-        pack_dict['package_products'] = pack.get_product_names()
+            pack_dict['image'] = None
+        if pack.discount_percent:
+            pack_dict['discount_percent'] = pack.discount_percent
+        else:
+            pack_dict['discount_percent'] = None
+        pack_dict['package_products'] = pack.get_products_prices()
         pack_list.append(pack_dict)
-
-
+        
         return Response(pack_list)
     else:
         pass
