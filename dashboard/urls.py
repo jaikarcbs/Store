@@ -385,7 +385,8 @@ urlpatterns = [
     url(r'^super_admin_dashboard_subscribe/(?P<pk>\d+)/delete/$', views.delete_subscription, {}, 'delete_subscribe'),
 
     url(r'^admin_dashboard_ordersummary/$', views.admin_dashboard_ordersummary, {}, 'admin_dashboard_ordersummary'),
-
+    url(r'^ajax/order_summ_service/$', views.order_summ_service, name='order_summ_service'),
+    
 
 ]
 

@@ -73,21 +73,21 @@ table.dataTable tr th.select-checkbox.selected::after {
         <div class="col-md-9">
             <form action="." method="post">
                 {% csrf_token %}
-                    <div>
                         {{ form.brand_list.errors }}
-                        <table style="padding: 10px;">
-                            <tbody>
-                                <tr>
-                                    
-                                   <td style="padding-top:20px"> {{ form.brand_list }} </td>
-                                   
-                                    <td style ="padding: 5px;">
-                                        <input type="submit" value="Apply Filter" class="btn btn_green border_radius btn-sm btn-block"> </td>
-                                        
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="row">
+                            
+                    <div>
+                        {{ form.brand_list|as_crispy_field }}
+
                     </div>
+                    <div class="ml-2 mt-4">
+                        <input type="submit" value="Apply Filter" class="btn btn_green  btn-block ">
+                        
+                    </div>
+                        </div>
+
+
+                        
                 </form>
         </div>
     </div>
@@ -103,29 +103,33 @@ table.dataTable tr th.select-checkbox.selected::after {
                     <table id="courier_list" class="table table-bordered table-hover">
                         <thead>
                             <tr>
-                                <th>Vendor name</th>
-                                <th>Order Date</th>
                                 <th>Product Name</th>
+                                <th>Vendor name</th>
+                                <!--<th>Brand Name</th>
+                                <th>Order Date</th> -->
                                 <th>Product Count</th>
+                                <th>Available</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for venpro in vendor_product_list %}
-                             {% for o in order %}
-                            <tr>
-                              <td>{{o.vendor_title}}</td>
-                              <td>{{o.order_date}}</td>
-                              <td>{{venpro.products}}</td>
-                              <td>{{venpro.ven_product_count}}</td>  
-                              <td></td>
-                            </tr>
+                            {% for orderdata in orderdata_list  %}
+                                 <tr>
+                                      <td>{{orderdata.product_name}}</td>
+                                      <td style="width: 200px"></td>
+                                      
+                                      <!--<td>{{orderdata.brand_name}}</td>-->
+                                      <td style="width: 200px">{{orderdata.items_required}}</td>  
+                                      <td class="qty-input" style="width: 200px"><input id="{{orderdata.product_id}}" type="number" name="avail_qty" class="form-control avail_qty"></td>
+                                </tr>
+                            {% endfor %}
+
+
+                            
                         </tbody>
-                          {% endfor %}
-                        {% endfor %}
                     </table>
                 </div>
                 <div class="text-right">
-                    <input type="submit" value="save" name="update" class="btn btn_green active">
+                    <input id="total_submit" type="submit" value="save" name="update" class="btn btn_green active">
                 </div>
               </div>
             </div>
@@ -141,5 +145,53 @@ table.dataTable tr th.select-checkbox.selected::after {
 $(document).ready(function() {
     $('#courier_list').DataTable();
 });
+</script>
+
+<script type="text/javascript">
+$('#total_submit').on('click', function(){
+    var dict = []; // create an empty array
+    document.querySelectorAll('.avail_qty').forEach(function(node) {
+        // Do whatever you want with the node object.
+        dict.push({
+            key:   node.id,
+            value: node.value
+        });
+    });
+    console.log(dict)
+    
+    // console.log(data)
+    $.ajax({
+            // enctype: 'multipart/form-data',
+            // processData: false,
+            url: '{% url "order_summ_service" %}',
+            type: 'POST',
+            // dataType: 'json',
+            data: {
+                "data":JSON.stringify(dict)
+            },
+            // async: true,
+            // cache: false,
+            // processData: false,
+            // contentType: false,
+            success: function(data) {
+                if (data.form_is_valid) {
+                    alert("success")
+                    // console.log('Form Returned'); 
+                    // $('#form_wrapper').html(results);
+                    // $('.datetimepicker').datetimepicker()
+                } 
+                else {
+                    alert("error")
+                    // console.log("datassssssssssssss",+data)
+                    // $('#form_wrapper').html(data)
+                    // $('.datetimepicker').datetimepicker()
+
+                }
+            },
+        });
+
+    });
+
+
 </script>
 {% endblock scripts %}

@@ -9621,10 +9621,11 @@ def delete_subscription(request, pk,vendor_slug=None):
 
 
 @attr.s
-class VenProd(object):
-    products = attr.ib()
-    ven_product_count = attr.ib()
-    ven_prod_list = attr.ib()
+class OrderData(object):
+    product_name = attr.ib()
+    items_required = attr.ib()
+    brand_name = attr.ib()
+    product_id = attr.ib()
 
 def admin_dashboard_ordersummary(request,template_name='dashboard/admin_dashboard_ordersummary.html'):
     # if not (request.user.is_authenticated and request.user.is_staff == True):
@@ -9635,11 +9636,14 @@ def admin_dashboard_ordersummary(request,template_name='dashboard/admin_dashboar
     brand_id = None
     title = []
     ven_title_list = []
+    order_item_qs = []
     if request.method == 'POST':
         form = ProductFilterForm(request.POST)
         if form.is_valid():
-            brand_list = form.cleaned_data.get('brand_list')
+            # brand_list = form.cleaned_data.get('brand_list')
             brand_id = form.cleaned_data.get("brand_list")
+            print(brand_id,"brand id")
+            order_item_qs = OrderItem.objects.filter(vendor_product__product__brand_info_id=brand_id).select_related('vendor_product').select_related('vendor_product__product')
 
     else:
         initial = {'brand_list': Brand.title}
@@ -9647,30 +9651,63 @@ def admin_dashboard_ordersummary(request,template_name='dashboard/admin_dashboar
         form = ProductFilterForm(initial=initial)
     
 
-    product_brand_dict = collections.defaultdict(list)
-    product_brand_qs = OrderItem.objects.filter(vendor_product__product__brand_info_id=brand_id).select_related('vendor_product').select_related('vendor_product__product')
+    order_item_dict = collections.defaultdict(list)
+    # order_item_c
+    for order_item in order_item_qs:
+        order_item_dict[order_item.vendor_product].append(order_item.quantity)
+    orderdata_list = []
+    for vp, oi_datas in order_item_dict.items():
+        total_count = 0
+        for oi_data in oi_datas:
+            total_count =+ oi_data
+        brand_name = vp.product.brand_info
+        product_name = vp.product.title
+        product_id = vp.product.id
+        orderdata = OrderData(
+            product_name = product_name,
+            items_required = total_count,
+            brand_name = brand_name,
+            product_id=product_id,
+            )
+        orderdata_list.append(orderdata)
+
 
     # product_brand_qs = OrderItem.objects.filter(vendor_product_brand_info_id=brand_id).select_related('vendor_product').select_related('vendor_product__product')
-    order_qs = Order.objects.all()
+    # order_qs = Order.objects.all()
 
-    for pb in product_brand_qs:
-        if pb.vendor_product:
-            product_brand_dict[pb.vendor_product.product.title].append(pb.vendor_product.product)
+    # for pb in product_brand_qs:
+    #     if pb.vendor_product:
+    #         product_brand_dict[pb.vendor_product.product].append(pb.vendor_product.product)
 
-    vendor_product_list = []
-    for products,ven_product in  product_brand_dict.items():
-        ven_product_count = len(ven_product)
-        venprod = VenProd(
-            products = products,
-            ven_product_count = ven_product_count,
-            ven_prod_list = ven_product,)
-        vendor_product_list.append(venprod)
+    # vendor_product_list = []
+    # for product,ven_product in  product_brand_dict.items():
+    #     ven_product_count = len(ven_product)
+    #     venprod = VenProd(
+    #         products = product.title,
+    #         brand_name = product.brand_info.title,
+    #         ven_product_count = ven_product_count,
+    #         ven_prod_list = ven_product,)
+    #     vendor_product_list.append(venprod)
         # print(vendor_product_list)
-
-    context = {'form':form,'vendor_product_list':vendor_product_list,'order':order_qs}
+    print(orderdata_list, "orderdata_list")
+    context = {'form':form,'orderdata_list':orderdata_list,}
 
     return render(request,template_name,context)
 
+def order_summ_service(request):
+    if request.is_ajax():
+       
+        data=request.POST.get('data')
+
+        vp_avails = json.loads(data)
+
+        for k in vp_avails:
+            print(k.get("key"), k.get("value"))
+       
+        data = {
+            'success': 'success',
+        }
+        return JsonResponse(data)
 
 
 
