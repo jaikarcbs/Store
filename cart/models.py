@@ -53,6 +53,8 @@ class CartItem(TimeStampedModel):
             return self.vendor_product.product.hsn_code.title
         return None
 
+   
+   
     def get_title(self):
         return self.vendor_product.get_title()
 
@@ -84,28 +86,11 @@ class CartItem(TimeStampedModel):
             return self.vendor_product.product.inter_state_taxes.all()
 
     def get_price(self):
-        if self.package_id:
-            # pass
-            discounted_price = self.vendor_product.price_incl_tax
-            if self.get_discount_percent() > 0:
-                discounted_price = round_decimal(
-                    self.vendor_product.price_incl_tax -
-                    (self.vendor_product.price_incl_tax * self.get_discount_percent() / decimal.Decimal(100))
-                )
 
-            return discounted_price
-        else:
-            return self.vendor_product.get_price()
-    # def get_price(self):
+        return self.vendor_product.get_price()
 
-    #     discount_price = self.get_price_incl_tax() - \
-    #         (self.get_price_incl_tax() * self.get_discount_percent() / decimal.Decimal(100))
-
-    #     return round_decimal(
-    #         discount_price + self.get_tax_amount_per_item()
-
-    #     )
-
+       
+       
     def get_tax_amount(self):
 
         return self.vendor_product.get_tax_amount(self.quantity)
@@ -132,6 +117,8 @@ class CartItem(TimeStampedModel):
 
         return tax_amount
 
+       
+       
     def get_tax_amount_split(self):
 
         return self.vendor_product.get_tax_split(self.quantity)
@@ -161,6 +148,8 @@ class CartItem(TimeStampedModel):
     def get_item_total_excl_tax(self):
         return round_decimal(self.quantity * self.get_discounted_price())
 
+
+   
     def get_discounted_price(self):
         return self.vendor_product.get_discounted_price_excl_tax()
 
@@ -197,10 +186,10 @@ class CartItem(TimeStampedModel):
     def is_item_cod_applicable(self):
         return self.vendor_product.get_product_cod_applicable()
 
-
     def get_package_discount_percent(self):
         discount_percent = decimal.Decimal(0)
         package  =  Package.objects.get(id=self.package_id)
         if package:
             discount_percent = package.discount_percent
         return discount_percent
+
