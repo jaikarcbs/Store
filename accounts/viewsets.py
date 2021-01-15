@@ -2867,7 +2867,7 @@ def basket_add(request, package_id):
 
     try:
         pack = Package.objects.get(id=package_id)
-        print(pack.get_product_names,"produt")
+        # print(pack.get_product_names,"produt")
     except Package.DoesNotExist:
         return Response(status=status.HTTP_404_NOT_FOUND)
 
@@ -2957,3 +2957,18 @@ def subscription_add(request):
         else:
             # print(serializer.errors)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+@api_view(['GET'])
+def drop_down_list(request):
+    frq = Subscription.FREQ_CHOICES
+    # print(dict(frq))
+    day = Subscription.DAY_CHOICES
+
+
+    di = {"frq" : dict(frq), "day" : dict(day)}
+
+    return Response(di)
