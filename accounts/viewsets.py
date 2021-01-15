@@ -2824,21 +2824,46 @@ def basket_detail(request):
 
 
 
+class Package_add_serializer(serializers.ModelSerializer):
+    SU = 'sunday'
+    MO = 'monday'
+    TU = 'tuesday'
+    WE = 'wednesday'
+    TH = 'thursday'
+    FR = 'friday'
+    SA = 'saturday'
 
-class Package_add(serializers.ModelSerializer):
+    DAY_CHOICES = (
+    (SU, 'Sunday'),
+    (MO, 'Monday'),
+    (TU, 'Tuesday'),
+    (WE, 'Wednesday'),
+    (TH, 'Thursday'),
+    (FR, 'Friday'),
+    (SA, 'Saturday'),
 
-    class meta:
+    )
+    weekdays = serializers.MultipleChoiceField(choices=DAY_CHOICES)
+    class Meta:
         model = Subscription
-        fields = ['user','package','quantity','active','frequency','on_date','weekdays','time_st','time_end','shipping_address','billing_address','skip_up_del','skip_dates','payment_method','del_choice','svc_code','del_slot']
+        fields = ('id','user','package','quantity','active','frequency','on_date','weekdays','time_st','time_end','shipping_address','billing_address','skip_up_del','skip_dates','payment_method','del_choice','svc_code','del_slot',)
 
+    def validate(self,data):
+        if data:
+            qty = data.get('quantity')
 
+            if qty <= 0:
+                raise serializers.ValidationError("qty should be greater then zero")
+            return data
+        else:
+            pass
 
 
 @api_view(['POST', 'GET'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def basket_add(request, package_id):
-    print(package_id,'package_id')
+    # print(package_id,'package_id')
 
     try:
         pack = Package.objects.get(id=package_id)
@@ -2862,7 +2887,73 @@ def basket_add(request, package_id):
             pack_dict['discount_percent'] = None
         pack_dict['package_products'] = pack.get_products_prices()
         pack_list.append(pack_dict)
-        
+
         return Response(pack_list)
     else:
         pass
+
+
+@api_view(['POST', 'GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def subscription_add(request):
+    """{
+        "package": 1,
+        "quantity": 0,
+        "frequency": "custom_day",
+        "on_date": null,
+        "weekdays": [
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday"
+        ],
+        "time_st": "11:00:00",
+        "time_end": "11:00:00",
+        "shipping_address": null,
+        "billing_address": null,
+        "skip_up_del": 0,
+        "skip_dates": null,
+        "payment_method": null,
+        "del_choice": null,
+        "svc_code": null,
+        "del_slot": null
+    }
+    """
+
+    if request.method == "GET":
+        data = Subscription.objects.all()
+        # serializer = Package_add_serializer(data, many=True)
+        lis = []
+        for sub in data:
+            lis_dic = {}
+            lis_dic['id'] = sub.id
+            lis_dic['package'] = sub.package.id
+            lis_dic['quantity'] = sub.quantity
+            lis_dic['frequency'] = sub.frequency
+            lis_dic['on_date'] = sub.on_date
+            lis_dic['weekdays'] = sub.weekdays
+            lis_dic['time_st'] = sub.time_st
+            lis_dic['time_end'] = sub.time_end
+            lis_dic['shipping_address'] = sub.shipping_address
+            lis_dic['billing_address'] = sub.billing_address
+            lis_dic['skip_up_del'] = sub.skip_up_del
+            lis_dic['skip_dates'] = sub.skip_dates
+            lis_dic['payment_method'] = sub.payment_method
+            lis_dic['del_choice'] = sub.del_choice
+            lis_dic['svc_code'] = sub.svc_code
+            lis_dic['del_slot'] = sub.del_slot
+            lis.append(lis_dic)
+            # print(lis)
+        # return Response(serializer.data)
+        return Response(lis)
+    elif request.method == "POST":
+        # print(request.data,"ffffffffffff")
+
+        serializer = Package_add_serializer(data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        else:
+            # print(serializer.errors)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
