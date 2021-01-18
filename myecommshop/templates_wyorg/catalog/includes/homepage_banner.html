@@ -37,8 +37,9 @@
                 <img class="img-fluid-size mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
             </a>
         </div>
-        {% else %}
+         {% elif i.banner_type == 'link_to_category_catalog' %}
         {% comment %}
+        {% else %}
             
         {% if homepage_config.main_banner.vendor__slug %}
         <a href="{% url 'browse_vendor_category_catalog_land' vendor_slug=homepage_config.main_banner.vendor__slug category_slug=i.category.slug %}"> </a>
@@ -50,6 +51,21 @@
                 <img class="img-fluid-size mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
             </a>
         </div>
+        {% else %}
+        {% if i.custom_url == "basket_list" %}
+        <div class="carousel-item active">
+            <a href="{% url 'basket_list' %}">
+                <img class="img-fluid-size mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
+            </a>
+        </div>
+        {% else %}
+            <div class="carousel-item active">
+            <a href="#">
+                <img class="img-fluid-size mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
+            </a>
+        </div>
+        
+        {% endif %}
         {% endif %}
         {% else %}
         {% if i.banner_type == 'link_to_brand_catalog' %}
