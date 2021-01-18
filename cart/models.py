@@ -86,14 +86,32 @@ class CartItem(TimeStampedModel):
             return self.vendor_product.product.inter_state_taxes.all()
 
     def get_price(self):
+        if self.package_id and self.get_package_discount_percent():
+            vp_price_incl_tax = self.vendor_product.price_incl_tax
+            
+            discounted_price = round_decimal(
+                    vp_price_incl_tax -
+                    (vp_price_incl_tax * self.get_package_discount_percent() / decimal.Decimal(100))
+                )
 
-        return self.vendor_product.get_price()
+            return discounted_price
+        else:   
+            return self.vendor_product.get_price()
 
        
        
     def get_tax_amount(self):
+        if self.package_id  and self.get_package_discount_percent():
+            price_excl_tax= decimal.Decimal(0)
+            tax_percent=self.vendor_product.get_total_tax_percent()
 
-        return self.vendor_product.get_tax_amount(self.quantity)
+            price_excl_tax = round_decimal(self.get_price() / ( decimal.Decimal(1) + (tax_percent/decimal.Decimal(100))))
+
+            tax_amount = self.get_price() - price_excl_tax
+
+            return round_decimal(tax_amount * self.quantity)
+        else:
+            return self.vendor_product.get_tax_amount(self.quantity)
         # discount_price = self.get_price_excl_tax() - \
         #     (self.get_price_excl_tax() * self.get_discount_percent() / decimal.Decimal(100))
 
@@ -121,7 +139,35 @@ class CartItem(TimeStampedModel):
        
     def get_tax_amount_split(self):
 
-        return self.vendor_product.get_tax_split(self.quantity)
+        if self.package_id  and self.get_package_discount_percent():
+            # tax_amount = self.get_tax_amount(quantity)
+            price_excl_tax= decimal.Decimal(0)
+            tax_percent=self.vendor_product.get_total_tax_percent()
+
+            price_excl_tax = round_decimal(self.get_price() / ( decimal.Decimal(1) + (tax_percent/decimal.Decimal(100))))
+
+            tax_amount_per_item = self.get_price() - price_excl_tax
+
+            tax_amount =  tax_amount_per_item * self.quantity
+
+
+
+            total_tax_percent = tax_percent
+            tax_splits = []
+            # print(self.tax_classes)
+            print(tax_amount)
+            for tax_class in self.vendor_product.tax_classes:
+                if not tax_amount ==0:
+                    tax_split_amt = round_decimal(tax_amount * tax_class.get_tax_percent() / total_tax_percent)
+                    tax_splits.append((tax_class, tax_split_amt) )
+                else:
+                     tax_splits.append((tax_class, tax_amount) )   
+
+            return tax_splits
+        else:
+
+
+            return self.vendor_product.get_tax_split(self.quantity)
 
         # discount_price = self.get_price_excl_tax() - \
         #     (self.get_price_excl_tax() * self.get_discount_percent() / decimal.Decimal(100))
@@ -151,7 +197,17 @@ class CartItem(TimeStampedModel):
 
    
     def get_discounted_price(self):
-        return self.vendor_product.get_discounted_price_excl_tax()
+        if self.package_id and self.get_package_discount_percent():
+            price = self.vendor_product.get_price_excl_tax()
+      
+            return  round_decimal(
+                price - (price * self.get_package_discount_percent() / decimal.Decimal(100))
+            )
+        else:
+            return self.vendor_product.get_discounted_price_excl_tax()
+            # return price
+
+
 
     # def get_discounted_price(self):
     #     discount_price = round_decimal(
