@@ -2930,18 +2930,20 @@ def subscription_add(request):
         package_qs = Package.objects.filter(is_active=True)
 
         package_list = []
+        package_dict = {}
         frequency_list = []
         weekdays_list = []
         for key, value in dict(frq).items():
             frequency_list.append({'key':key, 'value':value})
         for package in package_qs:
+            package_dict[package.id]=package.title
             package_list.append({'id':package.id, 'title':package.title})
         for key, value in dict(day).items():
             weekdays_list.append({'key':key, 'value':value})
 
 
 
-        response_data = {"frq_qs" : frequency_list, "weekdays_qs" : weekdays_list, 'package_qs':package_list}
+        response_data = {"frq_qs" : frequency_list, "weekdays_qs" : weekdays_list, 'package_qs':package_list, 'package_dict':package_dict}
 
 
 

@@ -3285,6 +3285,20 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
 
         return product_dict
 
+    def get_package_total_price(self):
+        products_price = decimal.Decimal(0)
+        products_data_list = self.get_products_prices()
+        for prod in products_data_list:
+            products_price += prod.get("price")
+        return products_price
+
+    def get_package_disc_price(self):
+        products_price = decimal.Decimal(0)
+        products_data_list = self.get_products_prices()
+        for prod in products_data_list:
+            products_price += prod.get("disc_price")
+        return products_price
+
     
 
 

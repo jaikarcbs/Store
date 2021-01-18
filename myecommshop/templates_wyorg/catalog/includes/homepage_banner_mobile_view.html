@@ -26,7 +26,7 @@
         </a>
     {% else %}
     {% if i.custom_url == "basket_list" %}
-       <a href="{% url 'basket_list' %}">
+       <a href="{% url 'basket_landing_page' %}">
         <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.mobile_view_height}}px;"></div></a>
         {% else %}
             <a href="#">

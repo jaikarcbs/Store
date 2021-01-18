@@ -54,7 +54,7 @@
         {% else %}
         {% if i.custom_url == "basket_list" %}
         <div class="carousel-item active">
-            <a href="{% url 'basket_list' %}">
+            <a href="{% url 'basket_landing_page' %}">
                 <img class="img-fluid-size mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
             </a>
         </div>
@@ -109,7 +109,7 @@
         {% else %}
         {% if i.custom_url == "basket_list" %}
         <div class="carousel-item ">
-            <a href="{% url 'basket_list' %}">
+            <a href="{% url 'basket_landing_page' %}">
                 <img class="img-fluid-size mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
             </a>
         </div>
