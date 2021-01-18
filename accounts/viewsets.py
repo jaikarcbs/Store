@@ -2922,31 +2922,54 @@ def subscription_add(request):
     """
 
     if request.method == "GET":
-        data = Subscription.objects.all()
-        # serializer = Package_add_serializer(data, many=True)
-        lis = []
-        for sub in data:
-            lis_dic = {}
-            lis_dic['id'] = sub.id
-            lis_dic['package'] = sub.package.id
-            lis_dic['quantity'] = sub.quantity
-            lis_dic['frequency'] = sub.frequency
-            lis_dic['on_date'] = sub.on_date
-            lis_dic['weekdays'] = sub.weekdays
-            lis_dic['time_st'] = sub.time_st
-            lis_dic['time_end'] = sub.time_end
-            lis_dic['shipping_address'] = sub.shipping_address
-            lis_dic['billing_address'] = sub.billing_address
-            lis_dic['skip_up_del'] = sub.skip_up_del
-            lis_dic['skip_dates'] = sub.skip_dates
-            lis_dic['payment_method'] = sub.payment_method
-            lis_dic['del_choice'] = sub.del_choice
-            lis_dic['svc_code'] = sub.svc_code
-            lis_dic['del_slot'] = sub.del_slot
-            lis.append(lis_dic)
-            # print(lis)
-        # return Response(serializer.data)
-        return Response(lis)
+        frq = Subscription.FREQ_CHOICES
+        # print(dict(frq))
+        day = Subscription.DAY_CHOICES
+
+
+        package_qs = Package.objects.filter(is_active=True)
+
+        package_list = []
+
+        for package in package_qs:
+            package_list.append({'id':package.id, 'title':package.title})
+
+
+        response_data = {"frq_qs" : dict(frq), "weekdays_qs" : dict(day), 'package_qs':package_list}
+
+
+
+
+        return Response(response_data)
+
+
+        # data = Subscription.objects.all()
+        # # serializer = Package_add_serializer(data, many=True)
+        # lis = []
+
+
+        # for sub in data:
+        #     lis_dic = {}
+        #     lis_dic['id'] = sub.id
+        #     lis_dic['package'] = sub.package.id
+        #     lis_dic['quantity'] = sub.quantity
+        #     lis_dic['frequency'] = sub.frequency
+        #     lis_dic['on_date'] = sub.on_date
+        #     lis_dic['weekdays'] = sub.weekdays
+        #     lis_dic['time_st'] = sub.time_st
+        #     lis_dic['time_end'] = sub.time_end
+        #     lis_dic['shipping_address'] = sub.shipping_address
+        #     lis_dic['billing_address'] = sub.billing_address
+        #     lis_dic['skip_up_del'] = sub.skip_up_del
+        #     lis_dic['skip_dates'] = sub.skip_dates
+        #     lis_dic['payment_method'] = sub.payment_method
+        #     lis_dic['del_choice'] = sub.del_choice
+        #     lis_dic['svc_code'] = sub.svc_code
+        #     lis_dic['del_slot'] = sub.del_slot
+        #     lis.append(lis_dic)
+        #     # print(lis)
+        # # return Response(serializer.data)
+        # return Response(lis)
     elif request.method == "POST":
         # print(request.data,"ffffffffffff")
 
