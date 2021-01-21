@@ -7,864 +7,1059 @@
 {% load static %}
 {% load cache %}
 {% block styles %}
-{{ block.super }}
-<link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
-<!-- <link rel="stylesheet" href="/static/dist/image-zoom.css"> -->
+    {{ block.super }}
+    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+    <!-- <link rel="stylesheet" href="/static/dist/image-zoom.css"> -->
 {% endblock styles%}
-
 {% block inline_css_style %}
-	.padding_button{
-		margin-left: 4px;
-	}
-
-	.card_:hover{
-		  border : none;
-		  box-shadow: grey 0px 3px 6px;
-	}
-
-	.align_img{
-	margin-left: 0.8rem !important;
-}
-	.buy_once_{
-	    margin-left: 46px;
-	}
-
-	.display_none {
-	    display: none;
-	}
-
+    .padding_button{
+    margin-left: 4px;
+    }
+    .card_:hover{
+    border : none;
+    box-shadow: grey 0px 3px 6px;
+    }
+    .align_img{
+    margin-left: 0.4rem !important;
+    }
+    .buy_once_{
+    margin-left: 46px;
+    }
+    .display_none {
+    display: none;
+    }
+    .margin_issu{
+        margin-top: 28px;
+    }
 {% endblock inline_css_style %}
-
 {% block content_body %}
-
-
-
-{% comment %}
-<div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
-{% for pack_ in pack%}
-<div class="col-md-6 col-sm-6">
-   <div id="saved_profile_ship_addr" class="card ship_address_card mb-3 selected font_size_14">
-      <div class="card-body">
-         <p>{{pack_.title}}</p>
-
-
-		<p>{% for pname in pack_.get_product_names %}
-        {{pname}},<br>
-	    {% endfor %}
-        </p>
-         <a class="btn btn-outline-success" href="{% url 'add_basket_subscription' package_id=pack_.id%}">Subscription</a>
-         <a class="btn btn-outline-success" href="">Buy Once</a>
-		{% if su.active == True %}
-		<a href="">Unsubscribe</a>
-        {% endif %}
-         <p>
-
-         </p>
-      </div>
-   </div>
-</div>
-
-{% endfor %}
+    {% comment %}
+    <div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
+        {% for pack_ in pack%}
+            <div class="col-md-6 col-sm-6">
+                <div id="saved_profile_ship_addr" class="card ship_address_card mb-3 selected font_size_14">
+                    <div class="card-body">
+                        <p>{{pack_.title}}</p>
+                        <p>{% for pname in pack_.get_product_names %}
+                            {{pname}},<br>
+                        {% endfor %}
+                    </p>
+                    <a class="btn btn-outline-success" href="{% url 'add_basket_subscription' package_id=pack_.id%}">Subscription</a>
+                    <a class="btn btn-outline-success" href="">Buy Once</a>
+                    {% if su.active == True %}
+                        <a href="">Unsubscribe</a>
+                    {% endif %}
+                    <p>
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
 </div>
 {% endcomment %}
-
 {% if basket != 'detail and add page' %}
 <div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
-	{% for pack_ in pack %}
-	<div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
-
-
-		<div class="card card_ m-3">
-			<div class="card-body align_img">
-				{% if pack_.image %}
-				<img class="  product_img  img-fluid text-dark" src="{{pack_.image.url}}" alt="{{pack_.title}}-image" style="max-height: 200px;">
-				{% else %}
-				<img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{pack_.title}}-image" style="margin-left: -1.6rem !important;">
-				{% endif  %}
-				<p class="text-dark text-center">{{pack_.title}}</p>
-
-				<div class=" " style="text-align:center">
-					<a class="btn btn-outline-success" href="{% url 'add_basket_subscription' package_id=pack_.id%}">View Detail</a>  
-				</div>   
-			</div>   
-		</div>
-	</div>
-	{% endfor %}
+    {% for pack_ in pack %}
+        <div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
+            <a href="{% url 'add_basket_subscription' package_id=pack_.id%}">
+                <div class="card card_ m-3">
+                    <div class="card-body align_img">
+                        {% if pack_.image %}
+                            <img class="  product_img  img-fluid text-dark" src="{{pack_.image.url}}" alt="{{pack_.title}}-image" style="max-height: 200px;">
+                        {% else %}
+                            <img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{pack_.title}}-image" style="margin-left: -1.6rem !important;">
+                        {% endif  %}
+                        <p class="text-dark text-center">{{pack_.title}}</p>
+                        <p class="text-dark text-center"><span style="text-decoration: line-through;">₹{{pack_.get_package_total_price}} </span> &nbsp; ₹{{pack_.get_package_disc_price}}</p>
+                        <!-- <p class="text-dark text-center">{{pack_.get_package_disc_price}}</p> -->
+                        <div class=" " style="text-align:center">
+                            <!-- <a class="btn btn-outline-success" href="{% url 'add_basket_subscription' package_id=pack_.id%}">View Detail</a>   -->
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
 </div>
 {% else %}
-
-
 {% if package %}
-<div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
-
-	<div class="container mb-5">
-		<div class="row">
-			<div class="col-md-5">
-				<div class="main-image">
-					{% if package.image %}
-					<img class="img-fluid text-dark" src="{{package.image.url}}" alt="{{package.title}}-image" style="max-height: 200px;">
-					{% else %}
-					<img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ package.title }}" style="max-height:500px;"/>
-					{% endif %}
-				</div>
-
-				<h2>{{package.title|title}}</h2>
-				<div class="">
-					{% for name in package.get_product_names%}
-					<!-- <p style="white-space: nowrap;">{{name}},</p> -->
-					<dl style="white-space: nowrap;">
-						<!-- <dd>- {{name|truncatechars:30}}</dd> -->
-						<dd>- {{name}}</dd>
-					</dl>
-					{% endfor %}
-					
-				</div>
-			</div>
-			<div class="col-md-7">
-				<div class="ml-3" >
-					<a id="subscribe_id"class="btn btn-outline-success">Subscribe</a>
-					<a id='buy_once' class="btn btn-outline-success">Buy once</a>
-				</div>
-
-
-
-				<form method="post" action="" id="basket_form" class="display_none" enctype="multipart/form-data" >
-					{% csrf_token %}
-					<div class="container">
-						<div class="row" id="sub_form">
-							<div class="col-md-6">
-								{{ form.package|as_crispy_field}}
-							</div>
-							<div class="col-md-6">
-								{{ form.quantity|as_crispy_field}}
-							</div>
-							<div class="col-md-6">
-								{{ form.frequency|as_crispy_field}}
-							</div>
-							<div class="col-md-6">
-								{{ form.time_st|as_crispy_field}}
-							</div>
-							<div class="col-md-6">
-								{{ form.time_end|as_crispy_field}}
-							</div>
-							<div class="col-md-6">
-								{{ form.on_date|as_crispy_field}}
-							</div>
-							<div class="col-md-6">
-								{{ form.weekdays|as_crispy_field}}
-							</div>
-							{% comment %}
-							<div class="col-md-6">
-								{{ form.active|as_crispy_field}}
-							</div>
-							{% endcomment %}
-						</div>
-					</div>
-					{% comment %}
-					{% crispy form %}
-					{% endcomment %}
-					<br>
-					<!-- <div style="margin-left: 40%;"> -->
-						<input type="submit"class="btn btn_green border_radius px-4" value="Save">
-						<a class="btn btn-secondary border_radius" href="{% url 'basket_landing_page' %}">Cancel</a>
-					</form>
-
-				</div>
-			</div>
-
-{% comment %}
-			<section class="slideshow_ mt-3">
-				{% for pack_excl in package_exclude %}
-				<div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
-					<a href="{% url 'add_basket_subscription' package_id=pack_excl.id%}">
-						<div class="card">
-							<!-- <div class="card-body"> -->
-								<img src="{{pack_excl.image.url}}" alt="{{pack_excl.title}}" />
-								<div class="text-center text-dark">
-									<p> {{pack_excl.title}}</p>
-								</div>
-							</div>
-						</a>
-					</div>
-					{% endfor %}
-				</section>
+    <div class="row col-md-12 col-sm-12 mt-5 mb-5 ml-1">
+        <div class="container mb-5">
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="main-image">
+                        {% if package.image %}
+                            <img class="img-fluid text-dark" src="{{package.image.url}}" alt="{{package.title}}-image" style="max-height: 200px;">
+                        {% else %}
+                            <img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ package.title }}" style="max-height:500px;"/>
+                        {% endif %}
+                    </div>
+                    <h2>{{package.title|title}}</h2>
+                    <div class="">
+                        <p class="text-dark"><span style="text-decoration: line-through;">₹{{package.get_package_total_price}} </span> &nbsp; ₹{{package.get_package_disc_price}}</p>
+                        {% for product in package.get_product %}
+                            <dl style="white-space: nowrap;">
+                            {% if product.product.image %}
+                                <dd>-<img class="img-fluid" src="{{product.product.image.url}}" width="50" height="50"> {{product.product.title}} <span> ₹{{product.get_price}}</dd>
+                            {% else %}
+                                <dd>-<img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}" width="50" height="50"> {{product.product.title}} <span> ₹{{product.get_price}}</dd>
+                            {% endif %}
+                            </dl>
+                        {% endfor %}
+                        {% comment %}
+                        {% for name in package.get_product_names%}
+                            <dl style="white-space: nowrap;">
+                                {% for name_ in name %}
+                                    <dd>- {{name_}}</dd>
+                                {% endfor %}
+                            </dl>
+                        {% endfor %}
+                    {% endcomment %}
+                    
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="ml-3" >
+                    <a id="subscribe_id"class="btn btn-outline-success">Subscribe</a>
+                    <a id='buy_once' class="btn btn-outline-success">Buy once</a>
+                </div>
+                {% comment %}
+                <form method="post" action="" id="basket_form" class="display_none" enctype="multipart/form-data" >
+                    {% csrf_token %}
+                    <div class="container">
+                        <div class="row" id="sub_form">
+                            <div class="col-md-6 hidden">
+                                {{ form.package|as_crispy_field}}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.quantity|as_crispy_field}}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.frequency|as_crispy_field}}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.time_st|as_crispy_field}}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.time_end|as_crispy_field}}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.on_date|as_crispy_field}}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.weekdays|as_crispy_field}}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.active|as_crispy_field}}
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <!-- <div style="margin-left: 40%;"> -->
+                    <input type="submit"class="btn btn_green border_radius px-4" value="Save">
+                    <a class="btn btn-secondary border_radius" href="{% url 'basket_landing_page' %}">Cancel</a>
+                </form>
+            {% endcomment %}
+            <div id="basket_form" class="display_none" enctype="multipart/form-data" >
+                {% csrf_token %}
+                <div class="container">
+                    <div class="row" id="sub_form">
+                    <div class="col-md-6" hidden>
+                    {{ form.package|as_crispy_field}}
+                    </div>
+                        <div class="col-md-6">
+                            <label>Qty</label>
+                            <input id="qty_val" type="number" class="numberinput form-control" value="1" min="1" max="12" name="">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Frequency*</label>
+                            <select name="frequency" class="select form-control" required="" id="id_frequency">
+                                <option value="" selected="">---------</option>
+                                {% for fr in frequency_list %}
+                                    <option value="{{fr}}">{{fr}} </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 margin_issu">
+                            <label>Start Time</label>
+                            <input type="text" class="timeinput form-control"  name="timestart" id="div_id_time_st">
+                        </div>
+                        <div class="col-md-6 margin_issu">
+                            <label>End Time</label>
+                            <input type="text" class="timeinput form-control"  name="timeend" id="div_id_time_end">
+                        </div>
+                        <div class="col-md-6 margin_issu">
+                            <label id="on_data_">Date</label>
+                            <input id="on_data" type="text" class="dateinput form-control" name="">
+                        </div>
+                        <div class="col-md-6 margin_issu">
+                            <label class="checkbox_weekdays_1">Week Days</label>
+                            <dl >
+                                {% for day in days_list %}
+                                    <dd>
+                                    <input class="checkbox_weekdays" type="checkbox" id="{{day}}" name="{{day}}" value="{{day}}">
+                                    <input class="radio_weekdays" type="radio" id="{{day}}_radio" name="day" value="{{day}}"><label class="checkbox_weekdays_">{{day}}</label>
+                                    </dd>
+                                {% endfor %}
+                            </dl >
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <!-- <div style="margin-left: 40%;"> -->
+                <input id="on_saving" type="submit" class="btn btn_green border_radius px-4" value="Save">
+                <a class="btn btn-secondary border_radius" href="{% url 'basket_landing_page' %}">Cancel</a>
+            </div>
+        </div>
+    </div>
+    {% comment %}
+    <section class="slideshow_ mt-3">
+        {% for pack_excl in package_exclude %}
+            <div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                <a href="{% url 'add_basket_subscription' package_id=pack_excl.id%}">
+                    <div class="card">
+                        <!-- <div class="card-body"> -->
+                        <img src="{{pack_excl.image.url}}" alt="{{pack_excl.title}}" />
+                        <div class="text-center text-dark">
+                            <p> {{pack_excl.title}}</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </section>
 {% endcomment %}
-
-
-
-			</div>
-		</div>
-		{% endif %}
-		{% endif %}
-
-
-
+</div>
+</div>
+{% endif %}
+{% endif %}
 {% endblock content_body %}
-
 {% block scripts %}
-    {{ block.super }}
-		
+{{ block.super }}
 
 <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.css">
-
 <script src="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.js"></script>
-
 <script type="text/javascript">
-
-	$('.dateinput').each(function() {
-		$(this).datepicker(
-			{ dateFormat: 'yy-mm-dd' })
-
-   // $(this).addClass('fix_ondate')
+    $('.dateinput').each(function() {
+        $(this).datepicker(
+            { dateFormat: 'yy-mm-dd' })
+// $(this).addClass('fix_ondate')
 });
-	$('.timeinput').each(function() {
-		$(this).timepicker(
-    // {timeFormat: 'H:m:ss',})
-
-    {
-    	timeFormat: 'h:mm:ss',
-    	interval: 30,
-    	minTime: '10',
-    	maxTime: '6:00pm',
-    	defaultTime: '11',
-    	startTime: '10:00',
-    	dynamic: false,
-    	dropdown: true,
-    	scrollbar: true})
-	});
-
-
-	$(document).ready(function () { 
-		$('#id_package').attr('disabled','disabled')
-	});
-
-
-	$(function () {
-		$(".slick-prev").css({"z-index": "1", "margin-left": "11px", "background-color" : "black"});
-		$(".slick-next").css({"z-index": "1", "margin-right": "16px", "background-color" : "black"});
-	});
-
-
-
-
-
+    $('.timeinput').each(function() {
+        $(this).timepicker(
+// {timeFormat: 'H:m:ss',})
+{
+    timeFormat: 'h:mm:ss',
+    interval: 30,
+    minTime: '10',
+    maxTime: '6:00pm',
+    defaultTime: '11',
+    startTime: '10:00',
+    dynamic: false,
+    dropdown: true,
+    scrollbar: true})
+    });
+    $(document).ready(function () {
+        // $('#id_package').attr('disabled','disabled')
+    });
+    $(function () {
+        $(".slick-prev").css({"z-index": "1", "margin-left": "11px", "background-color" : "black"});
+        $(".slick-next").css({"z-index": "1", "margin-right": "16px", "background-color" : "black"});
+    });
 // $('#subscribe_id').click(function(){
 // $('#basket_form').removeAttr('hidden');
 // // $('#subscribe_id').att('id' ,'check_n_hide');
 // });
-
-
 $(document).ready(
-	function() {
-		$("#subscribe_id").click(function() {
-			$("#basket_form").fadeToggle();
-		});
-	});
+    function() {
+        $("#subscribe_id").click(function() {
+            $("#basket_form").fadeToggle();
+        });
+    });
+
+
+
+
 
 
 
 
 $('#id_frequency').on('change', function() {
 
-    // custom_day
-    // fortnightly
-    // daily
-    // weekly
-    // monthly
+var frq = $('#id_frequency').val();
 
-    var frq = $('#id_frequency').val();
-    if (frq === 'custom_day') {
+if (frq === 'Custom weekdays') {
 
-    	$('#id_on_date').removeAttr('disabled', 'disabled')
-    	$('#div_id_on_date').addClass("display_none")
-    	$('#div_id_weekdays').removeClass("display_none")
-    	$('#id_on_date').removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
+    $('#on_data').css({"display": "none"});
+    $('#on_data_').css({"display": "none"});
+    $('.radio_weekdays').addClass("display_none")
+    $('.checkbox_weekdays').removeClass("display_none")
+    $('.checkbox_weekdays_').removeClass("display_none")
+    $('.checkbox_weekdays_1').removeClass("display_none")
 
-    } else if (frq === 'daily') {
-        // $('#div_id_weekdays').addClass("display_none")
-        $('#div_id_weekdays').addClass("display_none")
-        // $('#id_on_date').addClass("display_none")
-        $('#div_id_on_date').addClass("display_none")
-        // $('#id_on_date').attr('disabled', 'disabled')
-        // $('#div_id_weekdays').removeClass("display_none")
-        // $('#div_id_weekdays').removeAttr('multiple', 'multiple')
-        // $('#'+ondate_id).attr('disabled','disabled');
-        // $('#'+ondate_id).addClass('hidden');
-        // alert($('#'+ondate_id).find(':input').attr('disabled','disabled'))
-
-    } else if (frq === "monthly") {
-        // $('#0').removeClass("display_none")
-        $('#div_id_weekdays').addClass("display_none")
-        $('#div_id_on_date').removeClass("display_none")
-        $('#id_on_date').removeAttr('disabled', 'disabled')
-        $("#id_weekdays_1").click(function(){
-        	if ($(this).is(':checked')) {
-        		$("#id_weekdays_2").attr('disabled', 'disabled')
-        		$("#id_weekdays_3").attr('disabled', 'disabled')
-        		$("#id_weekdays_4").attr('disabled', 'disabled')
-        		$("#id_weekdays_5").attr('disabled', 'disabled')
-        		$("#id_weekdays_6").attr('disabled', 'disabled')
-        		$("#id_weekdays_7").attr('disabled', 'disabled')
-        	}else
-        	{
-        		$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-        	}
-        });
-
-        $("#id_weekdays_2").click(function(){
-        	if ($(this).is(':checked')) {
-        		$("#id_weekdays_1").attr('disabled', 'disabled')
-        		$("#id_weekdays_3").attr('disabled', 'disabled')
-        		$("#id_weekdays_4").attr('disabled', 'disabled')
-        		$("#id_weekdays_5").attr('disabled', 'disabled')
-        		$("#id_weekdays_6").attr('disabled', 'disabled')
-        		$("#id_weekdays_7").attr('disabled', 'disabled')
-        	}else
-        	{
-        		$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-        	}
-        });
-
-        $("#id_weekdays_3").click(function(){
-        	if ($(this).is(':checked')) {
-        		$("#id_weekdays_1").attr('disabled', 'disabled')
-        		$("#id_weekdays_2").attr('disabled', 'disabled')
-        		$("#id_weekdays_4").attr('disabled', 'disabled')
-        		$("#id_weekdays_5").attr('disabled', 'disabled')
-        		$("#id_weekdays_6").attr('disabled', 'disabled')
-        		$("#id_weekdays_7").attr('disabled', 'disabled')
-        	}else
-        	{
-        		$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-        	}
-        });
-
-        $("#id_weekdays_4").click(function(){
-        	if ($(this).is(':checked')) {
-        		$("#id_weekdays_1").attr('disabled', 'disabled')
-        		$("#id_weekdays_2").attr('disabled', 'disabled')
-        		$("#id_weekdays_3").attr('disabled', 'disabled')
-        		$("#id_weekdays_5").attr('disabled', 'disabled')
-        		$("#id_weekdays_6").attr('disabled', 'disabled')
-        		$("#id_weekdays_7").attr('disabled', 'disabled')
-        	}else
-        	{
-        		$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-        	}
-        });
-        $("#id_weekdays_5").click(function(){
-        	if ($(this).is(':checked')) {
-        		$("#id_weekdays_1").attr('disabled', 'disabled')
-        		$("#id_weekdays_2").attr('disabled', 'disabled')
-        		$("#id_weekdays_3").attr('disabled', 'disabled')
-        		$("#id_weekdays_4").attr('disabled', 'disabled')
-        		$("#id_weekdays_6").attr('disabled', 'disabled')
-        		$("#id_weekdays_7").attr('disabled', 'disabled')
-        	}else
-        	{
-        		$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-        	}
-        });
-
-        $("#id_weekdays_6").click(function(){
-        	if ($(this).is(':checked')) {
-        		$("#id_weekdays_1").attr('disabled', 'disabled')
-        		$("#id_weekdays_2").attr('disabled', 'disabled')
-        		$("#id_weekdays_3").attr('disabled', 'disabled')
-        		$("#id_weekdays_4").attr('disabled', 'disabled')
-        		$("#id_weekdays_5").attr('disabled', 'disabled')
-        		$("#id_weekdays_7").attr('disabled', 'disabled')
-        	}else
-        	{
-        		$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-        	}
-        });
-
-        $("#id_weekdays_7").click(function(){
-        	if ($(this).is(':checked')) {
-        		$("#id_weekdays_1").attr('disabled', 'disabled')
-        		$("#id_weekdays_2").attr('disabled', 'disabled')
-        		$("#id_weekdays_3").attr('disabled', 'disabled')
-        		$("#id_weekdays_4").attr('disabled', 'disabled')
-        		$("#id_weekdays_5").attr('disabled', 'disabled')
-        		$("#id_weekdays_6").attr('disabled', 'disabled')
-        	}else
-        	{
-        		$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-        		$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-        	}
-        });
-
-    } else if (frq === 'weekly') {
-    	// $('#id_on_date').attr('disabled', 'disabled')
-        $('#div_id_on_date').addClass("display_none")
-
-    	$('#div_id_weekdays').removeClass("display_none")
-    	$("#id_weekdays_1").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_2").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_3").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_4").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-    	$("#id_weekdays_5").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_6").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_7").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    		}
-    	});
-        // $('#div_id_weekdays').removeAttr('multiple', 'multiple')
-
-    } else if (frq === 'fortnightly') {
-    	$('#id_on_date').removeAttr('disabled', 'disabled')
-        $('#div_id_on_date').removeClass("display_none")
-    	$('#div_id_weekdays').removeClass("display_none")
-    	$("#id_weekdays_1").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_2").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_3").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_4").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-    	$("#id_weekdays_5").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_6").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_7").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-    		}
-    	});
-
-    	$("#id_weekdays_7").click(function(){
-    		if ($(this).is(':checked')) {
-    			$("#id_weekdays_1").attr('disabled', 'disabled')
-    			$("#id_weekdays_2").attr('disabled', 'disabled')
-    			$("#id_weekdays_3").attr('disabled', 'disabled')
-    			$("#id_weekdays_4").attr('disabled', 'disabled')
-    			$("#id_weekdays_5").attr('disabled', 'disabled')
-    			$("#id_weekdays_6").attr('disabled', 'disabled')
-    		}else
-    		{
-    			$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    			$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    		}
-    	});
-        // $('#div_id_weekdays').removeAttr('multiple', 'multiple')
-
-    } else {
-    	alert('else part')
-        $('#div_id_on_date').removeClass("display_none")
-
-
-    	$('#div_id_weekdays').removeClass("display_none")
-    	$('#id_on_date').removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-    	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-
-
+    $('#Sunday_radio').prop('checked', false);
+    $('#Monday_radio').prop('checked', false);
+    $('#Tuesday_radio').prop('checked', false);
+    $('#Wednesday_radio').prop('checked', false);
+    $('#Thursday_radio').prop('checked', false);
+    $('#Friday_radio').prop('checked', false);
+    $('#Saturday_radio').prop('checked', false);
 
 
     }
 
+    else if(frq === "Weekly") {
+
+    $('.checkbox_weekdays').addClass("display_none")
+    $('#on_data').css({"display": "none"});
+    $('#on_data_').css({"display": "none"});
+    $('.radio_weekdays').removeClass("display_none")
+    $('.checkbox_weekdays_').removeClass("display_none")
+
+    $('#Sunday').prop('checked', false);
+    $('#Monday').prop('checked', false);
+    $('#Tuesday').prop('checked', false);
+    $('#Wednesday').prop('checked', false);
+    $('#Thursday').prop('checked', false);
+    $('#Friday').prop('checked', false);
+    $('#Saturday').prop('checked', false);
+
+
+
+// .prop('checked', false);
+    }
+
+    else if(frq === "Daily") {
+
+    $('#on_data').css({"display": "none"});
+    $('#on_data_').css({"display": "none"});
+    $('.checkbox_weekdays').addClass("display_none")
+    $('.radio_weekdays').addClass("display_none")
+    $('.checkbox_weekdays_1').addClass("display_none")
+    $('.checkbox_weekdays_').addClass("display_none")
+
+    $('#Sunday').prop('checked', false);
+    $('#Monday').prop('checked', false);
+    $('#Tuesday').prop('checked', false);
+    $('#Wednesday').prop('checked', false);
+    $('#Thursday').prop('checked', false);
+    $('#Friday').prop('checked', false);
+    $('#Saturday').prop('checked', false);
+
+    $('#Sunday_radio').prop('checked', false);
+    $('#Monday_radio').prop('checked', false);
+    $('#Tuesday_radio').prop('checked', false);
+    $('#Wednesday_radio').prop('checked', false);
+    $('#Thursday_radio').prop('checked', false);
+    $('#Friday_radio').prop('checked', false);
+    $('#Saturday_radio').prop('checked', false);
+
+    }
+    else if(frq === "Fortnightly") {
+
+    $('.checkbox_weekdays').addClass("display_none")
+    $('.radio_weekdays').removeClass("display_none")
+    $('.checkbox_weekdays_').removeClass("display_none")
+    $('.checkbox_weekdays_1').removeClass("display_none")
+
+    $('#Sunday').prop('checked', false);
+    $('#Monday').prop('checked', false);
+    $('#Tuesday').prop('checked', false);
+    $('#Wednesday').prop('checked', false);
+    $('#Thursday').prop('checked', false);
+    $('#Friday').prop('checked', false);
+    $('#Saturday').prop('checked', false);
+
+    // if ($('#on_data').val() === '' || $('#on_data').val() === null ){
+    //     alert('Please Enter Date')
+    // }
+    }
+
+    else if(frq === "Monthly") {
+
+    $('.checkbox_weekdays').addClass("display_none")
+    $('.radio_weekdays').addClass("display_none")
+    $('.checkbox_weekdays_1').addClass("display_none")
+    $('.checkbox_weekdays_').addClass("display_none")
+    $('#on_data').css({"display": ""});
+    $('#on_data_').css({"display": ""});
+
+    $('#Sunday').prop('checked', false);
+    $('#Monday').prop('checked', false);
+    $('#Tuesday').prop('checked', false);
+    $('#Wednesday').prop('checked', false);
+    $('#Thursday').prop('checked', false);
+    $('#Friday').prop('checked', false);
+    $('#Saturday').prop('checked', false);
+
+    $('#Sunday_radio').prop('checked', false);
+    $('#Monday_radio').prop('checked', false);
+    $('#Tuesday_radio').prop('checked', false);
+    $('#Wednesday_radio').prop('checked', false);
+    $('#Thursday_radio').prop('checked', false);
+    $('#Friday_radio').prop('checked', false);
+    $('#Saturday_radio').prop('checked', false);
+    }
+    else if(($('#id_frequency').val()) === '' || ($('#id_frequency').val()) == null){
+    $('.checkbox_weekdays').removeClass("display_none")
+    $('.radio_weekdays').addClass("display_none")
+    $('.checkbox_weekdays_1').removeClass("display_none")
+    $('.checkbox_weekdays_').removeClass("display_none")
+    $('#on_data').css({"display": ""});
+    $('#on_data_').css({"display": ""});
+    }
 });
 
 
+
+if(($('#id_frequency').val()) === '' || ($('#id_frequency').val()) == null){
+    $('.checkbox_weekdays').removeClass("display_none")
+    $('.radio_weekdays').addClass("display_none")
+    $('.checkbox_weekdays_1').removeClass("display_none")
+    $('.checkbox_weekdays_').removeClass("display_none")
+    $('#on_data').css({"display": ""});
+    $('#on_data_').css({"display": ""});
+    }
+
+
+
+
+$('#on_saving').click(function(){
+    if(($('#id_frequency').val()) === '' || ($('#id_frequency').val()) == null){
+        alert('Please select Frequency')
+        return false;
+    }
+    var frq = $('#id_frequency').val();
+    if(frq === "Fortnightly") {
+
+    if ($('#on_data').val() === '' || $('#on_data').val() === null ){
+        alert('Please Enter Date')
+        return false;
+    }
+    }
+    else if(frq === "Monthly") {
+        alert('Please Enter Date')
+        return false;
+
+    }
+
+    // alert($('#id_package').val())
+    // alert($('#id_package :selected').text())
+    // alert($('#qty_val').val())
+    // alert($('#id_frequency').val())
+    // alert($('#div_id_time_st').val())
+    // alert($('#div_id_time_end').val())
+    // alert($("input[name='day']:checked").val())
+    // alert($("input[name='Sunday']:checked").val())
+    // alert($("input[name='Monday']:checked").val())
+    // alert($("input[name='Tuesday']:checked").val())
+    // alert($("input[name='Wednesday']:checked").val())
+    // alert($("input[name='Thursday']:checked").val())
+    // alert($("input[name='Friday']:checked").val())
+    // alert($("input[name='Saturday']:checked").val())
+
+
+
+
+$.ajax({
+
+    url : '{% url "save_subscription" %}',
+    type : "POST",
+    data :{
+      qty : ($('#qty_val').val()),
+      frq : ($('#id_frequency').val()),
+      start_time : ($('#div_id_time_st').val()),
+      end_time : ($('#div_id_time_end').val()),
+      on_time : ($('#on_data').val()),
+      radio_checked : ($("input[name='day']:checked").val()),
+      check_sun : ($("input[name='Sunday']:checked").val()),
+      check_mon : ($("input[name='Monday']:checked").val()),
+      check_tue : ($("input[name='Tuesday']:checked").val()),
+      check_wed : ($("input[name='Wednesday']:checked").val()),
+      check_thur : ($("input[name='Thursday']:checked").val()),
+      check_fri : ($("input[name='Friday']:checked").val()),
+      check_sat : ($("input[name='Saturday']:checked").val()),
+      package : ($('#id_package :selected').text()),
+    },
+   dataType: 'json',
+   success: function (data) {
+    // alert(data)
+    $('#basket_form').css({"display" : "none"})
+    alert("Successfully Saved Your Data.")
+    window.location.href = "{% url 'basket_landing_page' %}"
+  }
+
+});
+
+});
+
+
+
+
+// $('#id_frequency').on('change', function() {
+// // custom_day
+// // fortnightly
+// // daily
+// // weekly
+// // monthly
+// var frq = $('#id_frequency').val();
+// if (frq === 'custom_day') {
+//     $('#id_on_date').removeAttr('disabled', 'disabled')
+//     $('#div_id_on_date').addClass("display_none")
+//     $('#div_id_weekdays').removeClass("display_none")
+//     $('#id_on_date').removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+// } else if (frq === 'daily') {
+// // $('#div_id_weekdays').addClass("display_none")
+// $('#div_id_weekdays').addClass("display_none")
+// // $('#id_on_date').addClass("display_none")
+// $('#div_id_on_date').addClass("display_none")
+// // $('#id_on_date').attr('disabled', 'disabled')
+// // $('#div_id_weekdays').removeClass("display_none")
+// // $('#div_id_weekdays').removeAttr('multiple', 'multiple')
+// // $('#'+ondate_id).attr('disabled','disabled');
+// // $('#'+ondate_id).addClass('hidden');
+// // alert($('#'+ondate_id).find(':input').attr('disabled','disabled'))
+// } else if (frq === "monthly") {
+// // $('#0').removeClass("display_none")
+// $('#div_id_weekdays').addClass("display_none")
+// $('#div_id_on_date').removeClass("display_none")
+// $('#id_on_date').removeAttr('disabled', 'disabled')
 // $("#id_weekdays_1").click(function(){
-// 	if ($(this).is(':checked')) {
-// 	$("#id_weekdays_2").attr('disabled', 'disabled')
-// 	$("#id_weekdays_3").attr('disabled', 'disabled')
-// 	$("#id_weekdays_4").attr('disabled', 'disabled')
-// 	$("#id_weekdays_5").attr('disabled', 'disabled')
-// 	$("#id_weekdays_6").attr('disabled', 'disabled')
-// 	$("#id_weekdays_7").attr('disabled', 'disabled')
-// 	}else
-// 	{
-// 	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-// 	}
+//     if ($(this).is(':checked')) {
+//         $("#id_weekdays_2").attr('disabled', 'disabled')
+//         $("#id_weekdays_3").attr('disabled', 'disabled')
+//         $("#id_weekdays_4").attr('disabled', 'disabled')
+//         $("#id_weekdays_5").attr('disabled', 'disabled')
+//         $("#id_weekdays_6").attr('disabled', 'disabled')
+//         $("#id_weekdays_7").attr('disabled', 'disabled')
+//     }else
+//     {
+//         $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//     }
 // });
-
 // $("#id_weekdays_2").click(function(){
-// 	if ($(this).is(':checked')) {
-// 	$("#id_weekdays_1").attr('disabled', 'disabled')
-// 	$("#id_weekdays_3").attr('disabled', 'disabled')
-// 	$("#id_weekdays_4").attr('disabled', 'disabled')
-// 	$("#id_weekdays_5").attr('disabled', 'disabled')
-// 	$("#id_weekdays_6").attr('disabled', 'disabled')
-// 	$("#id_weekdays_7").attr('disabled', 'disabled')
-// 	}else
-// 	{
-// 	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-// 	}
+//     if ($(this).is(':checked')) {
+//         $("#id_weekdays_1").attr('disabled', 'disabled')
+//         $("#id_weekdays_3").attr('disabled', 'disabled')
+//         $("#id_weekdays_4").attr('disabled', 'disabled')
+//         $("#id_weekdays_5").attr('disabled', 'disabled')
+//         $("#id_weekdays_6").attr('disabled', 'disabled')
+//         $("#id_weekdays_7").attr('disabled', 'disabled')
+//     }else
+//     {
+//         $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//     }
 // });
-
 // $("#id_weekdays_3").click(function(){
-// 	if ($(this).is(':checked')) {
-// 	$("#id_weekdays_1").attr('disabled', 'disabled')
-// 	$("#id_weekdays_2").attr('disabled', 'disabled')
-// 	$("#id_weekdays_4").attr('disabled', 'disabled')
-// 	$("#id_weekdays_5").attr('disabled', 'disabled')
-// 	$("#id_weekdays_6").attr('disabled', 'disabled')
-// 	$("#id_weekdays_7").attr('disabled', 'disabled')
-// 	}else
-// 	{
-// 	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-// 	}
+//     if ($(this).is(':checked')) {
+//         $("#id_weekdays_1").attr('disabled', 'disabled')
+//         $("#id_weekdays_2").attr('disabled', 'disabled')
+//         $("#id_weekdays_4").attr('disabled', 'disabled')
+//         $("#id_weekdays_5").attr('disabled', 'disabled')
+//         $("#id_weekdays_6").attr('disabled', 'disabled')
+//         $("#id_weekdays_7").attr('disabled', 'disabled')
+//     }else
+//     {
+//         $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//     }
 // });
-
 // $("#id_weekdays_4").click(function(){
-// 	if ($(this).is(':checked')) {
-// 	$("#id_weekdays_1").attr('disabled', 'disabled')
-// 	$("#id_weekdays_2").attr('disabled', 'disabled')
-// 	$("#id_weekdays_3").attr('disabled', 'disabled')
-// 	$("#id_weekdays_5").attr('disabled', 'disabled')
-// 	$("#id_weekdays_6").attr('disabled', 'disabled')
-// 	$("#id_weekdays_7").attr('disabled', 'disabled')
-// 	}else
-// 	{
-// 	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-// 	}
+//     if ($(this).is(':checked')) {
+//         $("#id_weekdays_1").attr('disabled', 'disabled')
+//         $("#id_weekdays_2").attr('disabled', 'disabled')
+//         $("#id_weekdays_3").attr('disabled', 'disabled')
+//         $("#id_weekdays_5").attr('disabled', 'disabled')
+//         $("#id_weekdays_6").attr('disabled', 'disabled')
+//         $("#id_weekdays_7").attr('disabled', 'disabled')
+//     }else
+//     {
+//         $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//     }
 // });
 // $("#id_weekdays_5").click(function(){
-// 	if ($(this).is(':checked')) {
-// 	$("#id_weekdays_1").attr('disabled', 'disabled')
-// 	$("#id_weekdays_2").attr('disabled', 'disabled')
-// 	$("#id_weekdays_3").attr('disabled', 'disabled')
-// 	$("#id_weekdays_4").attr('disabled', 'disabled')
-// 	$("#id_weekdays_6").attr('disabled', 'disabled')
-// 	$("#id_weekdays_7").attr('disabled', 'disabled')
-// 	}else
-// 	{
-// 	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-// 	}
+//     if ($(this).is(':checked')) {
+//         $("#id_weekdays_1").attr('disabled', 'disabled')
+//         $("#id_weekdays_2").attr('disabled', 'disabled')
+//         $("#id_weekdays_3").attr('disabled', 'disabled')
+//         $("#id_weekdays_4").attr('disabled', 'disabled')
+//         $("#id_weekdays_6").attr('disabled', 'disabled')
+//         $("#id_weekdays_7").attr('disabled', 'disabled')
+//     }else
+//     {
+//         $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//     }
 // });
-
 // $("#id_weekdays_6").click(function(){
-// 	if ($(this).is(':checked')) {
-// 	$("#id_weekdays_1").attr('disabled', 'disabled')
-// 	$("#id_weekdays_2").attr('disabled', 'disabled')
-// 	$("#id_weekdays_3").attr('disabled', 'disabled')
-// 	$("#id_weekdays_4").attr('disabled', 'disabled')
-// 	$("#id_weekdays_5").attr('disabled', 'disabled')
-// 	$("#id_weekdays_7").attr('disabled', 'disabled')
-// 	}else
-// 	{
-// 	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_7").removeAttr('disabled', 'disabled')
-// 	}
+//     if ($(this).is(':checked')) {
+//         $("#id_weekdays_1").attr('disabled', 'disabled')
+//         $("#id_weekdays_2").attr('disabled', 'disabled')
+//         $("#id_weekdays_3").attr('disabled', 'disabled')
+//         $("#id_weekdays_4").attr('disabled', 'disabled')
+//         $("#id_weekdays_5").attr('disabled', 'disabled')
+//         $("#id_weekdays_7").attr('disabled', 'disabled')
+//     }else
+//     {
+//         $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//     }
+// });
+// $("#id_weekdays_7").click(function(){
+//     if ($(this).is(':checked')) {
+//         $("#id_weekdays_1").attr('disabled', 'disabled')
+//         $("#id_weekdays_2").attr('disabled', 'disabled')
+//         $("#id_weekdays_3").attr('disabled', 'disabled')
+//         $("#id_weekdays_4").attr('disabled', 'disabled')
+//         $("#id_weekdays_5").attr('disabled', 'disabled')
+//         $("#id_weekdays_6").attr('disabled', 'disabled')
+//     }else
+//     {
+//         $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//         $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//     }
+// });
+// } else if (frq === 'weekly') {
+//     // $('#id_on_date').attr('disabled', 'disabled')
+// $('#div_id_on_date').addClass("display_none")
+//     $('#div_id_weekdays').removeClass("display_none")
+//     $("#id_weekdays_1").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_2").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_3").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_4").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_5").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_6").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_7").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//         }
+//     });
+// // $('#div_id_weekdays').removeAttr('multiple', 'multiple')
+// } else if (frq === 'fortnightly') {
+//     $('#id_on_date').removeAttr('disabled', 'disabled')
+// $('#div_id_on_date').removeClass("display_none")
+//     $('#div_id_weekdays').removeClass("display_none")
+//     $("#id_weekdays_1").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_2").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_3").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_4").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_5").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_6").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_7").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+//         }
+//     });
+//     $("#id_weekdays_7").click(function(){
+//         if ($(this).is(':checked')) {
+//             $("#id_weekdays_1").attr('disabled', 'disabled')
+//             $("#id_weekdays_2").attr('disabled', 'disabled')
+//             $("#id_weekdays_3").attr('disabled', 'disabled')
+//             $("#id_weekdays_4").attr('disabled', 'disabled')
+//             $("#id_weekdays_5").attr('disabled', 'disabled')
+//             $("#id_weekdays_6").attr('disabled', 'disabled')
+//         }else
+//         {
+//             $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//             $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//         }
+//     });
+// // $('#div_id_weekdays').removeAttr('multiple', 'multiple')
+// } else {
+//     alert('else part')
+// $('#div_id_on_date').removeClass("display_none")
+//     $('#div_id_weekdays').removeClass("display_none")
+//     $('#id_on_date').removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+//     $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+// }
 // });
 
+
+// $("#id_weekdays_1").click(function(){
+    //  if ($(this).is(':checked')) {
+    //  $("#id_weekdays_2").attr('disabled', 'disabled')
+    //  $("#id_weekdays_3").attr('disabled', 'disabled')
+    //  $("#id_weekdays_4").attr('disabled', 'disabled')
+    //  $("#id_weekdays_5").attr('disabled', 'disabled')
+    //  $("#id_weekdays_6").attr('disabled', 'disabled')
+    //  $("#id_weekdays_7").attr('disabled', 'disabled')
+    //  }else
+    //  {
+    //  $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+    //  }
+// });
+// $("#id_weekdays_2").click(function(){
+    //  if ($(this).is(':checked')) {
+    //  $("#id_weekdays_1").attr('disabled', 'disabled')
+    //  $("#id_weekdays_3").attr('disabled', 'disabled')
+    //  $("#id_weekdays_4").attr('disabled', 'disabled')
+    //  $("#id_weekdays_5").attr('disabled', 'disabled')
+    //  $("#id_weekdays_6").attr('disabled', 'disabled')
+    //  $("#id_weekdays_7").attr('disabled', 'disabled')
+    //  }else
+    //  {
+    //  $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+    //  }
+// });
+// $("#id_weekdays_3").click(function(){
+    //  if ($(this).is(':checked')) {
+    //  $("#id_weekdays_1").attr('disabled', 'disabled')
+    //  $("#id_weekdays_2").attr('disabled', 'disabled')
+    //  $("#id_weekdays_4").attr('disabled', 'disabled')
+    //  $("#id_weekdays_5").attr('disabled', 'disabled')
+    //  $("#id_weekdays_6").attr('disabled', 'disabled')
+    //  $("#id_weekdays_7").attr('disabled', 'disabled')
+    //  }else
+    //  {
+    //  $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+    //  }
+// });
+// $("#id_weekdays_4").click(function(){
+    //  if ($(this).is(':checked')) {
+    //  $("#id_weekdays_1").attr('disabled', 'disabled')
+    //  $("#id_weekdays_2").attr('disabled', 'disabled')
+    //  $("#id_weekdays_3").attr('disabled', 'disabled')
+    //  $("#id_weekdays_5").attr('disabled', 'disabled')
+    //  $("#id_weekdays_6").attr('disabled', 'disabled')
+    //  $("#id_weekdays_7").attr('disabled', 'disabled')
+    //  }else
+    //  {
+    //  $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+    //  }
+// });
+// $("#id_weekdays_5").click(function(){
+    //  if ($(this).is(':checked')) {
+    //  $("#id_weekdays_1").attr('disabled', 'disabled')
+    //  $("#id_weekdays_2").attr('disabled', 'disabled')
+    //  $("#id_weekdays_3").attr('disabled', 'disabled')
+    //  $("#id_weekdays_4").attr('disabled', 'disabled')
+    //  $("#id_weekdays_6").attr('disabled', 'disabled')
+    //  $("#id_weekdays_7").attr('disabled', 'disabled')
+    //  }else
+    //  {
+    //  $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+    //  }
+// });
+// $("#id_weekdays_6").click(function(){
+    //  if ($(this).is(':checked')) {
+    //  $("#id_weekdays_1").attr('disabled', 'disabled')
+    //  $("#id_weekdays_2").attr('disabled', 'disabled')
+    //  $("#id_weekdays_3").attr('disabled', 'disabled')
+    //  $("#id_weekdays_4").attr('disabled', 'disabled')
+    //  $("#id_weekdays_5").attr('disabled', 'disabled')
+    //  $("#id_weekdays_7").attr('disabled', 'disabled')
+    //  }else
+    //  {
+    //  $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_7").removeAttr('disabled', 'disabled')
+    //  }
+// });
 // $("#id_weekdays_7").click(function(){
-// 	if ($(this).is(':checked')) {
-// 	$("#id_weekdays_1").attr('disabled', 'disabled')
-// 	$("#id_weekdays_2").attr('disabled', 'disabled')
-// 	$("#id_weekdays_3").attr('disabled', 'disabled')
-// 	$("#id_weekdays_4").attr('disabled', 'disabled')
-// 	$("#id_weekdays_5").attr('disabled', 'disabled')
-// 	$("#id_weekdays_6").attr('disabled', 'disabled')
-// 	}else
-// 	{
-// 	$("#id_weekdays_1").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_2").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_3").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_4").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_5").removeAttr('disabled', 'disabled')
-// 	$("#id_weekdays_6").removeAttr('disabled', 'disabled')
-// 	}
+    //  if ($(this).is(':checked')) {
+    //  $("#id_weekdays_1").attr('disabled', 'disabled')
+    //  $("#id_weekdays_2").attr('disabled', 'disabled')
+    //  $("#id_weekdays_3").attr('disabled', 'disabled')
+    //  $("#id_weekdays_4").attr('disabled', 'disabled')
+    //  $("#id_weekdays_5").attr('disabled', 'disabled')
+    //  $("#id_weekdays_6").attr('disabled', 'disabled')
+    //  }else
+    //  {
+    //  $("#id_weekdays_1").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_2").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_3").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_4").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_5").removeAttr('disabled', 'disabled')
+    //  $("#id_weekdays_6").removeAttr('disabled', 'disabled')
+    //  }
 // });
 </script>
 {% endblock scripts %}
-

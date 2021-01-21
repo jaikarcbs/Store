@@ -5284,6 +5284,76 @@ def add_basket_subscription(request,package_id,template_name='tags/basket_landin
 
             return HttpResponseRedirect(success_url)
     else:
+        frequency_list = []
+        days_list = []
+        frq = Subscription.FREQ_CHOICES
+        week = Subscription.DAY_CHOICES
+        for key, value in dict(frq).items():
+            frequency_list.append(value)
+        for key, value in dict(week).items():
+            days_list.append(value)
         form = SubscriptionForm(initial={'package':package_id,'quantity':1})
-    context = {'accompri' : accompri,'package' :package, 'form' : form,'package_exclude':package_exclude,'basket' : basket, 'title' : 'Add Subscription'}
+    context = {'accompri' : accompri,'package' :package, 'form' : form,'package_exclude':package_exclude,'basket' : basket, 'title' : 'Add Subscription','frequency_list' : frequency_list ,'days_list' :days_list}
     return render(request, template_name, context)
+
+
+
+def save_subscription(request):
+    if request.method == "POST":
+        qty = request.POST.get('qty', None)
+        frq = request.POST.get('frq', None)
+        start_time = request.POST.get('start_time', None)
+        end_time = request.POST.get('end_time', None)
+        on_date = request.POST.get('on_time', None)
+        radio_checked = request.POST.get('radio_checked', None)
+        check_sun = request.POST.get('check_sun', None)
+        check_mon = request.POST.get('check_mon', None)
+        check_tue = request.POST.get('check_tue', None)
+        check_wed = request.POST.get('check_wed', None)
+        check_thur = request.POST.get('check_thur', None)
+        check_fri = request.POST.get('check_fri', None)
+        check_sat = request.POST.get('check_sat', None)
+        package = request.POST.get('package', None)
+
+        # print(qty, 'data')
+        # print(frq, 'data')
+        # print(start_time, 'data')
+        # print(end_time, 'data')
+        # print(on_date, 'data')
+        # print(radio_checked, 'data')
+        # print(check_sun, 'data')
+        # print(check_mon, 'data')
+        # print(check_tue, 'data')
+        # print(check_wed, 'data')
+        # print(check_thur, 'data')
+        # print(check_fri, 'data')
+        # print(check_sat, 'data')
+        # print(package, 'data')
+
+        weekdays_list = [check_sun,check_mon,check_tue,check_wed,check_thur,check_fri,check_sat,radio_checked]
+        weekdays = [(x).lower() for x in weekdays_list if x is not None]
+        user = request.user
+        pack = Package.objects.get(title=package)
+
+        if frq == "Custom weekdays":
+            frq = 'custom_day'
+        if frq == "Daily":
+            frq = 'daily'
+        if frq == "Weekly":
+            frq = 'weekly'
+        if frq == "Fortnightly":
+            frq = 'fortnightly'
+        if frq == "Monthly":
+            frq = 'monthly'
+
+        if on_date:
+            subscription_save = Subscription.objects.create(package=pack, quantity=qty, frequency=frq,
+                                             on_date=on_date, weekdays=weekdays, time_st=start_time, time_end=end_time)
+        else:
+            subscription_save = Subscription.objects.create(package=pack, quantity=qty, frequency=frq,
+                                             weekdays=weekdays, time_st=start_time, time_end=end_time)
+        # print(subscription_save)
+
+        data = {'frq' : frq}
+    return JsonResponse(data)
+

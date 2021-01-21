@@ -3300,7 +3300,12 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         return products_price
 
     
+    def get_product(self):
+        prod_ids_list = self.get_prod_ids()
+        # products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list)
 
+        return vps
 
 
 
