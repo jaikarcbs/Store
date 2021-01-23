@@ -5352,8 +5352,49 @@ def save_subscription(request):
         else:
             subscription_save = Subscription.objects.create(package=pack, quantity=qty, frequency=frq,
                                              weekdays=weekdays, time_st=start_time, time_end=end_time)
+       
+
+        package = pack
+        print(subscription_save.id,"kkkkkkkkkkk")
+        package_vps = package.get_products_qs()
+        # request.session['subscription_id'] = subscription_id
+
+        for package_vp in package_vps:
+            product_slug = package_vp.product.slug
+            vendor_id = package_vp.vendor_id
+            quantity = qty
+            try:
+                cart2.add_to_cart(request, product_slug, vendor_id, quantity, package.id,subscription_save.id)
+
+
+                # get cart item here and update package_id and subscription id
+            except Exception as e:
+                print(e)
+                raise e
+
         # print(subscription_save)
 
         data = {'frq' : frq}
     return JsonResponse(data)
 
+# def buy_once(required):
+#     if request.method == "POST":
+#          package = request.POST.get('package', None)
+
+#         k
+#         print(subscription_save.id,"kkkkkkkkkkk")
+#         package_vps = package.get_products_qs()
+#         # request.session['subscription_id'] = subscription_id
+
+#         for package_vp in package_vps:
+#             product_slug = package_vp.product.slug
+#             vendor_id = package_vp.vendor_id
+#             quantity = qty
+#             try:
+#                 cart2.add_to_cart(request, product_slug, vendor_id, quantity, package.id,subscription_save.id)
+
+
+#                 # get cart item here and update package_id and subscription id
+#             except Exception as e:
+#                 print(e)
+#                 raise e

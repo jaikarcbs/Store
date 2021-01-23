@@ -62,10 +62,10 @@
     {% for pack_ in pack %}
         <div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
             <a href="{% url 'add_basket_subscription' package_id=pack_.id%}">
-                <div class="card card_ m-3">
-                    <div class="card-body align_img">
+                <div class="card card_ m-3" style="height:355px;">
+                    <div class="card-body text-center ml-4">
                         {% if pack_.image %}
-                            <img class="  product_img  img-fluid text-dark" src="{{pack_.image.url}}" alt="{{pack_.title}}-image" style="max-height: 200px;">
+                            <img class="product_img  img-fluid text-dark " src="{{pack_.image.url}}" alt="{{pack_.title}}-image" style="max-height: 200px;">
                         {% else %}
                             <img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{pack_.title}}-image" style="margin-left: -1.6rem !important;">
                         {% endif  %}
@@ -422,6 +422,7 @@ if (frq === 'Custom weekdays') {
     $('#Friday_radio').prop('checked', false);
     $('#Saturday_radio').prop('checked', false);
     }
+
     else if(($('#id_frequency').val()) === '' || ($('#id_frequency').val()) == null){
     $('.checkbox_weekdays').addClass("display_none")
     $('.radio_weekdays').addClass("display_none")
@@ -466,9 +467,12 @@ $('#on_saving').click(function(){
     }
     }
     else if(frq === "Monthly") {
+
+    if ($('#on_data').val() === '' || $('#on_data').val() === null ){
         alert('Please Enter Date')
         return false;
 
+    }
     }
 
     // alert($('#id_package').val())
@@ -520,8 +524,6 @@ $.ajax({
 });
 
 });
-
-
 
 
 // $('#id_frequency').on('change', function() {
