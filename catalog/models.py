@@ -34,6 +34,7 @@ from myutils.decimal_utils import round_decimal
 from simple_history.models import HistoricalRecords
 
 from multiselectfield import MultiSelectField
+from objdict import ObjDict
 
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
@@ -3282,6 +3283,25 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
                 product_dict.append({'title': product.product.title,'brand': product.product.brand, 'image' : product.product.image.url, 'price':product.get_price(), 'disc_price':disc_price})
             else:
                 product_dict.append({'title': product.product.title,'brand': product.product.brand, 'image': None,'price':product.get_price(), 'disc_price':disc_price})
+
+        return product_dict
+
+    def get_products_prices_object(self):
+
+        products_qs = self.get_products_qs()
+        product_dict = []
+        discount_percent = self.discount_percent
+        for product in products_qs:
+            prod_obj = ObjDict()
+            disc_price = self.get_discounted_price_pkg_item(product.id, 1)
+            # product_dict[product.id]={'title': product.product.title,  'price':product.get_price(), 'disc_price':disc_price}
+
+            prod_obj.title =  product.product.title
+            prod_obj.brand =  product.product.brand
+            prod_obj.image = product.product.image.url if product.product.image else None
+            prod_obj.price = product.get_price()
+            prod_obj.disc_price = disc_price
+            product_dict.append(prod_obj)
 
         return product_dict
 
