@@ -269,14 +269,18 @@
                                         {% endfor %}
                                         </p>
                                         <p>
-                                           
-                            {% if su.active == True %}
-                            <a id="{{su.id}}" class="btn btn-outline-danger" 
-                            href="{% url 'subscription_active_deactive' pk=su.id value='unsubscribe' %}">Unsubscribe</a>
-                            {% else %}
-                            <a id="{{su.id}}" class="btn btn_green" 
-                            href="{% url 'subscription_active_deactive' pk=su.id value='subscribe'%}">Subscribe</a>
-                            {% endif %}
+                             
+
+                            {% comment %}               
+                                {% if su.active == True %}
+                                <a id="{{su.id}}" class="btn btn-outline-danger" 
+                                href="{% url 'subscription_active_deactive' pk=su.id value='unsubscribe' %}">Unsubscribe</a>
+                                {% else %}
+                                <a id="{{su.id}}" class="btn btn_green" 
+                                href="{% url 'subscription_active_deactive' pk=su.id value='subscribe'%}">Subscribe</a>
+                                {% endif %}
+                            {% endcomment %}
+                            
                             <a id="{{su.id}}" class="btn btn-outline-success" href="{% url 'edit_subscription_' pk=su.id %}">Edit</a>
                             <a id="{{su.id}}" class="btn btn-outline-success" href="{% url 'skip_subscription' pk=su.id %}">skip</a>
                                         </p>

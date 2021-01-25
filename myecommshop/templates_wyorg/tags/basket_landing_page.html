@@ -160,6 +160,26 @@
                     <a class="btn btn-secondary border_radius" href="{% url 'basket_landing_page' %}">Cancel</a>
                 </form>
             {% endcomment %}
+
+            <div id="buy_once_form" class="display_none" enctype="form-data" >
+                <div >
+                    <div class="col-md-12">
+                            <label>Quantity</label>
+                            <div class="row">
+                              <div class="col-md-6">
+                                <input id="qty_val_buy_once" type="number" class="numberinput form-control" value="1" min="1" max="12" name="">
+                                <input type="number" name="pack" id="id_pack" value={{package_id}} hidden>
+                              </div>
+                                <input id="on_saving_buy_once" type="submit" class="btn btn_green border_radius px-4" value="Save">
+                                 <a class="btn btn-secondary border_radius ml-2" href="{% url 'basket_landing_page' %}">Cancel</a>
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
             <div id="basket_form" class="display_none" enctype="multipart/form-data" >
                 {% csrf_token %}
                 <div class="container">
@@ -168,8 +188,9 @@
                     {{ form.package|as_crispy_field}}
                     </div>
                         <div class="col-md-6">
-                            <label>Qty</label>
+                            <label>Quantity</label>
                             <input id="qty_val" type="number" class="numberinput form-control" value="1" min="1" max="12" name="">
+                            <input type="number" name="pack" id="id_pack" value={{package_id}} hidden>
                         </div>
                         <div class="col-md-6">
                             <label>Frequency*</label>
@@ -207,12 +228,14 @@
                 </div>
                 <br>
                 <!-- <div style="margin-left: 40%;"> -->
-                <input id="on_saving" type="submit" class="btn btn_green border_radius px-4" value="Save">
-                <a class="btn btn-secondary border_radius" href="{% url 'basket_landing_page' %}">Cancel</a>
+                <div class="col-md-12">
+                    <input id="on_saving" type="submit" class="btn btn_green border_radius px-4" value="Save">
+                    <a class="btn btn-secondary border_radius" href="{% url 'basket_landing_page' %}">Cancel</a>
+                </div>
             </div>
         </div>
     </div>
-    {% comment %}
+    {% comment %}id_pack
     <section class="slideshow_ mt-3">
         {% for pack_excl in package_exclude %}
             <div class=" col-lg-3 col-md-4 col-sm-6 col-xs-12">
@@ -274,11 +297,19 @@ $(document).ready(
     function() {
         $("#subscribe_id").click(function() {
             $("#basket_form").fadeToggle();
+            $("#buy_once_form").hide();
         });
     });
 
 
 
+$(document).ready(
+    function() {
+        $("#buy_once").click(function() {
+            $("#buy_once_form").fadeToggle();
+            $("#basket_form").hide();
+        });
+    });   
 
 
 
@@ -511,11 +542,12 @@ $.ajax({
       check_thur : ($("input[name='Thursday']:checked").val()),
       check_fri : ($("input[name='Friday']:checked").val()),
       check_sat : ($("input[name='Saturday']:checked").val()),
-      package : ($('#id_package :selected').text()),
+      package : ($('#id_pack').val()),
+      // package : ($('#id_package :selected').text()),
     },
    dataType: 'json',
    success: function (data) {
-    // alert(data)
+     // alert(data)
     $('#basket_form').css({"display" : "none"})
     alert("Successfully Saved Your Data.")
     window.location.href = "{% url 'basket_landing_page' %}"
@@ -525,6 +557,28 @@ $.ajax({
 
 });
 
+
+$('#on_saving_buy_once').click(function(){
+$.ajax({
+
+    url : '{% url "buy_once" %}',
+    type : "POST",
+    data :{
+      quantity : ($('#qty_val_buy_once').val()),
+      package : ($('#id_pack').val()),
+      // package : ($('#id_pack :selected').text()),
+    },
+   dataType: 'json',
+   success: function (data) {
+     // alert(data)
+    $('#basket_form').css({"display" : "none"})
+    alert("Successfully Saved To Cart.")
+    window.location.href = "{% url 'basket_landing_page' %}"
+  }
+
+});
+
+});
 
 // $('#id_frequency').on('change', function() {
 // // custom_day

@@ -5293,7 +5293,7 @@ def add_basket_subscription(request,package_id,template_name='tags/basket_landin
         for key, value in dict(week).items():
             days_list.append(value)
         form = SubscriptionForm(initial={'package':package_id,'quantity':1})
-    context = {'accompri' : accompri,'package' :package, 'form' : form,'package_exclude':package_exclude,'basket' : basket, 'title' : 'Add Subscription','frequency_list' : frequency_list ,'days_list' :days_list}
+    context = {'accompri' : accompri,'package' :package, 'form' : form,'package_exclude':package_exclude,'basket' : basket, 'title' : 'Add Subscription','frequency_list' : frequency_list ,'days_list' :days_list, 'package_id':package_id}
     return render(request, template_name, context)
 
 
@@ -5333,7 +5333,7 @@ def save_subscription(request):
         weekdays_list = [check_sun,check_mon,check_tue,check_wed,check_thur,check_fri,check_sat,radio_checked]
         weekdays = [(x).lower() for x in weekdays_list if x is not None]
         user = request.user
-        pack = Package.objects.get(title=package)
+        pack = Package.objects.get(id=package)
 
         if frq == "Custom weekdays":
             frq = 'custom_day'
@@ -5377,24 +5377,28 @@ def save_subscription(request):
         data = {'frq' : frq}
     return JsonResponse(data)
 
-# def buy_once(required):
-#     if request.method == "POST":
-#          package = request.POST.get('package', None)
+def buy_once(request):
+    if request.method == "POST":
+        package = request.POST.get('package', None)
+        quantity = request.POST.get('quantity', None)
+        pack = Package.objects.get(id=package)
 
-#         k
-#         print(subscription_save.id,"kkkkkkkkkkk")
-#         package_vps = package.get_products_qs()
-#         # request.session['subscription_id'] = subscription_id
+        package = pack
+        package_vps = package.get_products_qs()
+         # request.session['subscription_id'] = subscription_id
 
-#         for package_vp in package_vps:
-#             product_slug = package_vp.product.slug
-#             vendor_id = package_vp.vendor_id
-#             quantity = qty
-#             try:
-#                 cart2.add_to_cart(request, product_slug, vendor_id, quantity, package.id,subscription_save.id)
+        for package_vp in package_vps:
+            product_slug = package_vp.product.slug
+            vendor_id = package_vp.vendor_id
+            # quantity = qty
+            try:
+                cart2.add_to_cart(request, product_slug, vendor_id, quantity, package.id, None)
 
 
-#                 # get cart item here and update package_id and subscription id
-#             except Exception as e:
-#                 print(e)
-#                 raise e
+                # get cart item here and update package_id and subscription id
+            except Exception as e:
+                print(e)
+                raise e
+
+        data = {'qty_val_buy_once' : quantity}
+    return JsonResponse(data)
