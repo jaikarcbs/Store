@@ -48,6 +48,7 @@
     width: 87px !important;
     padding-left: 14px;
 }
+
 {% endblock inline_css_style %}
 
 
@@ -260,8 +261,8 @@
 
                             {% for su in sub %}
                             <div class="col-md-6 col-sm-6">
-                                <div id="saved_profile_ship_addr" class="card ship_address_card mb-3 selected font_size_14">
-                                    <div class="card-body">
+                                <div id="saved_profile_ship_addr" class=" mb-3 selected font_size_14" >
+                                    <div class="container-fluid rounded" style="border: 1px solid #499142;">
                                         <p>{{su.package.title}}</p>
                                        
                                         <p>{% for pname in su.package.get_product_names %}
@@ -282,14 +283,30 @@
                             {% endcomment %}
                             
                             <a id="{{su.id}}" class="btn btn-outline-success" href="{% url 'edit_subscription_' pk=su.id %}">Edit</a>
-                            <a id="{{su.id}}" class="btn btn-outline-success" href="{% url 'skip_subscription' pk=su.id %}">skip</a>
-                                        </p>
-                                    </div>
-                                </div>
+                            <button id="id_skip_sub" onclick="hideForm({{su.id}})" class="btn btn-outline-success skip_sub">skip</button>
+                            {# <a id="{{su.id}}" class="btn btn-outline-success" href="{% url 'skip_subscription' pk=su.id %}">skip</a> #}
+                          <form id="id_skip_form_{{su.id}}" class="display_none skip_form" enctype="multipart/form-data" style="display:none;" >
+                          <div class="row">
+                              <div class="col-md-4" >
+                                <label>Skip up del</label>
+                                <input id="Skip_up_del" type="number" class="numberinput form-control" value="1" min="1" max="12" name="">
+                              </div>
+                              <div class="col-md-6">
+                                <label>Skip date</label>
+                                <input type="text" class="form-control skip_dates" placeholder="Pick the multiple dates">
+                              </div> 
+                              <div class="col-md-6 mt-1">
+                                <input id="on_saving_skip" type="submit" class="btn btn_green border_radius px-4" value="Save"> 
+                              </div>
                             </div>
+                        </form>
+
+                                        </p>
+                                </div>
+                                 </div>
+                                </div>
+                           
                             {% endfor %}
-
-
                                {% comment %}
                             {% for pack in package_list %}
                                 <div class="col-md-6 col-sm-6">
@@ -318,15 +335,11 @@
                                 </div>
                                 {% endfor %}
                                {% endcomment %}
+
+
+
+
                         </div>
-
-
-
-                
-            </div>
-        </div>
-
-
 
     </div>
 </div>
@@ -339,10 +352,36 @@
 
 {{ block.super }}
 
-
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.0/jquery.min.js"></script>
+<script src="http://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.8.0/css/bootstrap-datepicker.css" rel="stylesheet"/>
 <!-- <link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} "> -->
 
 <script type="text/javascript">
+
+ var dateToday = new Date();
+    $('.skip_dates').datepicker({
+
+        format: 'dd-mm-yy',
+        // minViewMode: 1,
+        startDate: '0',
+    multidate: true
+});
+function hideForm(id){
+    
+    var temp = 'id_skip_form_'+id
+    $('#'+temp).toggle();
+
+
+}
+
+// $(document).ready(
+//     function() {
+//         $(".skip_sub").click(function() {
+//             alert(this)
+//             this.next('form').toggle();
+//         });
+//  }); 
 
 </script>
 {% endblock scripts %}
