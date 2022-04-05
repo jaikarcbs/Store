@@ -382,7 +382,7 @@
 {% block footer %}
 <footer style="margin: -20px">
     
-  <div class="container-fluid bg_footer">
+  <div class="container-fluid bg_footer d-none d-xl-block d-lg-block">
     <div class="container pt-5 pb-5">
         <div class="row font_size_14">
             <div class="col-md-3 col-lg-3">
@@ -471,6 +471,325 @@
                 </ul>
             </div>
             <div class="col-md-3 col-lg-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Contact Us</strong></li>
+                    <!-- <li><a href="#" class="no_decor"><span>website.com</span></a></li> -->
+                        {% if company_profile.phone_1 %}
+                            <li class="pt-1 pb-1">
+                                <a href="#">
+                                    <i class="fa fa-phone" aria-hidden="true"></i>&nbsp;{{ company_profile.phone_1 }}
+                                </a>
+                            </li>
+                        {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- md block -->
+<div class="container-fluid bg_footer d-none d-md-block d-lg-none">
+    <div class="container pt-5 pb-5">
+        <div class="row font_size_14">
+            <div class="col-sm-4">
+                <ul class="list_no_style">
+                    <li class="pt-1 pb-1"><a href="{% url 'new_home' %}"><img src="/static/dist/images/logo_white.svg" width="150px"></a>
+                    </li>
+                    <li class="pt-1 pb-1">
+                        <span class="text-white"><strong>Follow Us</strong></span>
+                        <span class="ml-3">
+                           {% if company_profile.twitter_url %} 
+                           <a href="{{ company_profile.twitter_url }}" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% else %}
+                            <a href="https://www.twitter.com/" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% endif %}
+                           {% if company_profile.facebook_url %}
+                           <a class="ml-2" href="{{company_profile.facebook_url }}"target="_blank">
+
+                                <img src="/static/dist/images/logo_facebook.svg">
+                            
+                             </a>
+                             {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_facebook.svg">
+                           </a>
+                             {% endif %}
+                            {% if company_profile.instagram_url %}
+                            <a class="ml-2" href="{{ company_profile.instagram_url }}"
+                                target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                            </a>
+                            {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                           </a>
+                            {% endif %}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-sm-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Wayanad Organics</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}">About
+                                Us</a></li>
+                    {% if not request.user.is_staff %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'login_security' %}">Your account</a>
+                    </li>
+                    {% endif %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}">Help center</a></li>
+                    {% comment %}
+                        
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" >Become a Franchisee</a>
+                    {% endcomment %}
+                    </li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Careers</span></a></li> -->
+                </ul>
+            </div>
+            <!-- <div class="col-md-3 col-lg-3">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Patnership</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span>Become a Vendor</span></a></li>
+                    
+                </ul>
+            </div -->
+            <div class="col-sm-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Help</strong></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li> -->
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'terms_and_conditions' %}">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="col-sm-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1 "><strong>Order</strong></li>
+                    <li class="pt-1 pb-1"><a href="{% url 'new_home' %}">Shop</a></li>
+                    <li class="pt-1 pb-1"><a class="d-footer-link-text subscribe" href="">
+                            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
+                        </a></li>                    <!-- <li><a href="#">Payments</a></li> -->
+                </ul>
+            </div>
+            <div class="col-sm-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Contact Us</strong></li>
+                    <!-- <li><a href="#" class="no_decor"><span>website.com</span></a></li> -->
+                        {% if company_profile.phone_1 %}
+                            <li class="pt-1 pb-1">
+                                <a href="#">
+                                    <i class="fa fa-phone" aria-hidden="true"></i>&nbsp;{{ company_profile.phone_1 }}
+                                </a>
+                            </li>
+                        {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- sm block -->
+<div class="container-fluid bg_footer d-none d-sm-block d-md-none">
+    <div class="container pt-5 pb-5">
+        <div class="row font_size_14">
+            <div class="col-xs-4">
+                <ul class="list_no_style">
+                    <li class="pt-1 pb-1"><a href="{% url 'new_home' %}"><img src="/static/dist/images/logo_white.svg" width="150px"></a>
+                    </li>
+                    <li class="pt-1 pb-1">
+                        <span class="text-white"><strong>Follow Us</strong></span>
+                        <span class="ml-3">
+                           {% if company_profile.twitter_url %} 
+                           <a href="{{ company_profile.twitter_url }}" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% else %}
+                            <a href="https://www.twitter.com/" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% endif %}
+                           {% if company_profile.facebook_url %}
+                           <a class="ml-2" href="{{company_profile.facebook_url }}"target="_blank">
+
+                                <img src="/static/dist/images/logo_facebook.svg">
+                            
+                             </a>
+                             {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_facebook.svg">
+                           </a>
+                             {% endif %}
+                            {% if company_profile.instagram_url %}
+                            <a class="ml-2" href="{{ company_profile.instagram_url }}"
+                                target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                            </a>
+                            {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                           </a>
+                            {% endif %}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-xs-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Wayanad Organics</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}">About
+                                Us</a></li>
+                    {% if not request.user.is_staff %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'login_security' %}">Your account</a>
+                    </li>
+                    {% endif %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}">Help center</a></li>
+                    {% comment %}
+                        
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" >Become a Franchisee</a>
+                    {% endcomment %}
+                    </li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Careers</span></a></li> -->
+                </ul>
+            </div>
+            <!-- <div class="col-md-3 col-lg-3">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Patnership</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span>Become a Vendor</span></a></li>
+                    
+                </ul>
+            </div -->
+            <div class="col-sm-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Help</strong></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li> -->
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'terms_and_conditions' %}">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="col-xs-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1 "><strong>Order</strong></li>
+                    <li class="pt-1 pb-1"><a href="{% url 'new_home' %}">Shop</a></li>
+                    <li class="pt-1 pb-1"><a class="d-footer-link-text subscribe" href="">
+                            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
+                        </a></li>                    <!-- <li><a href="#">Payments</a></li> -->
+                </ul>
+            </div>
+            <div class="col-xs-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Contact Us</strong></li>
+                    <!-- <li><a href="#" class="no_decor"><span>website.com</span></a></li> -->
+                        {% if company_profile.phone_1 %}
+                            <li class="pt-1 pb-1">
+                                <a href="#">
+                                    <i class="fa fa-phone" aria-hidden="true"></i>&nbsp;{{ company_profile.phone_1 }}
+                                </a>
+                            </li>
+                        {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- xs block -->
+<div class="container-fluid bg_footer d-block d-sm-none">
+    <div class="container pt-5 pb-5">
+        <div class="row font_size_14">
+            <div class="col-xs-4">
+                <ul class="list_no_style">
+                    <li class="pt-1 pb-1"><a href="{% url 'new_home' %}"><img src="/static/dist/images/logo_white.svg" width="150px"></a>
+                    </li>
+                    <li class="pt-1 pb-1">
+                        <span class="text-white"><strong>Follow Us</strong></span>
+                        <span class="ml-3">
+                           {% if company_profile.twitter_url %} 
+                           <a href="{{ company_profile.twitter_url }}" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% else %}
+                            <a href="https://www.twitter.com/" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% endif %}
+                           {% if company_profile.facebook_url %}
+                           <a class="ml-2" href="{{company_profile.facebook_url }}"target="_blank">
+
+                                <img src="/static/dist/images/logo_facebook.svg">
+                            
+                             </a>
+                             {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_facebook.svg">
+                           </a>
+                             {% endif %}
+                            {% if company_profile.instagram_url %}
+                            <a class="ml-2" href="{{ company_profile.instagram_url }}"
+                                target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                            </a>
+                            {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                           </a>
+                            {% endif %}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            <div class="mr-5 col-xs-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Wayanad Organics</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}">About
+                                Us</a></li>
+                    {% if not request.user.is_staff %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'login_security' %}">Your account</a>
+                    </li>
+                    {% endif %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}">Help center</a></li>
+                    {% comment %}
+                        
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" >Become a Franchisee</a>
+                    {% endcomment %}
+                    </li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Careers</span></a></li> -->
+                </ul>
+            </div>
+            <!-- <div class="col-md-3 col-lg-3">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Patnership</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span>Become a Vendor</span></a></li>
+                    
+                </ul>
+            </div -->
+            <div class="mr-5 col-xs-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Help</strong></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li> -->
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'terms_and_conditions' %}">Terms & Conditions</a></li>
+                </ul>
+            </div>
+
+            <div class="mr-5 col-xs-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1 "><strong>Order</strong></li>
+                    <li class="pt-1 pb-1"><a href="{% url 'new_home' %}">Shop</a></li>
+                    <li class="pt-1 pb-1"><a class="d-footer-link-text subscribe" href="">
+                            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
+                        </a></li>                    <!-- <li><a href="#">Payments</a></li> -->
+                </ul>
+            </div>
+            <div class="col-xs-2">
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Contact Us</strong></li>
                     <!-- <li><a href="#" class="no_decor"><span>website.com</span></a></li> -->
