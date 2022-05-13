@@ -482,10 +482,13 @@ def user_profile_register(request):
                 # raise e
 
             try:
-                mobiles = user_profile.phone
+                pass
 
-                message = "Thank you for choosing %s. We look forward to serve you." %SITE_NAME
-                SendMessage().send(mobiles, message)
+                # need to setup api key for mobile sms
+                # mobiles = user_profile.phone
+                # message = "Thank you for choosing %s. We look forward to serve you." %SITE_NAME
+                # SendMessage().send(mobiles, message)
+
             except Exception as e:
                 logger.exception("error while sending account confirmation message to customer")
 
