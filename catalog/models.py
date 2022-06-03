@@ -3347,13 +3347,14 @@ class Subscription(TimeStampedModel):
     NET_BANKING_PAYMENT = 'net_banking'
     CREDIT_DEBIT_CARD_PAYMENT = 'credit_or_debit_card'
     CASH_ON_DELIVERY = 'cod'
-    # STORE_CREDIT = 'store_credit'
+    STORE_CREDIT = 'store_credit'
     PAYTM_WALLET = 'paytm_wallet'
     PAYPAL_CHECKOUT = 'paypal_checkout'
     PAYPAL_CREDIT_DEBIT_CARD = 'paypal_debit_or_credit'
 
 
     PAYMENT_METHODS = (
+        (STORE_CREDIT, 'Customer Credit'),
         (NET_BANKING_PAYMENT, 'Net Banking'),
         (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
         (CASH_ON_DELIVERY, 'Cash on Delivery'),

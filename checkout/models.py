@@ -375,7 +375,7 @@ class Order(BaseOrderInfo):
     NET_BANKING_PAYMENT = 'net_banking'
     CREDIT_DEBIT_CARD_PAYMENT = 'credit_or_debit_card'
     CASH_ON_DELIVERY = 'cod'
-    # STORE_CREDIT = 'store_credit'
+    STORE_CREDIT = 'store_credit'
     PAYTM_WALLET = 'paytm_wallet'
     PAYPAL_CHECKOUT = 'paypal_checkout'
     PAYPAL_CREDIT_DEBIT_CARD = 'paypal_debit_or_credit'
@@ -386,6 +386,7 @@ class Order(BaseOrderInfo):
         (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
         (CASH_ON_DELIVERY, 'Cash on Delivery'),
         (PAYPAL_CHECKOUT, 'Paypal Checkout'),
+        (STORE_CREDIT, 'Customer Credit'),
         (PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'), )
 
     # (PAYTM_WALLET, 'Paytm Wallet'), )
@@ -700,7 +701,7 @@ class Order(BaseOrderInfo):
     DEBIT_CARD_PAYMENT = 'debit_card'
     UPI = 'upi'
     # CASH_ON_DELIVERY = 'cod'
-    # # STORE_CREDIT = 'store_credit'
+    STORE_CREDIT = 'store_credit'
     # PAYTM_WALLET = 'paytm_wallet'
     # PAYTM = 'paytm'
     # PAYUMONEY = 'payumoney'
@@ -714,6 +715,7 @@ class Order(BaseOrderInfo):
     #     # (PAYTM, 'Paytm'),
     # )
     PAYMENT_TYPES = (
+        # (STORE_CREDIT, 'Customer Credit'),
         (NET_BANKING_PAYMENT, 'Net Banking'),
         (CREDIT_CARD_PAYMENT, 'Credit Card'),
         (DEBIT_CARD_PAYMENT, 'Debit Card'),
@@ -2522,7 +2524,7 @@ class OrderPayment(TimeStampedModel):
     DEBIT_CARD_PAYMENT = 'debit_card'
     UPI = 'upi'
     CASH_ON_DELIVERY = 'cod'
-    # STORE_CREDIT = 'store_credit'
+    STORE_CREDIT = 'store_credit'
     PAYTM_WALLET = 'paytm_wallet'
     PAYTM = 'paytm'
     PAYUMONEY = 'payumoney'
@@ -2534,6 +2536,7 @@ class OrderPayment(TimeStampedModel):
         (CASH_ON_DELIVERY, 'Cash on Delivery'),
         (PAYPAL, 'Paypal'),
         (PAYUMONEY, 'Payumoney'),
+        (STORE_CREDIT, 'Customer Credit'),
         # (PAYTM, 'Paytm'),
     )
 
