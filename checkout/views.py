@@ -2575,12 +2575,12 @@ def get_cash_on_delivery_charges(request):
             shipaddr.shipping_address_lng = shipaddr_lng
 
     else:
-        # pass
+        pass
         # change later
-        shipaddr_lat, shipaddr_lng = get_address_lat_lng(shipaddr)
+        # shipaddr_lat, shipaddr_lng = get_address_lat_lng(shipaddr)
         
-        shipaddr.shipping_address_lat = shipaddr_lat
-        shipaddr.shipping_address_lng = shipaddr_lng
+        # shipaddr.shipping_address_lat = shipaddr_lat
+        # shipaddr.shipping_address_lng = shipaddr_lng
     
 
  
