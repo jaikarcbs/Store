@@ -1,0 +1,613 @@
+{% extends "landing_page_base2.html" %}
+{% load mathfilters %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+{% cache 86400 site_wide_menu %}
+{% endcache %}
+{% category_list3 request %}
+{% endcomment %}
+{% endblock menu %}
+{% block inline_css_style %}
+.shipment-top-row .actions {
+position: absolute;
+bottom: 0;
+right: 0;
+}
+.shipment-top-row {
+position: relative;
+min-height: 30px;
+}
+#orderDetails {
+margin: 0 auto;
+}
+/* Allow resizing for tablet */
+#orderDetails.dynamic-width {
+max-width: 920px;
+min-width: 500px;
+width: auto;
+}
+.displayAddressUL{
+margin: 0;
+}
+.displayAddressLI{
+list-style: none;
+color: #000;
+}
+.noPadding{
+padding : 0 !important;
+}
+.noBorder{
+border : 0 !important;
+}
+.shipmentTitle{
+background-color : #f3f3f3;
+padding-top : 10px !important;
+padding-bottom : 10px !important;
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<style type="text/css">
+  .Status{
+    align-items: center;
+  }
+
+  .lightgreen{
+    background-color: #def2e1;
+
+  }
+
+.color_brown {
+    color: #4b2614 !important;
+}
+
+.font_size_13 {
+    font-size: 13px;
+}
+</style>
+
+<div class="container">
+  <nav class="breadcrumb breadcrumb_ecom font_size_14">
+          <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+          <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
+          <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
+          <span class="breadcrumb-item active">Order details</span>
+  </nav>
+</div>
+
+<!-- <div id="yourOrders" role="main">
+  <div class="d-section wishlist">
+    <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
+      <div class="d-row">
+        <div id="orderDetails" class=""> -->
+         
+          {% comment %}
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
+      <li class="breadcrumb-item"><a class="" href="{% url 'your_orders' %}">Your Orders</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Order Details</li>
+    </ol>
+  </nav>
+          {% endcomment %}
+
+          {% comment %}
+          <div class="d-section d-spacing-large d-spacing-top-small d-subheader d-breadcrumb">
+            <ul class="d-unordered-list d-nostyle d-horizontal">
+              <li>
+                <span class="d-list-item">
+                  <a class="d-link-normal" title="Return to Your Account" href="{% url 'your_account' %}">
+                    Your Account
+                  </a>
+                </span>
+              </li>
+              <li class="d-breadcrumb-divider">›</li>
+              <li>
+                <span class="d-list-item">
+                  <a class="d-link-normal" title="Return to Your Orders" href="{% url 'your_orders' %}">
+                    Your Orders
+                  </a>
+                </span>
+              </li>
+              <li class="d-breadcrumb-divider">›</li>
+              <li class="d-selected">
+                <span class="d-list-item">
+                  <span class="d-color-state">
+                    Order Details
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </div>
+          {% endcomment %}
+        
+      {% include "messages.html" %}
+     <div class="container mt-5 mb-5">
+        <h5><strong>Order Details</strong></h5>
+        <hr>
+      
+        <div class="card font_size_14 border-0 shadow">
+            <div class="card-header border-0 lightgreen">
+                <div class="row pl-3 pr-3">
+                    <p class="mb-0"><strong><span>ORDER NO: </span> <span class="color_green">{{ order.id }}</span></strong></p>
+                    <p class="mb-0  mx-auto"><strong><span>ORDER STATUS: </span><span class="color_green">{{ order.get_status_display }}</span></strong></p>
+                    <p class="mb-0"><strong><span>ORDERED ON: </span> 
+                      <span class="color_green">{{ order.order_date }}</span></strong>
+                    </p>
+                </div>
+            </div>
+      
+            <div class="card-body border-0">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                         <strong class="font_13 color_brown"> SHIPPING ADDRESS </strong>
+                        <hr>
+                        <p class="mb-0"><strong>{{ order.shipping_name }}</strong></p>
+                       
+                        <p class="mb-0">{{ order.shipping_address_1 }}</p>
+                        <p class="mb-0">{{ order.shipping_address_2 }}</p>
+                        <p class="mb-0">{{ order.shipping_city_name }}, {{ order.shipping_state }}- {{ order.shipping_zip }}</p>
+                        <p class="mb-0">{{ order.shipping_country }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <strong class="font_13 color_brown"> PAYMENT METHOD </strong>
+                        <hr>
+                        <p>{{ payment_method }}</p>
+                    </div>
+                    <div class="col-md-4">
+                         <strong class="font_13 color_brown"> INVOICE </strong>
+                        <hr>
+                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_sub_total }}
+                            </span></p>
+                        <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i>{{ order.shipping_charges }} </span></p>
+
+                    
+                      {% if is_cod %}
+
+                        <p> COD Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ cod_amt }}
+                            </span></p> {% endif %}
+                             
+
+                        <p> TOTAL: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order_total }}
+                            </span></p> 
+                            {% if order.redeem_reward_points and order.redeemed_reward_points %}
+                     
+
+                        <p>   Redeemed Reward Points: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.redeemed_reward_points }}
+                            </span></p> {% endif %}
+                        <p><strong>Grand Total: <span class="pull-right"> <i class="fa fa-inr"></i>{{ order.balance_payable_by_payment_method }}
+                                </span></strong></p>
+                    </div>
+                </div>
+                <div class="col-md-4 offset-md-4 text-center">
+<a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}"
+                 class="btn btn_green border_radius btn-block" onclick="check_payment_mode()">
+                    PRINT ORDER DETAILS
+                </a>
+                </div>
+                <hr>
+            {% if shipments|length %}
+            <div class="d-box d-first d-box-title">
+              <div class="d-box-inner">
+                <h4>
+                  {{ shipments|length }} Shipments
+                </h4>
+              </div>
+            </div>
+            {% endif %}
+            {% for oi in order_items %}
+            {% with order_return_item=oi.orderreturnitem_set.all|first %}
+            <div class="row">
+                    <div class="col-md-2 col-sm-2 absolute_center border-bottom" style="padding-top: 10px;padding-bottom: 10px;">
+                        <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                                <img alt="{{ oi.title }}" src="{% if oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" aria-hidden="true" class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" title="{{ oi.title }}" style="max-height:100px;">
+                              </a>
+                    </div>
+                    <div class="col-md-3 col-sm-3 recent_matches_card border-bottom " style="padding-top: 10px;padding-bottom: 10px;">
+                        <p class="card-text mb-0 color_mattgreen"><strong> <a class="d-link-normal color_dark" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                                {{ oi.title }}
+                              </a> </strong>
+                        </p>
+                        <p class="card-text mb-0 font_size_14">
+                        {{ oi.weight_in_grams }}gm</p>
+                        <p class="card-text font_size_14 mb-0"><strong>{{ oi.quantity }} x {{ oi.price }}</strong>
+                        </p>
+                    </div>
+                    <div class="col-md-4 col-sm-4 font_size_14 border-bottom" style="padding-top: 10px;padding-bottom: 10px;">
+                        <p>Delivery ETA : <strong>{{ order.delivery_date }}</strong></p>
+                        <a id="Cancel_order_1__1" href="" class="d-button-text color_pink" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_product_review' vpId=oi.vendor_product_id %}" role="button" style="width:250px;float:left;"><strong>RATE & REVIEW</strong></a>
+                    </div>
+                    <div class="col-md-3 col-sm-3 border-bottom" style="padding-top: 10px;padding-bottom: 10px;">
+
+                        {% if order.status == submitted and order.status != cancelled  and order_items|length > 1 %}
+                          <span class="mt-3">
+                            {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                            <div class="nav-item ml-2 clk_FormReq color_pink" id="login" style="padding-top:10px;">
+                              <a href="{% url 'login' %}">
+                              <strong>CANCEL THIS ITEM</strong>
+                              </a>
+                            </div>
+                            {% else %}
+                            <a id="Cancel_order_1__1" href="" class="d-button-text color_pink" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_item_cancel_partial' order_id=order.id item_id=oi.id %}" role="button" style="width:250px;"><strong>CANCEL THIS ITEM</strong>
+                            </a>
+                            {% endif %}
+
+                          </span>
+                          {% endif %}
+                        <button class="btn btn_green border_radius btn-sm btn-block mt-3" id="Cancel_order_1__1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"> BUY AGAIN </button>
+                     
+                    <!-- {% if last_30_days_from_today < order.order_date %} 
+
+                        <a href="{% url 'order_tracking' %}?orderId={{ order.id }}" class="d-button-text" role="button" id="d-autoid-3-announce">
+                                    Track Package
+                                  </a>
+                    {% endif %} -->
+                    </div>
+            </div>
+          {% endwith %}
+          {% endfor %}
+        <!-- </div> -->
+         </div>
+        {% if order.status != completed and order.status != cancelled and order.status != shipped %}
+         <div class="card-footer border-0 font_size_14">
+                <div class="row pl-3 pr-3 mb-0">
+                    <a id="Cancel_order_1__1" href="" class="d-button-text color_pink" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;"><strong>CANCEL ORDER</strong></a>
+                </div>
+          </div>
+        {% endif %}
+         {% if order.status == completed %}
+           {% if avail_quantity %}
+            <div class="card-footer border-0 font_size_14">
+                <div class="row pl-3 pr-3 mb-0 pull-center">
+                    
+                  {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                    <div class="nav-item ml-2 clk_FormReq color_pink" id="login" style="padding-top:10px;">
+                              <a href="{% url 'login' %}">
+                              <strong>RETURN</strong>
+                              </a>
+                    </div>
+                  {% else %}
+                    <div class="col-md-5 pull-center">
+                        <!-- <strong>Package was handed directly to the customer.</strong> -->
+                        <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="
+                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</a>
+                    </div>
+                  {% endif %}
+                </div>
+        </div>
+        {% endif %}
+        {% if order_return_item %}
+          {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+          <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+            <a href="{% url 'login' %}">
+            {# Return or replace items #}
+           View Return Status
+            </a>
+          </div>
+         {% else %}
+        <div class="col-md-3 pull-center">
+          <a id="Cancel_order_1__1" href="" class="
+          btn btn_outline_green border_radius btn-sm btn-block" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return_details_partial' order_id=order.id %}" role="button" style="width:250px;">View Return Status</a>
+        </div>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+     </div>
+    </div>
+
+        {% for order_return in order.orderreturn_set.all %}
+        <div id="od-returns-panel" class="d-section d-spacing-top-base">
+          <div class="d-box">
+            <div class="d-box-inner">
+              <div class="d-row d-spacing-base">
+                <h3>
+                  Returned on {{ order_return.created }}
+                </h3>
+              </div>
+              <div class="d-row d-spacing-micro">
+                <span class="d-text-bold">
+                  Returned items
+                </span>
+              </div>
+              {% for ori in order_return.returned_items.all %}
+              <div class="d-row d-spacing-mini">
+                <div class="d-row">
+                  <a class="d-link-normal" href="{% url 'catalog_product' product_slug=ori.vendor_product.product.slug %}?vendor_slug={{ ori.vendor_product.vendor.slug }}">
+                    {{ ori.order_line.title }}
+                  </a>
+                </div>
+                <div class="d-row">
+                  <span class="d-size-small d-color-price">
+                    <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none"> </span>
+                      Rs.{% widthratio ori.quantity 1 ori.vendor_product.get_price %}.00
+                    </span>
+                  </span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="modal" id="cancel_order_modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <div class="modal-header border-0">
+                    <button type="button" class="close ml-auto" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3 font_size_13 text-right">
+                        <p class="mb-0"> Seller <strong> - SOLD BY </strong></p>
+                        <p class="mb-0"> 434 <strong> - ORDER VALUE </strong></p>
+                    </div>
+                    <div class="mb-3 font_size_13">
+                        <p class="mb-0"> <strong> ORDER NO: </strong> 1234 </p>
+                        <p> <strong> ORDERED ON: </strong>JAN 30, 2020, 12:04 PM </p>
+                        <p class="mb-0"> <strong> PAYMENT METHOD: </strong>Online Payment</p>
+                        <p> <strong> ORDER STATUS: </strong> Delivered</p>
+                    </div>
+
+                    <div class="form-group mt-5">
+                        <textarea class="form-control textarea_ecom form-control-sm" rows="5"
+                            placeholder="Type your reason..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 pb-4">
+                    <button type="button" class="btn btn_green border_radius btn-block" data-dismiss="modal"> CANCEL
+                        ORDER</button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content col-lg-12 col-md-12 col-sm-12 col-xs-12">
+      <div class="modal-header border-0">
+        <!-- <button type="button" class="close" data-dismiss="modal">&times;</button> -->
+      </div>
+      <div class="modal-body order-return-modal add-query">
+        <div id="mymodal_body">
+          <h1></h1>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+<!-- add query modal end -->
+<!-- order return detail modal end -->
+<!-- order return detail modal start -->
+<!-- Modal -->
+<div class="modal fade order-return" id="order_return_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog " role="document">
+    <div class="modal-content ">
+      <div class="modal-header">
+        <a type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </a>
+      </div>
+      <div id="order_return_modal_body" class="modal-body order-return-modal add-query">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn secondary-btn" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- order return detail modal end -->
+</div>
+
+{% endblock content_body %}
+{% block support %}
+{% endblock support %}
+{% block scripts %}
+{{ block.super }}
+<script type="text/javascript">
+$(".hide-if-no-js a.d-popover-trigger.d-declarative").popover({
+  content: function() {
+    return $('#d-popover-invoiceLinks').html();
+  },
+  html: true,
+  trigger: 'click',
+  placement: 'bottom'
+});
+</script>
+<script type="text/javascript">
+$("a.d-popover-trigger.d-declarative.value").popover({
+  content: function() {
+    return $(this).parent("[data-action=d-popover]").attr("data-d-popover")
+  },
+  html: true,
+  trigger: 'hover',
+  placement: 'bottom'
+});
+$(".hide-if-no-js a.d-popover-trigger.d-declarative").popover({
+  content: function() {
+    return $(this).parent("[data-action=d-popover]").attr("data-d-popover")
+  },
+  html: true,
+  trigger: 'click',
+  placement: 'bottom'
+});
+
+$('#yourOrders').click(function(event) {
+  let parent = $(event.target).parents('.d-declarative');
+  if (parent.attr("data-action") === "d-modal") {
+    let data = $.parseJSON(parent.attr("data-d-modal"));
+    let ui_modal_template_url = parent.attr("data-modal-url");
+    if (data["dataStrategy"] === "ajax") {
+      $.ajax({
+        url: ui_modal_template_url,
+        type: 'GET',
+        success: function(resp) {
+          $("body").append(resp).addClass("model-visible");
+          $(".d-popover-header-content").text(data["header"]);
+          $(".d-popover-footer").html(data["footer"]);
+          $('.d-popover.d-popover-modal').center();
+
+          var jqxhr = $.get(data['url'], function(data) {
+            $(".d-popover.d-popover-modal .d-popover-inner").html(data);
+            $('.d-popover.d-popover-modal').center();
+          });
+
+          jqxhr.fail(function(data) {
+            $(".d-popover.d-popover-modal .d-popover-inner").html('<div class="d-popover-inner d-col-padding" id="d-popover-content-1" style="height: auto; overflow-y: auto;">Sorry, content is not available.</div>')
+            $('.d-popover.d-popover-modal').center();
+          })
+        },
+        error: function(e) {}
+      });
+    }
+  }
+});
+
+var dialog = $('#customer_helline');
+
+dialog.dialog({ // <-- create the dialog
+  autoOpen: false,
+  resizable: false,
+  height: "auto",
+  modal: true,
+  dialogClass: 'd-model-scroller',
+  title: "Customer service",
+  close: function() {
+    $('body').removeClass('model-visible');
+  },
+  open: function() {
+    $('body').addClass('model-visible');
+  }
+});
+
+$('#cancelOrder').bind('click', function(e) {
+  e.preventDefault();
+  dialog.dialog('open'); // <-- open the dialog
+});
+
+
+// OLD MODEL
+$('#myModal2').on('show.bs.modal', function(event) {
+  var button = $(event.relatedTarget); // Button that triggered the modal
+  var return_url = button.data('return-url');
+  var url = button.data('url'); // Extract info from data-* attributes
+  var return_div_id = button.data('return-div-id');
+
+  console.log(url)
+  console.log(return_url)
+  myModal2_return_url = return_url;
+  myModal2_return_div_id = return_div_id;
+
+  // Assign handlers immediately after making the request,
+  // and remember the jqxhr object for this request
+  var jqxhr = $.get(url, function(data) {
+      // alert(data);
+      $("#mymodal_body").html("");
+      $("#mymodal_body").html(data);
+      // alert( "success" );
+
+      // var modal = $(this);
+      // modal.find('#mymodal_body').html(data);
+      // alert( "second success" );
+    })
+    .done(function() {})
+    .fail(function() {
+      // alert("error");
+      console.log("error");
+    })
+    .always(function() {
+      // alert( "finished" );
+    });
+
+  // cancel
+
+  // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+  // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+
+  // modal.find('.modal-title').text('New message to ' + recipient)
+  // modal.find('.modal-body input').val(recipient)
+});
+$('#order_return_modal').on('show.bs.modal', function(event) {
+  var button = $(event.relatedTarget); // Button that triggered the modal
+
+  var url = button.data('url'); // Extract info from data-* attributes
+
+  // Assign handlers immediately after making the request,
+  // and remember the jqxhr object for this request
+  var jqxhr = $.get(url, function(data) {
+      // alert(data);
+      $("#order_return_modal_body").html("");
+      $("#order_return_modal_body").html(data);
+      // alert( "success" );
+
+      // var modal = $(this);
+      // modal.find('#mymodal_body').html(data);
+      // alert( "second success" );
+    })
+    .done(function() {})
+    .fail(function() {
+      // alert("error");
+      console.log("error");
+    })
+    .always(function() {
+      // alert( "finished" );
+    });
+
+  // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+  // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+
+  // modal.find('.modal-title').text('New message to ' + recipient)
+  // modal.find('.modal-body input').val(recipient)
+});
+$('#myModal2').on('hidden.bs.modal', function(event) {
+
+  var button = $(event.relatedTarget); // Button that triggered the modal
+
+  // var return_url = button.data('return-url');
+  // var url = button.data('url'); // Extract info from data-* attributes
+  // var return_div_id = button.data('return-div-id');
+  // alert(return_url);
+  // alert(return_div_id);
+  // alert("asdf");
+  if (myModal2_return_url) {
+
+    var jqxhr = $.ajax(myModal2_return_url)
+      .done(function(data) {
+        if (myModal2_return_div_id) {
+          // alert(myModal2_return_div_id);
+          // alert(data);
+
+          $("#" + myModal2_return_div_id).html(data);
+        }
+
+      })
+      .fail(function() {
+        // alert("error");
+        console.log("error");
+
+      })
+      .always(function() {
+
+      });
+  }
+
+
+});
+</script>
+{% endblock scripts %}

@@ -1,0 +1,28 @@
+{% extends "landing_page_base2.html" %}
+
+
+{% block content_body %}
+
+	<!-- breadcrumb start -->
+	<section class="breadcrumb-section">
+		<div class="container breadcrumb-container">
+			<div class="row">
+				<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+					<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Franchisee Admin registration Confirmation</span>
+				</div>
+			</div>
+		</div>
+	</section>
+
+
+	<section>
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+					
+					<p>Your registration is complete. Once your Franchisee account has been approved by system admin, please proceed to <a href="/admin">Login</a> into the admin application.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+{% endblock %}	

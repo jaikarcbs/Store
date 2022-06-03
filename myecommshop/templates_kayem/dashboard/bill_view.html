@@ -1,0 +1,111 @@
+    {% extends "landing_page_base2.html" %}
+<!DOCTYPE html>
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<style>
+.dashed_hr {
+    border-top: 1px dashed gray !important;
+}
+
+.dashed_u {
+    border-bottom: 1px dashed gray !important;
+}
+       
+</style>
+    <div class="container">
+        <input type='button' value='<< Back' class='btn btn_outline_green mt-3 pull-right' onclick=location.href="{% url 'store_purchased_orders' vendor_slug=vendor_slug%}";>
+        <div class="col-md-4 offset-md-4 shadow mt-5 mb-5 pt-5 pb-5">
+            <p class="mb-0">{{ invoice.vendor_exact_business_name|default_if_none:invoice.vendor.title }}</p>
+            <p class="mb-0"> {{ invoice.vendor.addressline1 }}</p>
+            <p class="mb-0">{{ invoice.vendor.addressline2 }}</p>
+            <p class="mb-0">{{ invoice.vendor.city }} - {{ invoice.vendor.zipcode }}</p>
+            <p class="mb-0">GSTIN: {{ invoice.vendor.gst_registration_no|default_if_none:"" }}</p>
+
+            <hr class="dashed_hr">
+            <p class="text-center">Tax Invoice</p>
+            <hr class="dashed_hr">
+
+            <div class="row pl-3 pr-3">
+                <p class="mb-0">Cash</p>
+                <p class="mb-0 mx-auto">{{ invoice.order_id }}</p>
+                <p class="mb-0">{{ invoice.created|date:"d/m/Y"  }}</p>
+            </div>
+            <p class="mb-0">Recipient State Code: {{invoice.shipping_state.code}}</p>
+            <hr class="dashed_hr">
+            <div class="row text-center">
+                <div class="col-md-5">Item Dtls</div>
+                <div class="col-md-2">Qty</div>
+                <div class="col-md-2">Rate</div>
+                <div class="col-md-3">Value</div>
+            </div>
+            <hr class="dashed_hr">
+            {% for item in invoice.line_items.all %}
+                <div class="row">
+                    <div class="col-md-5">{{ item.title }}</div>
+                    <div class="col-md-2">{{ item.quantity }}.00</div>
+                    <div class="col-md-2">{{ item.discounted_price }}</div>
+                    <div class="col-md-3 text-right">{{ item.item_total }}</div>
+                </div>
+                
+            {% endfor %}
+            <div class="row">
+                <div class="col-md-5">Sale Total</div>
+                <div class="col-md-2">{{tot_qty}}.00</div>
+                <div class="col-md-2"></div>
+                <div class="col-md-3 text-right">{{ invoice.order_total }}</div>
+            </div>
+            <div class="row">
+                <div class="col-md-5">Less Discount</div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2"></div>
+                <div class="col-md-3 text-right">0.00</div>
+            </div>
+            <div class="row">
+                <div class="col-md-5">Value after Discount</div>
+                <div class="col-md-2"></div>
+                <div class="col-md-2"></div>
+                <div class="col-md-3 text-right">{{ invoice.order_total }}</div>
+            </div>
+            <hr class="dashed_hr">
+            <p class="mb-0 pull-right">{{ invoice.order_total }}</p>
+            <p class="mb-0">NET BILL AMOUNT</p>
+            <hr class="dashed_hr">
+
+            <p class="mb-0 text-center"><u class="dashed_u">Tax Summary</u></p>
+            <div class="row">
+                <div class="col-md-4">Taxable Value</div>
+                <div class="col-md-2">CGST Rate</div>
+                <div class="col-md-2">CGST Amt</div>
+                <div class="col-md-2">SGST Rate</div>
+                <div class="col-md-2">SGST Amt</div>
+            </div>
+            <hr class="dashed_hr">
+            <div class="row">
+                <div class="col-md-4 text-right">{{ invoice.order_total }}</div>
+                <div class="col-md-2 text-right">0.00</div>
+                <div class="col-md-2 text-right">0.00</div>
+                <div class="col-md-2 text-right">0.00</div>
+                <div class="col-md-2 text-right">0.00</div>
+            </div>
+            <hr class="dashed_hr">
+            <div class="row">
+                <div class="col-md-4 text-right">0.00</div>
+                <div class="col-md-2 text-right"></div>
+                <div class="col-md-2 text-right"></div>
+                <div class="col-md-2 text-right"></div>
+                <div class="col-md-2 text-right"></div>
+            </div>
+            <hr class="dashed_hr">
+            <p class="mb-0">Tender</p>
+            <p class="mb-0 pull-right">{{ invoice.order_total }}</p>
+            <p class="mb-0">Cash <span>Rs.({{ invoice.order_total }} x @1)</span></p>
+            <p class="mb-0">Thank U, Visit Again!</p>
+            <p class="mb-0">Have a Nice Day!</p>
+            <p class="mb-0">No Return, No Exchange</p>
+            <p class="mb-0 text-center">{{ invoice.created|date:"h:i:s A"}}</p>
+        </div>
+    </div>
+{% endblock content_body %}
+

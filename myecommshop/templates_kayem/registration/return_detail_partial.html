@@ -1,0 +1,55 @@
+<div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 order-return-modal">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 img-col">
+    <h4 class="modal-title" id="myModalLabel">Detail for Order Return #{{order_return.id}}</h4> {% for item in order_return_items %}
+        <div>
+            {% if item.vendor_product.product.image %}
+            <img class="img-responsive" src="{{item.vendor_product.product.image.url}}">
+            {% else %}
+            <img src="">
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 detail-col">
+        <div>
+            <label>Order Id</label>
+            <span>{{ order_return.order_id }}</span>
+        </div>
+        <div>
+            <label>Product</label>
+            <span>{{item.vendor_product.product.title}} </span>
+        </div>
+        <div>
+            <label>Quantity</label>
+            <span> {{item.quantity}} </span>
+        </div>
+        <div>
+            <label>Customer</label>
+            <span>{{ order_return.customer }}</span>
+        </div>
+        <div>
+            <label>Location</label>
+            <span>{{ order_return.vendor }}</span>
+        </div>
+        <div>
+            <label>Return Reason</label>
+            <span>{{ order_return.reason.title }}</span>
+        </div>
+        <div>
+            <label>Created</label>
+            <span>{{ order_return.created }} </span>
+        </div>
+        <div>
+            <label>Modified</label>
+            <span>{{ order_return.modified }}</span>
+        </div>
+        <div>
+            <label>Status</label>
+            <span>{{ order_return.get_status_display }}</span>
+        </div>
+        <div>
+            <label>Comments</label>
+            <span>{{ order_return.comments }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>

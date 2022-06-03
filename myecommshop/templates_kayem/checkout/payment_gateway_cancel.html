@@ -1,0 +1,38 @@
+{% extends "landing_page_base2.html" %}
+
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+
+    {% cache 86400 site_wide_menu %}
+
+
+    {% endcache %}
+    {% category_list3 request %}
+{% endcomment %}
+
+{% endblock menu %}
+
+{% block content_body %}
+
+
+    <p>You have cancelled the payment.</p>
+
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    <!-- Event snippet for Order Cancelled conversion page -->
+    <script>
+        {% for a in data %}
+            {% with a.order as order %}
+                gtag('event', 'conversion', {
+                    'send_to': 'AW-000000000/00000000000000000000',
+                    'value': '{{ order.order_total }}', 'currency': 'INR', 'transaction_id': '{{ order.id }}'
+                });
+            {% endwith %}
+        {% endfor %}
+    </script>
+{% endblock %}

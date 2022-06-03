@@ -304,7 +304,8 @@ class UserProfileForm(forms.ModelForm):
         self.fields['billing_state'].required= False
         self.fields['shipping_county'].required= False
         self.fields['billing_county'].required= False
-        self.fields['shipping_zip'].required= True
+        if settings.PINCODE_VALIDATE:
+            self.fields['shipping_zip'].required= True
         self.fields['billing_zip'].required= False
 
         if ECOMM_COUNTRY == 'UK':
@@ -402,7 +403,9 @@ class UserProfileForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super(UserProfileForm, self).clean()
-        shipping_zip = cleaned_data['shipping_zip']
+        shipping_zip = None
+        if settings.PINCODE_VALIDATE and 'shipping_zip' in cleaned_data.keys():
+            shipping_zip = cleaned_data['shipping_zip']
         # billing_zip = cleaned_data['billing_zip']
         billing_zip = None
         if 'billing_zip' in cleaned_data.keys():
@@ -482,54 +485,55 @@ class UserProfileForm(forms.ModelForm):
 
 
         else:
-            if shipping_zip:
-                try:
-                    zipcode = ZipCode.objects.get(zipcode=shipping_zip)
-                    if zipcode:
-                        city = zipcode.city
-                        if city is None:
-                            district = zipcode.district
-                            city = district.cities.filter(is_capital=True).first()
-                            if city:
-                                self.cleaned_data['shipping_city2'] = city.name
-                                self.cleaned_data['billing_city2'] = city.name
+            if settings.PINCODE_VALIDATE:
+                if shipping_zip:
+                    try:
+                        zipcode = ZipCode.objects.get(zipcode=shipping_zip)
+                        if zipcode:
+                            city = zipcode.city
+                            if city is None:
+                                district = zipcode.district
+                                city = district.cities.filter(is_capital=True).first()
+                                if city:
+                                    self.cleaned_data['shipping_city2'] = city.name
+                                    self.cleaned_data['billing_city2'] = city.name
 
-                        self.cleaned_data['shipping_city'] = city
-                        # self.cleaned_data['shipping_city2'] = city.name
-                        self.cleaned_data['shipping_state'] = zipcode.state
-                        self.cleaned_data['shipping_country'] = zipcode.country
+                            self.cleaned_data['shipping_city'] = city
+                            # self.cleaned_data['shipping_city2'] = city.name
+                            self.cleaned_data['shipping_state'] = zipcode.state
+                            self.cleaned_data['shipping_country'] = zipcode.country
 
-                        if not exist_city:
-                            self.cleaned_data['city'] = city
+                            if not exist_city:
+                                self.cleaned_data['city'] = city
 
-                        if not billing_zip:
-                            self.cleaned_data['billing_zip'] = shipping_zip
+                            if not billing_zip:
+                                self.cleaned_data['billing_zip'] = shipping_zip
+                                self.cleaned_data['billing_city'] = city
+                                # self.cleaned_data['billing_city2'] = city.name
+                                self.cleaned_data['billing_state'] = zipcode.state
+                                self.cleaned_data['billing_country'] = zipcode.country
+
+                    except ZipCode.DoesNotExist:
+                        self.add_error('shipping_zip', 'Provided pincode currently not serviceable!')
+                else:
+                    self.add_error('shipping_zip', 'Enter valid pincode!')
+
+                if billing_zip:
+                    try:
+                        zipcode = ZipCode.objects.get(zipcode=billing_zip)
+
+                        if zipcode:
+                            city = zipcode.city
+                            if city is None:
+                                district = zipcode.district
+                                city = district.cities.filter(is_capital=True).first()
+
                             self.cleaned_data['billing_city'] = city
-                            # self.cleaned_data['billing_city2'] = city.name
+                            self.cleaned_data['billing_city2'] = city.name
                             self.cleaned_data['billing_state'] = zipcode.state
                             self.cleaned_data['billing_country'] = zipcode.country
-
-                except ZipCode.DoesNotExist:
-                    self.add_error('shipping_zip', 'Provided pincode currently not serviceable!')
-            else:
-                self.add_error('shipping_zip', 'Enter valid pincode!')
-
-            if billing_zip:
-                try:
-                    zipcode = ZipCode.objects.get(zipcode=billing_zip)
-
-                    if zipcode:
-                        city = zipcode.city
-                        if city is None:
-                            district = zipcode.district
-                            city = district.cities.filter(is_capital=True).first()
-
-                        self.cleaned_data['billing_city'] = city
-                        self.cleaned_data['billing_city2'] = city.name
-                        self.cleaned_data['billing_state'] = zipcode.state
-                        self.cleaned_data['billing_country'] = zipcode.country
-                except ZipCode.DoesNotExist:
-                    self.add_error('billing_zip', 'Provided pincode currently not serviceable!')
+                    except ZipCode.DoesNotExist:
+                        self.add_error('billing_zip', 'Provided pincode currently not serviceable!')
 
         return self.cleaned_data
 
@@ -572,35 +576,36 @@ class UserProfileForm(forms.ModelForm):
                 # self.add_error('phone', 'This number is not valid!')
                 
     def clean_email(self):
-        email = self.cleaned_data['email']
-        if not email:
-            raise forms.ValidationError('This is a required field !')
+        if settings.EMAIL_MANDATORY:
+            email = self.cleaned_data['email']
+            if not email:
+                raise forms.ValidationError('This is a required field !')
 
-        if self.instance.pk:
-            try:
-                UserProfile.objects.exclude(id=self.instance.pk).get(email=email)
-                raise forms.ValidationError('There is already a user registered with this emailid !')
+            if self.instance.pk:
+                try:
+                    UserProfile.objects.exclude(id=self.instance.pk).get(email=email)
+                    raise forms.ValidationError('There is already a user registered with this emailid !')
 
-            except UserProfile.MultipleObjectsReturned:
-                raise forms.ValidationError('There is already a user registered with this emailid !')
+                except UserProfile.MultipleObjectsReturned:
+                    raise forms.ValidationError('There is already a user registered with this emailid !')
 
-            except UserProfile.DoesNotExist:
-                pass
+                except UserProfile.DoesNotExist:
+                    pass
 
-        else:
+            else:
 
-            try:
-                UserProfile.objects.get(email=email)
-                raise forms.ValidationError('There is already a user registered with this emailid !')
+                try:
+                    UserProfile.objects.get(email=email)
+                    raise forms.ValidationError('There is already a user registered with this emailid !')
 
-            except UserProfile.MultipleObjectsReturned:
-                raise forms.ValidationError('There is already a user registered with this emailid !')
+                except UserProfile.MultipleObjectsReturned:
+                    raise forms.ValidationError('There is already a user registered with this emailid !')
 
-            except UserProfile.DoesNotExist:
-                pass
-                # return email
+                except UserProfile.DoesNotExist:
+                    pass
+                    # return email
 
-        return self.cleaned_data['email']
+        return self.cleaned_data.get('email')
 
     # clean email field
     # def clean_email(self):

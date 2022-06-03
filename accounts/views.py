@@ -411,7 +411,8 @@ def user_profile_validate(request):
     # shd always be ajax call****
     if not request.is_ajax():
         raise Error("should be ajax call")
-
+    if not settings.PINCODE_VALIDATE:
+        return HttpResponse('OK')
     if request.method == 'POST':
         form = UserProfileForm(request.POST)
 
@@ -462,7 +463,6 @@ def user_create_validate(request):
                 for error in form.errors:
                     e = form.errors[error]
                     errors_dict[error] = str(striptags(e))
-
             return HttpResponseBadRequest(json.dumps(errors_dict))
 
     else:
@@ -1755,7 +1755,7 @@ def ajax_signup(request, template_name='accounts/register.html'):
             req = request.GET['req_type']
             if req == 'signup':
                 t = loader.get_template('accounts/form_signup.html')
-                context = {}
+                context = {'USE_OTP':settings.USE_OTP}
                 request_context = RequestContext(request, context)
                 # print("request_context",request_context)
                 return HttpResponse(t.template.render(request_context))
@@ -1765,7 +1765,6 @@ def ajax_signup(request, template_name='accounts/register.html'):
     elif request.method == 'POST' and request.is_ajax:
         # create a form instance and populate it with data from the request:
         user_pref_form = UserProfileForm(request.POST)
-
         form_dict = request.POST.copy()
         if  settings.ECOMM_COUNTRY == "UK":
             form_dict['username'] = form_dict['email']
@@ -1777,17 +1776,17 @@ def ajax_signup(request, template_name='accounts/register.html'):
         # user_form =UserCreationForm()
         # print request.POST
         create_user_form = UserCreateForm(form_dict)
-        ex_user = User.objects.filter(email=form_dict['email'])
-        if ex_user:
-            resp = {'message': "", 'type': "error"}
-            str_error = ""
-            messages = {}
-           
-            resp['email'] = "There is already a user registered with this emailid !"
-            status_code = status.HTTP_400_BAD_REQUEST
-            return HttpResponse(json.dumps(resp), status=status_code)
+        if settings.EMAIL_MANDATORY:
+            ex_user = User.objects.filter(email=form_dict['email'])
+            if ex_user:
+                resp = {'message': "", 'type': "error"}
+                str_error = ""
+                messages = {}
+               
+                resp['email'] = "There is already a user registered with this emailid !"
+                status_code = status.HTTP_400_BAD_REQUEST
+                return HttpResponse(json.dumps(resp), status=status_code)
    
-            
         if user_pref_form.is_valid() and create_user_form.is_valid():
             city = user_pref_form.cleaned_data['city']
 
@@ -1919,7 +1918,7 @@ def ajax_signup(request, template_name='accounts/register.html'):
                 if fld == "password2":
                     fld = "password"
                 for err in errors:
-                    str_error += err.message
+                    str_error += str(err.message)
                 resp[fld] = str_error
             status_code = status.HTTP_400_BAD_REQUEST
             return HttpResponse(json.dumps(resp), status=status_code)
@@ -2147,7 +2146,7 @@ def ajax_mobile_validate(request):
         phone = data.get('phone')
 
         if phone:
-            if req_type == 'otp_verify' and request.user is None:
+            if req_type == 'otp_verify' and (request.user is None or str(request.user) == 'AnonymousUser'):
                 form = UserCreateForm({"username": phone, "password1": data.get("password"),
                                        "password2": data.get("password")})
             else:
@@ -2183,13 +2182,18 @@ def ajax_mobile_validate(request):
             if form.is_valid():
                 pass
             else:
-                print(form.errors)
+                if not settings.USE_OTP and 'username' in form.errors:
+                    errors_dict = {"phone": form.errors["username"]}
+                    return HttpResponseBadRequest(json.dumps(errors_dict))
                 if req_type == 'otp_verify' and request.user is None:
                     return HttpResponseBadRequest(json.dumps(form.errors))
                 elif req_type != 'otp_verify' and "username" in form.errors:
                     errors_dict = {"phone": form.errors["username"]}
                     return HttpResponseBadRequest(json.dumps(errors_dict))
-
+        if not settings.USE_OTP:
+            resp = {'message': "", 'type': "success"}
+            status_code = status.HTTP_200_OK
+            return HttpResponse(json.dumps(resp), status=status_code)
         if req_type == 'otp_req':
             if "phone" in data and data["phone"] is not None:
                 # commented for testing, need to uncomment *********

@@ -1,0 +1,52 @@
+{% load catalog_tags %}
+
+<div class=" card d-section d-spacing-medium">
+    <div>
+        <div class="d-box-group">
+            <div class="d-box d-text-center">
+                <div class=" card-header d-box-inner d-padding-small">
+                    <h5>
+                        <span>Other Locations on {{comp_name|default:"Wayanad Organics"}}</span>
+                    </h5>
+                </div>
+            </div>
+            {% for vp in other_vps %}
+            <div class="d-box">
+                <div class="d-box-inner d-padding-small">
+                    <form method="post" action="." class="form-inline add-prod-to-cart">
+                        {% csrf_token %}
+                        <input type="hidden" id="id_{{ vp.vendor.id }}-{{ vp.product.slug }}-product_slug" name="{{ vp.vendor.id }}-{{ vp.product.slug }}-product_slug" value="{{ vp.product.slug }}">
+                        <input type="hidden" id="id_{{ vp.vendor.id }}-{{ vp.product.slug }}-vendor_id" name="{{ vp.vendor.id }}-{{ vp.product.slug }}-vendor_id" value="{{ vp.vendor.id }}">
+                        <input type="hidden" id="id_{{ vp.vendor.id }}-{{ vp.product.slug }}-quantity" name="{{ vp.vendor.id }}-{{ vp.product.slug }}-quantity" value="1">
+                        <span class="d-button d-button-primary d-button-small d-float-right">
+                            <span class="d-button-inner">
+                                <button class="d-button-text" type="submit">Add to Cart</button>
+                            </span>
+                        </span>
+                    </form>
+                    <div class="d-row">
+                        <div class="d-section d-spacing-none">
+                            <span class="d-size-medium d-color-price">
+                                {% if vp.get_discount_percent > 0 %}
+                                <s>{{ vp.get_price_incl_tax|floatformat }}</s>
+                                {{ vp.get_discounted_price_incl_tax|floatformat }}
+                                {% else %}
+                                {{ vp.get_price_incl_tax|floatformat }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="d-section d-spacing-none">
+                            <span class="d-size-small d-color-secondary">
+                                Sold by:
+                            </span>
+                            <span class="d-size-small">
+                                {{ vp.vendor.title }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

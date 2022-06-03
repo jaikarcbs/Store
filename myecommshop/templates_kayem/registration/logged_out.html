@@ -1,0 +1,29 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load cache %}
+
+{% block menu %}
+{% comment %}
+	
+   {% cache 86400 site_wide_menu %}
+
+    {% endcache %}
+      {% category_list3 request %}
+{% endcomment %}
+{% endblock menu %}
+
+{% block content_body %}
+	
+
+	<!-- breadcrumb start -->
+	<section >
+		<div class="container ">
+			<div class="row">
+				<h4>You've Logged Out!</h4>
+				
+			</div>
+		</div>
+	</section>
+	<!-- breadcrumb end -->
+{% endblock %}

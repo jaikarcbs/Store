@@ -1,0 +1,150 @@
+{% load i18n %}
+{% load site_helper_tags %}
+{% load static %}
+{# mobile #}
+{% comment %}
+
+
+{% if request.user.is_authenticated %}
+    <li class="dropdown visible-xs ml-3">
+        <a href="#" class="hidden visible-xs" style="padding-left: 26px;"><i class="fa fa-user" aria-hidden="true"></i>&nbsp
+            Welcome {{ request.user|get_user_fname_lname:request.user.username }} !
+        </a>
+        <a href="#" class="hidden-xs"> <img src="{% static 'dist/images/profile.svg' %}" class="profile_pic">
+        </a>
+        <ul class="dropdown-menu-mb"style="padding-top:0;">
+            {% if not request.user.is_staff %}
+                <li><a class="dropdown-item" href="{% url 'your_account' %}"><i class="fa fa-user"></i> {% trans "Your Account" %}</a></li>
+            {% endif %}
+            {% if request.user.is_staff and not request.user.is_superuser %}
+                <li>
+                    <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                        <i class="fa fa-cog"></i> {% trans "Admin" %}
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'vendor_dashboard_redirect' %}">
+                        <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
+                    </a>
+                </li>
+            {% endif %}
+            {% if request.user.is_superuser %}
+                <li>
+                    <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                        <i class="fa fa-cog"></i> {% trans "Admin" %}
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item" href="{% url 'superadmin_dashboard_vendors' %}">
+                        <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
+                    </a>
+                </li>
+            {% endif %}
+            <li class="divider"></li>
+            <li>
+                <a id="account_logout" href="{% url 'logout' %}"><i class="fa fa-power-off"></i> {% trans "Log out" %}
+                </a>
+            </li>
+        </ul>
+    </li>
+{% else %}
+    <li class="visible-xs clk_FormReq" id="login"style="padding-top:10px;">
+        <a class="dropdown-item" href="{% url 'login' %}">
+            <i class="fa fa-sign-in 1x"></i> {% trans "Log in" %}
+        </a>
+    </li>
+    <li class="visible-xs clk_FormReq" id="signup"style="padding-top:10px;">
+        <a class="dropdown-item" href="{% url 'register' %}">
+            <i class="fa fa-user-plus 1x"></i> {% trans "Sign up" %}
+        </a>
+    </li>
+{% endif %}
+{% endcomment %}
+<style type="text/css">
+    .dropdown-menu{
+        min-width: 60px !important;
+    }
+
+    .dropdown-menu a:hover{
+        background-color: #D3D3D3 !important;
+    }
+
+</style>
+
+{# desktop #}
+{% if request.user.is_authenticated %}
+    <li class="nav-item ml-3 mt-1  hidden-xs">
+      <div class="dropdown">
+        <a href="#/" class="no_decor" data-toggle="dropdown">
+            <img src="{% static 'dist/images/profile.svg' %}" class="profile_pic">
+        </a>
+        <div class="dropdown-menu profile_dropdown">
+            {% if not request.user.is_staff %}
+                <a class="dropdown-item" href="{% url 'login_security' %}">
+                {{request.user.username}}</a>
+            {% else %}
+                <a class="dropdown-item" href="{% url 'login_security' %}">
+                {{ user.first_name }}</a>
+            {% endif %}
+            {% if request.user.is_staff and not request.user.is_superuser %}
+            {% comment %}
+                
+                <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                     Admin
+                </a>
+            {% endcomment %}
+                <a class="dropdown-item" href="{% url 'vendor_dashboard_redirect' %}">
+                    Dashboard
+                </a>
+                {% comment %}
+                    
+                <a class="dropdown-item" href="{% url 'order_item_list' %}">
+                    User Store
+                </a>
+                {% endcomment %}
+            {% endif %}
+            {% if request.user.is_superuser %}
+                <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                     Admin
+                </a>
+                <a class="dropdown-item" href="{% url 'superadmin_dashboard_vendors' %}">
+                    Dashboard
+                </a>    
+                {% comment %}
+                          
+                <a class="dropdown-item" href="{% url 'order_item_list' %}">
+                    User Store
+                </a>
+              {% endcomment %}      
+            {% endif %}
+                <a class="dropdown-item" id="account_logout" href="{% url 'ajax_logout' %}">
+                    Logout
+                </a>
+        </div>
+     </div>
+    </li>
+{% else %}
+    <li class="nav-item ml-3 mt-1  hidden-xs ">
+      <div class="dropdown">
+        <a href="#/" class="no_decor" data-toggle="dropdown">        
+           <img src="/static/dist/images/profile.svg" class="profile_pic">
+        </a>
+           <div class="dropdown-menu profile_dropdown">
+               <a class="clk_FormReq dropdown-item" id="login" href="{% url 'login' %}">
+                        Login
+               </a>
+                <a class="clk_FormReq dropdown-item" id="signup" href="{% url 'register' %}">
+                        Register
+                </a>
+           </div>
+
+        </div>
+    
+    </li>
+
+  
+
+{% endif %}
+
+

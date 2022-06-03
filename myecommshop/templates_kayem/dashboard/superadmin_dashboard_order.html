@@ -1,0 +1,851 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% block inline_css_style %}
+.axis .domain {
+display: none;
+}
+/* set the CSS */
+.bar {
+fill: steelblue;
+}
+.bar:hover {
+fill: brown;
+}
+.axis--x path {
+display: none;
+}
+.toolTip {
+position: absolute;
+display: none;
+min-width: 80px;
+height: auto;
+background: none repeat scroll 0 0 #ffffff;
+border: 1px solid #6F257F;
+padding: 14px;
+text-align: center;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+<style type="text/css">
+.btn_green,
+.btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green,
+.btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+<div class="container-fluid mt-5 mb-5">
+    <h5><strong>Super Admin Dashboard</strong></h5>
+    <div class="row mt-5 pr-3">
+        <div class="col-md-3 col-sm-3">
+            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                <li class="nav-item">
+                    <div id="vendor_summary_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#vendor_summary" onclick="location.href='{% url 'superadmin_dashboard_vendors' %}'">
+                        Franchisee Summary</div>
+                </li>
+                <li class="nav-item">
+                    <div id="order_summary_link" class="nav-link active cursor_pointer" data-toggle="tab" href="#order_summary" onclick="location.href='{% url 'superadmin_dashboard_order' %}'">
+                        Order Summary
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="customer_link" class="nav-link cursor_pointer" data-toggle="tab" href="#customer" onclick="location.href='{% url 'superadmin_dashboard_customer' %}'">Customer
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="queries_link" class="nav-link cursor_pointer" data-toggle="tab" href="#queries" onclick="location.href='{% url 'superadmin_dashboard_queries' %}'">Queries
+                    </div>
+                </li>
+                <li class=" nav-item">
+                    <div id="returns_link" class="nav-link cursor_pointer" data-toggle="tab" href="#returns" onclick="location.href='{% url 'superadmin_dashboard_returns' %}'">Returns
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="catalog_link" class="nav-link cursor_pointer" data-toggle="tab" href="#catalog" onclick="location.href='{% url 'superadmin_dashboard_catalog' %}'">Catalog
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="order_cancel_link" class="nav-link cursor_pointer" data-toggle="tab" href="#order_cancel" onclick="location.href='{% url 'superadmin_dashboard_order_cancel' %}'">Order
+                        Cancel
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="custom_cart_link" class="nav-link cursor_pointer" data-toggle="tab" href="#custom_cart" onclick="location.href='{% url 'custom_cart_view' %}'">Custom Cart</div>
+                </li>
+                <li class="nav-item">
+                    <div id="catalog_download_link" class="nav-link cursor_pointer" data-toggle="tab" href="#catalog_download" onclick="location.href='{% url 'superadmin_dashboard_catalog_download' %}'">
+                        Catalog Download
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="page_configs_link" class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_page_configs"> Page Configs</div>
+                    <div id="collapsible_page_configs" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="home_page_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'home_page_config_list'%}'">&nbsp;&nbsp; Home
+                                    Page </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="category_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='cat-home-page'%}'">&nbsp;&nbsp;
+                                    Category
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='brand-home-page'%}'">&nbsp;&nbsp;
+                                    Brand
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-home-page'%}'">&nbsp;&nbsp;
+                                    Franchisee
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_brand_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'">&nbsp;&nbsp;
+                                    Franchisee Brand
+                                    Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_cat_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-cat-home-page'%}'">&nbsp;&nbsp;
+                                    Franchisee
+                                    Category Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shop_by_brand_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-brand'%}'">&nbsp;&nbsp;
+                                    Shop By
+                                    Brand Banner Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shop_by_vendor_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'">&nbsp;&nbsp;
+                                    Shop By
+                                    Franchisee Banner Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="order_thank_u_config" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='order-thank-you-banner'%}'">&nbsp;&nbsp;
+                                    Order Thank
+                                    You Banner Config </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="finance_link" class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_finance">
+                        Finance</div>
+                    <div id="collapsible_finance" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="finance_vendor_payable" class="nav-link" data-toggle="tab" href="#vendor_payable" onclick="location.href='{% url 'superadmin_dashboard_finance'%}'">&nbsp;&nbsp;
+                                    Payable to Vendors </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="finance_shipping_charges" class="nav-link" data-toggle="tab" href="#shipping_charges" onclick="location.href='{% url 'shipping_charges_reconciliation'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Reconciliation </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="google_merchant_link" class="nav-link cursor_pointer" data-toggle="tab" href="#google_merchant" onclick="location.href='{% url 'superadmin_gmc_product_list'%}'">Google Merchant
+                        Center</div>
+                </li>
+                {% if use_shared_catalog == True %}
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup">
+                        Shared Catalog Setup </div>
+                    <div id="collapsible_catalog_setup" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link" data-toggle="tab" href="#cat_setup_category" onclick="location.href='{% url 'shared_catalog_setup'%}'">&nbsp;&nbsp;
+                                    Category
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#cat_setup_tax_classes" onclick="location.href='{% url 'shared_catalog_setup_taxclass'%}'">&nbsp;&nbsp;
+                                    Tax Classes </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="hsn_code_link" class="nav-link" data-toggle="tab" href="#cat_setup_hsn_code" onclick="location.href='{% url 'shared_catalog_setup_hsncode'%}'">&nbsp;&nbsp;
+                                    HSN Code </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="attr_options_link" class="nav-link" data-toggle="tab" href="#cat_setup_attr_options" onclick="location.href='{% url 'shared_catalog_setup_attributeoption'%}'">&nbsp;&nbsp;
+                                    Attribute Options </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_link" class="nav-link" data-toggle="tab" href="#cat_setup_brand" onclick="location.href='{% url 'shared_catalog_setup_brand'%}'">&nbsp;&nbsp;
+                                    Brand
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="products_link" class="nav-link" data-toggle="tab" href="#cat_setup_products" onclick="location.href='{% url 'shared_catalog_setup_product'%}'">&nbsp;&nbsp;
+                                    Products
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="upload_image_link" class="nav-link" data-toggle="tab" href="#cat_setup_upload_image" onclick="location.href='{% url 'shared_upload_image'%}'">&nbsp;&nbsp;
+                                    Upload Image </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shipping_charges_group_link" class="nav-link" data-toggle="tab" href="#cat_setup_ship_charge_grp" onclick="location.href='{% url 'shared_catalog_setup_shipping_charges'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Group </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup">
+                        Catalog Setup </div>
+                    <div id="collapsible_catalog_setup" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link" data-toggle="tab" href="#cat_setup_category" onclick="location.href='{% url 'dashboard_catalog_setup'%}'">&nbsp;&nbsp;
+                                    Category
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#cat_setup_tax_classes" onclick="location.href='{% url 'dashboard_catalog_setup_taxclass'%}'">&nbsp;&nbsp;
+                                    Tax Classes </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="hsn_code_link" class="nav-link" data-toggle="tab" href="#cat_setup_hsn_code" onclick="location.href='{% url 'dashboard_catalog_setup_hsncode'%}'">&nbsp;&nbsp;
+                                    HSN Code </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="attr_options_link" class="nav-link" data-toggle="tab" href="#cat_setup_attr_options" onclick="location.href='{% url 'dashboard_catalog_setup_attributeoption'%}'">&nbsp;&nbsp;
+                                    Attribute Options </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_link" class="nav-link" data-toggle="tab" href="#cat_setup_brand" onclick="location.href='{% url 'dashboard_catalog_setup_brand'%}'">&nbsp;&nbsp;
+                                    Brand
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="products_link" class="nav-link" data-toggle="tab" href="#cat_setup_products" onclick="location.href='{% url 'dashboard_catalog_setup_product'%}'">&nbsp;&nbsp;
+                                    Products
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="upload_image_link" class="nav-link" data-toggle="tab" href="#cat_setup_upload_image" onclick="location.href='{% url 'super_admin_dashboard_upload_image'%}'">&nbsp;&nbsp;
+                                    Upload Image </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shipping_charges_group_link" class="nav-link" data-toggle="tab" href="#cat_setup_ship_charge_grp" onclick="location.href='{% url 'super_admin_catalog_setup_shipping_charges'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Group </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <div id="delivery_opt_link" class="nav-link cursor_pointer" data-toggle="tab" href="#delivery_opt" onclick="location.href='{% url 'super_admin_dashboard_delivery_option'%}'">
+                        Delivery Option </div>
+                </li>
+                <li class="nav-item">
+                    <div id="Payment_opt_link" class="nav-link cursor_pointer"
+                    data-toggle="tab" href="#Payment_opt" onclick="location.href ='{% url 'super_admin_dashboard_payment_option' %}'">Payment Option</div>
+                </li>
+                <li class="nav-item">
+                    <div id="free_shipping_link" class="nav-link cursor_pointer" data-toggle="tab" href="#free_shipping" onclick="location.href='{% url 'super_admin_dashboard_free_shipping_ord_value'%}'">
+                        Free
+                        Shipping
+                        Order Value
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="payment_gate_link" class="nav-link cursor_pointer" data-toggle="tab" href="#payment_gate" onclick="location.href='{% url 'super_admin_catalog_setup_paymentgateway' %}'">Payment Gateway
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="service_point" class="nav-link cursor_pointer" data-toggle="tab" href="#service_point" onclick="location.href='{% url 'servicepoint_list' %}'">Service Point
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_delivery_config">
+                        Delivery Config </div>
+                    <div id="collapsible_delivery_config" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link " data-toggle="tab" href="#delivery_api" onclick="location.href='{% url 'delivery_api'%}'">&nbsp;&nbsp;
+                                    Delivery Api
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#delivery_zone" onclick="location.href='{% url 'delivery_zone'%}'">&nbsp;&nbsp;
+                                    Delivery Zone</a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link " data-toggle="tab" href="#delivery_type" onclick="location.href='{% url 'delivery_type'%}'">&nbsp;&nbsp;
+                                    Delivery Type </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#delivery_slot" onclick="location.href='{% url 'delivery_slot'%}'">&nbsp;&nbsp;
+                                    Delivery Slot </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="delivery_choice" class="nav-link" data-toggle="tab" href="#delivery_choice" onclick="location.href='{% url 'delivery_choice'%}'">&nbsp;&nbsp;
+                                    Delivery Choice </a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="servicecode_list" class="nav-link" data-toggle="tab" href="#servicecode_list" onclick="location.href='{% url 'servicecode_list'%}'">&nbsp;&nbsp;
+                                    Service Code </a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="consignstatus_list" class="nav-link" data-toggle="tab" href="#consignstatus_list" onclick="location.href='{% url 'consignstatus_list'%}'">&nbsp;&nbsp;
+                                      Consign Status</a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="delapikeyname_list" class="nav-link" data-toggle="tab" href="#delapikeyname_list" onclick="location.href='{% url 'delapikeyname_list'%}'">&nbsp;&nbsp;
+                                      Delivery Api Key</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="subscription_link" class="nav-link cursor_pointer" data-toggle="tab" href="#subscription" onclick="location.href='{% url 'subscription_list' %}'">
+                        Subscription
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9 col-sm-9 shadow">
+            <div class="tab-content font_size_14 mt-5 mb-5">
+                <div id="accordion_2">
+                    <div class="card admin_dash_card">
+                        <div class="card-header">
+                            <a class="collapsed card-link" data-toggle="collapse" href="#collapse_pending_orders">
+                                <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                <strong>Pending Orders</strong>
+                            </a>
+                        </div>
+                        <div id="collapse_pending_orders" class="collapse show checkout_collapse" data-parent="#accordion_2">
+                            <div class="card-body font_12">
+                                <a href="{% url 'pending_order_list_all'  %}" class="btn btn_green border_radius col-md-4 col-sm-4 offset-md-4 offset-sm-4">View Pending Orders </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card admin_dash_card">
+                        <div class="card-header">
+                            <a class="card-link" data-toggle="collapse" href="#collapse_ord_val">
+                                <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                <strong>Order Value</strong>
+                            </a>
+                        </div>
+                        <div id="collapse_ord_val" class="collapse checkout_collapse" data-parent="#accordion_2">
+                            <div class="card-body">
+                                <form action="." method="post">
+                                    <div class="row">
+                                        {% csrf_token %}
+                                        {% if order_value_form.errors %}
+                                        <p style="color:red;">{{order_value_form.non_field_errors | striptags}}</p>
+                                        {% endif %}
+                                        <div class="col-md-3"> {{ order_value_form.from_datewise| as_crispy_field }} </div>
+                                        <div class="col-md-3"> {{ order_value_form.thru_datewise| as_crispy_field }} </div>
+                                        <div class="col-md-3"> {{ order_value_form.order_status| as_crispy_field }} </div>
+                                        <div class="col-md-3">
+                                            <input type="submit" value="Apply Filter" class="btn btn_green border_radius btn-sm btn-block" style="margin-top: 32px;">
+                                            <input type="hidden" name="filter_type" value="datewise">
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div style="padding:10px;" class="table-responsive">
+                                <table class="table table-bordered ">
+                                    <tr>
+                                        <th>No Of Orders</th>
+                                        <th>Cash on Delivery</th>
+                                        <th>Net Banking</th>
+                                        <th>Credit / Debit Card</th>
+                                        <th>Reward Points({{comp_name|default:"Wayanad Organics"}}Cash)</th>
+                                        <th>Coupon</th>
+                                        <th>Total Value</th>
+                                    </tr>
+                                    {% if order_qs %}
+                                    <tr>
+                                        <td>{{total_orders}}</td>
+                                        <td>{{cod_total_value}}</td>
+                                        <td>{{net_banking_total_value}}</td>
+                                        <td>{{credit_or_debit_card_total_value}}</td>
+                                        <td>{{redeemed_reward_points_total_value}}</td>
+                                        <td>{{total_coupon_value}}</td>
+                                        <td>{{total_value}}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="7">No orders placed in this range</td>
+                                    </tr>
+                                    {% endif %}
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card admin_dash_card">
+                        <div class="card-header">
+                            <a class="collapsed card-link" data-toggle="collapse" href="#collapse_download_summ">
+                                <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                <strong>Download Orders</strong>
+                            </a>
+                        </div>
+                        <div id="collapse_download_summ" class="collapse checkout_collapse" data-parent="#accordion_2">
+                            <div class="card-body font_12 text-justify">
+                                <form action="." method="post">
+                                    <div class="row">
+                                        {% csrf_token %}
+                                        {% if download_form.errors %}
+                                        <p style="color:red;">{{download_form.non_field_errors | striptags}}</p>
+                                        {% endif %}
+                                        <div class="col-md-3"> {{ download_form.from_date| as_crispy_field }} </div>
+                                        <div class="col-md-3"> {{ download_form.thru_date| as_crispy_field }} </div>
+                                    </div>
+                                    <div class="col-md-12 color_brown" style="padding-top:20px;">
+                                        <h5>Select Vendors</h5>
+                                        <hr>
+                                    </div>
+                                    <div class="col-md-12 custom-control custom-checkbox" style="padding-top:10px;padding-bottom:10px;"><input type="checkbox" class="checkboxinput custom-control-input" id="ckbCheckAllVendors" name="all_vendors" />
+                                    <label for="ckbCheckAllVendors" class="custom-control-label"> All Vendors<br /></label></div>
+                                    <div class="row" style="padding-left:15px;">
+                                        {% for vendor in vendors_list%}
+                                        <div class="col-md-3 custom-control custom-checkbox">
+                                            <input type="checkbox" id="{{vendor.slug}}" name="vendors" 
+                                            class=" checkboxinput custom-control-input vendors mr-1" value="{{vendor.slug}}">
+                                            <label for="{{vendor.slug}}" class="custom-control-label">{{vendor.title}}</label>
+                                        </div>
+                                        {%endfor%}
+                                    </div>
+                                    <div class="col-md-12 color_brown" style="padding-top:20px;">
+                                        <h5>Select States</h5>
+                                        <hr>
+                                    </div>
+                                    <div class="col-md-12 custom-control 
+                                        custom-checkbox" style="padding-top:10px;padding-bottom:10px;"><input type="checkbox" id="ckbCheckAllStates" class="checkboxinput custom-control-input" name="all_vendors" />
+                                        <label for="ckbCheckAllStates" class="custom-control-label"> All States<br /></label>
+                                    </div>
+                                    {% for state in states_list%}
+                                    <div class="col-md-3 custom-control custom-checkbox">
+                                        <input type="checkbox" id="{{state.iso_code}}" name="states" class=" checkboxinput custom-control-input states mr-1" value="{{state.iso_code}}">
+                                        <label for="{{state.iso_code}}" class="custom-control-label">{{state.name}}</label>
+                                    </div>
+                                    {%endfor%}
+                                    <div class="col-md-12" style="padding-top:20px;">
+                                        <input type="submit" name="submit" value="Download" class="col-md-3 col-sm-3 btn btn_green border_radius btn-sm btn-block mt-5">
+                                        <input type="hidden" name="filter_type" value="orders_download">
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mb-3"></div>
+    {% comment %}
+    <div class="row">
+        <div class="col-md-12">
+            <form action="." method="post">
+                {% csrf_token %}
+                <div class="col-md-12">
+                    <h4>Daywise Date Range filter</h4>
+                    <hr>
+                    {% if daywise_form.errors %}
+                    <p style="color:red;">{{daywise_form.non_field_errors | striptags}}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-3"> {{ daywise_form.daywise_from_date| as_crispy_field }} </div>
+                <div class="col-md-3"> {{ daywise_form.daywise_thru_date| as_crispy_field }} </div>
+                <div class="col-md-3">
+                    <input type="submit" value="Apply Filter" class="btn btn-primary" style="margin-top: 23px;" />
+                    <input type="hidden" name="filter_type" value="daywise">
+                </div>
+                <div class="col-md-12">
+                    <hr>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-12 text-center">
+            <h4>Daily Order count chart</h4>
+        </div>
+        <div class="col-md-12" id="daywise_div_order_count"> </div>
+        <div class="col-md-12 text-center">
+            <h4>Daily Order value Chart</h4>
+        </div>
+        <div class="col-md-12" id="daywise_div_order_value"> </div>
+    </div>
+    {% endcomment %}
+    {% comment %}
+    <div class="row">
+        <div class="col-md-12">
+            <form action="." method="post">
+                {% csrf_token %}
+                <div class="col-md-12">
+                    <h4>Monthwise Date Range filter</h4>
+                    <hr>
+                    {% if monthwise_form.errors %}
+                    <p style="color:red;">{{monthwise_form.non_field_errors | striptags}}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-3"> {{ monthwise_form.monthwise_from_date| as_crispy_field }} </div>
+                <div class="col-md-3"> {{ monthwise_form.monthwise_thru_date| as_crispy_field }} </div>
+                <div class="col-md-3">
+                    <input type="submit" value="Apply Filter" class="btn btn-primary" style="margin-top: 23px;" />
+                    <input type="hidden" name="filter_type" value="monthwise">
+                </div>
+                <div class="col-md-12">
+                    <hr>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-6 text-center">
+            <h4>Monthly Order count chart</h4>
+        </div>
+        <div class="col-md-6 text-center">
+            <h4>Monthly Order value chart</h4>
+        </div>
+        <div class="col-md-6" id="monthwise_div_order_count"> </div>
+        <div class="col-md-6" id="monthwise_div_order_value"> </div>
+    </div>
+    {% endcomment %}
+</div>
+{% endblock content_body %}
+{% block scripts %}
+{{ block.super }}
+<script src="https://d3js.org/d3.v4.min.js"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+    $("#ckbCheckAllVendors").click(function() {
+        $(".vendors").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+<script type="text/javascript">
+$(document).ready(function() {
+    $("#ckbCheckAllStates").click(function() {
+        $(".states").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+<script>
+$(function() {
+
+    make_daywise_order_count_chart("daywise_div_order_count");
+    make_daywise_order_value_chart("daywise_div_order_value");
+    make_monthwise_order_count_chart("monthwise_div_order_count");
+    make_monthwise_order_value_chart("monthwise_div_order_value");
+
+
+    make_order_status_chart("order_status_summ_div");
+
+    function make_order_status_chart(div_id) {
+        // body...
+        data = [
+            { % for k, s in status_summ_list % } { { % if k % }
+                shipping_city_name: '{{k}}', { %
+                    else % }
+                shipping_city_name: 'none', { % endif % }
+
+                submitted_orders: { { s.submitted_orders } },
+                    processed_orders: { { s.processed_orders } },
+                    shipped_orders: { { s.shipped_orders } },
+                    total: { { s.total_pending_orders } },
+
+            },
+            { % endfor % }
+        ];
+
+        var keys = ['submitted_orders', 'processed_orders', 'shipped_orders'];
+
+        make_stacked_bar_chart(div_id, data, keys,
+            function(a, b) { return b.total - a.total; },
+            function(d) { return d.shipping_city_name; },
+            function(d) { return d.total; },
+            function(d) { return d.data.shipping_city_name; }
+        );
+    }
+
+
+    function make_stacked_bar_chart(div_id, data, keys, sort_compare_func, x_domain_func, y_domain_func, x_value_func) {
+        // body...
+
+        // var div_id="order_status_summ_div" ;
+        var div = d3.select("#" + div_id);
+
+        // var div_width = $('#' + div_id ).width() , div_height = 500 ;
+        var div_width = $('#' + div_id).width(),
+            div_height = 500;
+
+        var svg = div.append("svg")
+            .attr("width", div_width)
+            .attr("height", div_height);
+
+
+        var margin = { top: 20, right: 20, bottom: 100, left: 40 },
+            width = +svg.attr("width") - margin.left - margin.right,
+            height = +svg.attr("height") - margin.top - margin.bottom,
+            g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        var x = d3.scaleBand()
+            .rangeRound([0, width])
+            .paddingInner(0.05)
+            .align(0.1);
+
+        var y = d3.scaleLinear()
+            .rangeRound([height, 0]);
+
+        // var z = d3.scaleOrdinal()
+        //     .range(["#98abc5", "#8a89a6", "#7b6888"]);
+        // var z = d3.scaleOrdinal()
+        //     .range(["#98abc5", "#8a89a6", "#7b6888", "#6b486b", "#a05d56", "#d0743c", "#ff8c00"]);
+        var z = d3.scaleOrdinal()
+            .range(["#98abc5", "#6b486b", "#ff8c00"]);
+
+
+        data.sort(sort_compare_func);
+        x.domain(data.map(x_domain_func));
+        y.domain([0, d3.max(data, y_domain_func)]).nice();
+        z.domain(keys);
+
+        g.append("g")
+            .selectAll("g")
+            .data(d3.stack().keys(keys)(data))
+            .enter().append("g")
+            .attr("fill", function(d) { return z(d.key); })
+            .selectAll("rect")
+            .data(function(d) { return d; })
+            .enter().append("rect")
+            .attr("x", function(d) {
+                return x(x_value_func(d));
+            })
+            .attr("y", function(d) { return y(d[1]); })
+            .attr("height", function(d) { return y(d[0]) - y(d[1]); })
+            .attr("width", x.bandwidth());
+
+        g.append("g")
+            .attr("class", "axis")
+            .attr("transform", "translate(0," + height + ")")
+            .call(d3.axisBottom(x))
+            .selectAll("text")
+            .attr("y", 0)
+            .attr("x", 9)
+            .attr("dy", ".35em")
+            .attr("transform", "rotate(90)")
+            .style("text-anchor", "start");
+
+        g.append("g")
+            .attr("class", "axis")
+            .call(d3.axisLeft(y).ticks(null, "s"))
+            .append("text")
+            .attr("x", 2)
+            .attr("y", y(y.ticks().pop()) + 0.5)
+            .attr("dy", "0.32em")
+            .attr("fill", "#000")
+            .attr("font-weight", "bold")
+            .attr("text-anchor", "start")
+            .text("Order Count");
+
+        var legend = g.append("g")
+            .attr("font-family", "sans-serif")
+            .attr("font-size", 10)
+            .attr("text-anchor", "end")
+            .selectAll("g")
+            .data(keys.slice().reverse())
+            .enter().append("g")
+            .attr("transform", function(d, i) { return "translate(0," + i * 20 + ")"; });
+
+        legend.append("rect")
+            .attr("x", width - 19)
+            .attr("width", 19)
+            .attr("height", 19)
+            .attr("fill", z);
+
+        legend.append("text")
+            .attr("x", width - 24)
+            .attr("y", 9.5)
+            .attr("dy", "0.32em")
+            .text(function(d) { return d; });
+    }
+
+
+
+
+    function make_daywise_order_value_chart(div_id) {
+
+        var data = [
+            { % for summ in daywise_summ % } { date: '{{summ.ordered_on|date}}', order_count: { { summ.order_count } }, order_value: { { summ.order_value } } },
+            { % endfor % }
+        ];
+
+        make_bar_chart(div_id,
+            data,
+            function(d) { return d.date; },
+            function(d) { return d.order_value; },
+            "Date",
+            "Order Value",
+            function(d) { return d.date; },
+            function(d) { return d.order_value; },
+            function(d) {
+                return "Date : " + (d.date) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value);
+            }
+        );
+    }
+
+    function make_daywise_order_count_chart(div_id) {
+
+        var data = [
+            { % for summ in daywise_summ % } { date: '{{summ.ordered_on|date}}', order_count: { { summ.order_count } }, order_value: { { summ.order_value } } },
+            { % endfor % }
+        ];
+
+        make_bar_chart(div_id,
+            data,
+            function(d) { return d.date; },
+            function(d) { return d.order_count; },
+            "Date",
+            "Order Count",
+            function(d) { return d.date; },
+            function(d) { return d.order_count; },
+            function(d) {
+                return "Date : " + (d.date) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value);
+            }
+        );
+    }
+
+    function make_monthwise_order_value_chart(div_id) {
+
+        var data = [
+            { % for st, end, c, v in month_summ % } { start: '{{st|date}}', end: '{{end|date}}', order_count: { { c } }, order_value: { { v } } },
+            { % endfor % }
+        ];
+
+        make_bar_chart(div_id,
+            data,
+            function(d) { return d.start; },
+            function(d) { return d.order_value; },
+            "Date",
+            "Order Value",
+            function(d) { return d.start; },
+            function(d) { return d.order_value; },
+            function(d) {
+                return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value);
+            }
+        );
+    }
+
+    function make_monthwise_order_count_chart(div_id) {
+
+        var data = [
+            { % for st, end, c, v in month_summ % } { start: '{{st|date}}', end: '{{end|date}}', order_count: { { c } }, order_value: { { v } } },
+            { % endfor % }
+        ];
+
+        make_bar_chart(div_id,
+            data,
+            function(d) { return d.start; },
+            function(d) { return d.order_count; },
+            "Date",
+            "Order Count",
+            function(d) { return d.start; },
+            function(d) { return d.order_count; },
+            function(d) {
+                return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value);
+            }
+        );
+    }
+
+
+    function make_bar_chart(div_id, data, x_domain_func, y_domain_func, x_axis_title, y_axis_title, x_value_func, y_value_func, tooltip_template_func) {
+
+        var margin = { top: 20, right: 20, bottom: 100, left: 40 },
+            width = $("#" + div_id).width() - margin.left - margin.right,
+            height = 500 - margin.top - margin.bottom;
+
+        var x = d3.scaleBand().rangeRound([0, width]).padding(0.1),
+            y = d3.scaleLinear().rangeRound([height, 0]);
+
+        var div = d3.select("#" + div_id);
+
+        var tooltip = d3.select("body").append("div").attr("class", "toolTip");
+
+        var svg = div.append("svg")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom);
+
+
+        var g = svg.append("g")
+            .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        // var data = [
+        //     {% for summ in daywise_summ %}
+        //       {date: '{{summ.ordered_on}}' , order_count: {{summ.order_count}} ,  order_value : {{summ.order_value}}   },
+        //     {% endfor %}
+        // ];
+
+
+        x.domain(data.map(x_domain_func));
+        y.domain([0, d3.max(data, y_domain_func)]);
+        // x.domain(data.map(function(d) { return d.date; }));
+        // y.domain([0, d3.max(data, function(d) { return d.order_count; })]);
+
+        g.append("g")
+            .attr("class", "axis axis--x")
+            .attr("transform", "translate(0," + height + ")")
+            .call(d3.axisBottom(x))
+            .selectAll("text")
+            .attr("y", 0)
+            .attr("x", 9)
+            .attr("dy", ".35em")
+            .attr("transform", "rotate(90)")
+            .style("text-anchor", "start");
+
+        svg.append("text") // text label for the x axis
+            .attr("transform", "translate(" + (width / 2) + " ," + (height + margin.bottom) + ")")
+            .style("text-anchor", "middle")
+            .text(x_axis_title);
+
+        g.append("g")
+            .attr("class", "axis axis--y")
+            .call(d3.axisLeft(y).ticks(10, "s"));
+
+        svg.append("text")
+            .attr("transform", "rotate(-90)")
+            .attr("y", 0)
+            .attr("x", 0 - (height / 2))
+            .attr("dy", "1em")
+            .style("text-anchor", "middle")
+            .text(y_axis_title);
+
+        g.selectAll(".bar")
+            .data(data)
+            .enter().append("rect")
+            .attr("class", "bar")
+            .attr("x", function(d) { return x(x_value_func(d)); })
+            .attr("y", function(d) { return y(y_value_func(d)); })
+            .attr("width", x.bandwidth())
+            .attr("height", function(d) { return height - y(y_value_func(d)); })
+            .on("mousemove", function(d) {
+                tooltip
+                    .style("left", d3.event.pageX - 50 + "px")
+                    .style("top", d3.event.pageY - 70 + "px")
+                    .style("display", "inline-block")
+                    .html(tooltip_template_func(d));
+
+            })
+            .on("mouseout", function(d) { tooltip.style("display", "none"); });
+
+    }
+
+
+});
+</script>
+{% endblock scripts %}

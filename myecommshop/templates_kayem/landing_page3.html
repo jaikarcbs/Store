@@ -1,0 +1,996 @@
+{% extends "landing_page_base2.html" %}
+
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load seo_content_tags %}
+{% load markdown_deux_tags %}
+{% load markdown_filter %}
+{% load static %}
+{% load cache %}
+{% load mathfilters %}
+
+
+{% block meta_seo %}
+  <meta name="description" content="{{ company_profile.meta_description }}">
+  <meta name="keywords" content="{{ company_profile.meta_keywords }}">
+{% endblock meta_seo %}
+
+
+
+{% block inline_css_style %}
+.slick-slider .slick-arrow {
+    right: 0;
+    border-radius: 4px 0 0 4px;
+}
+
+.slick-slider .slick-arrow.slick-disabled {
+    opacity: 0;
+}
+
+@media only screen {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    -webkit-align-self: center;
+    -ms-flex-item-align: center;
+    align-self: center;
+    padding: 20px 1px;
+    box-shadow: 1px 2px 10px -1px rgba(0, 0, 0, .3);
+    background-color: hsla(0, 0%, 100%, .98);
+    cursor: pointer;
+  }
+}
+@media only screen and (min-width: 700px) {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    -webkit-align-self: center;
+    -ms-flex-item-align: center;
+    align-self: center;
+    padding: 52px 22px;
+    box-shadow: 1px 2px 10px -1px rgba(0, 0, 0, .3);
+    background-color: hsla(0, 0%, 100%, .98);
+    cursor: pointer;
+  }
+}
+
+
+.slick-slide {
+    height: auto;
+}
+
+hr {
+    background-color: transparent;
+    display: block;
+    height: 1px;
+    border-width: 0;
+    border-top: 1px solid #e7e7e7;
+    line-height: 19px;
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.d-border-boxshadow {
+    background-color: #ffff;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, .08);
+}
+
+/* COMMON CSS */
+
+.flex-container {
+  /* We first create a flex layout context */
+  display: flex;
+
+  /* Then we define the flow direction
+     and if we allow the items to wrap
+   * Remember this is the same as:
+   * flex-direction: row;
+   * flex-wrap: wrap;
+   * flex-flow: row wrap;
+   */
+
+  /* Then we define how is distributed the remaining space */
+  justify-content: flex-start;
+}
+
+@media only screen {
+  .homepage-col div {
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+}
+
+.flex-container .flex-top img {
+    width: 124px;
+}
+@media only screen and (min-width: 700px) {
+.homepage-col div {
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+}
+@media only screen {
+  .homepage-col-side div {
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+  }
+}
+@media only screen and (min-width: 700px) {
+  .homepage-col-side div {
+      background-size: cover;
+      background-repeat: no-repeat;
+  }
+}
+
+@media only screen {
+  .autoplay-1 div {
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+  }
+}
+@media only screen and (min-width: 700px) {
+  .autoplay-1 div {
+      background-size: cover;
+      background-repeat: no-repeat;
+  }
+}
+.flex-container .flex-top {
+    padding:.5rem;
+    margin: 1rem;
+}
+
+
+{% endblock inline_css_style %}
+
+
+{% block head_title %} {% endblock %}
+
+{% comment %}
+
+{% block styles %}
+{{ block.super }}
+  <style>
+.homepage-wrapper  {
+
+  margin-left: 0px;
+  margin-right: 0px;
+  margin-top:10px;
+  margin-bottom:10px;
+
+
+}
+  </style>
+{% endblock styles %}
+{% endcomment %}
+{% block head %}
+
+  <link href="{{comp_url|default:""}}" rel="canonical"/>
+  <meta name="google-site-verification" content="wQ_oScXJj-3IND6RNa4_chGipmtQzOuzCOwY_nGbhac"/>
+
+  {#<!-- You can use open graph tags to customize link previews.#}
+  {#Learn more: https://developers.facebook.com/docs/sharing/webmasters -->#}
+  <meta property="og:url" content="{{ request.get_host }}"/>
+  <meta property="og:type" content="website"/>
+  {#<meta property="og:title" content=""/>#}
+  {#<meta property="og:description" content="Your description"/>#}
+  <meta property="og:image" content="{{ request.get_host }}/static/dist/images/logo.png"/>
+{% endblock head %}
+
+{% block cityicon %}
+  <li class="nav-item city-navbar">
+    <a class="nav-link"  data-toggle="modal" data-target="#pincodeModal">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18px" x="0px" y="0px" viewBox="0 0 1000 1000"
+         enable-background="new 0 0 1000 1000"
+         xml:space="preserve" fill="#000">
+      <g>
+        <path d="M500,804.3c123.8-134.1,283.7-350.7,283.7-459.1c0-154.7-128.9-283.7-283.7-283.7c-154.7-5.2-283.7,123.8-283.7,283.7C216.3,453.6,376.2,670.2,500,804.3 M500,881.7c0,0-335.3-350.7-335.3-536.4C164.7,159.6,314.3,10,500,10c185.7,0,335.3,149.6,335.3,335.3C835.3,530.9,500,881.7,500,881.7L500,881.7L500,881.7z"/>
+        <path d="M500,458.7c61.9,0,113.5-51.6,113.5-113.5c0-61.9-51.6-113.5-113.5-113.5c-61.9,0-113.5,51.6-113.5,113.5C386.5,407.2,438.1,458.7,500,458.7 M500,510.3c-92.8,0-165.1-72.2-165.1-165.1c0-92.8,72.2-165.1,165.1-165.1c92.8,0,165.1,72.2,165.1,165.1C665.1,438.1,592.8,510.3,500,510.3L500,510.3L500,510.3z"/>
+        <path d="M634.1,773.4v51.6c82.5,15.5,134.1,36.1,149.6,51.6c-20.6,20.6-113.5,61.9-283.7,61.9c-165.1,0-263.1-41.3-283.7-61.9c15.5-15.5,67.1-41.3,159.9-51.6v-51.6c-123.8,15.5-211.5,56.7-211.5,103.2C164.7,938.4,314.3,990,500,990c185.7,0,335.3-51.6,335.3-113.5C835.3,830.1,752.7,788.8,634.1,773.4z"/>
+      </g>
+      </svg>
+
+      <span class="city-location-title">
+        <span>{% if user_pref_pincode %}{{ user_pref_pincode }}{% else %}Location{% endif %}</span>
+      </span>
+    </a>
+  </li>
+{% endblock cityicon %}
+
+{% block menu %}
+  {% if not company_profile.hide_mainmenu_banner %}
+    {% comment %}
+
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+      {% category_list3 request %}
+    {% endcomment %}
+
+
+  {% endif %}
+{% endblock menu %}
+
+{% block carousel %}
+  {% if messages %}
+    <section class="">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+            <ul class="messages list-unstyled" id="messages">
+              {% for message in messages %}
+
+                <li>
+                  {% if message.tags == "info" or message.tags == "debug" %}
+
+                    <div class="alert-dismissible alert alert-info" role="alert">
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span></button>
+                      {{ message }}</div>
+                  {% endif %}
+                </li>
+                {% if message.tags == "error" %}
+
+                  <div class="alert-dismissible alert alert-danger" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span></button>
+                    {{ message }}</div>
+                {% endif %}
+                </li>
+                {% if message.tags == "warning" %}
+
+                  <div class="alert-dismissible alert alert-warning" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span></button>
+                    {{ message }}</div>
+                {% endif %}
+                </li>
+                {% if message.tags == "success" %}
+
+                  <div class="alert-dismissible alert alert-success" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                      <span aria-hidden="true">&times;</span></button>
+                    {{ message }}</div>
+                {% endif %}
+                </li>
+
+              {% endfor %}
+            </ul>
+            <div id="message">
+              <div style="padding: 10px 10px 0 10px; position: fixed; top: 1rem; right: 1rem; z-index: 1;">
+                <ul class="messages list-unstyled" id="messages">
+                 {% if messages %}
+                 {% for message in messages %}
+                 <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                 {% endfor %}
+                 {% endif %}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+    <!-- <link type="text/css" rel="stylesheet" href="/static/dist/style.css"/> -->
+
+{% endblock carousel %}
+
+{% block content_header %}
+{% endblock content_header %}
+
+{% block content_body %}
+
+ <div class="container-fluid">
+  <!-- vendors start -->
+  {% if request.user.is_authenticated or request.user.is_staff == False or city %}
+  <div class="homepage-wrapper">
+    {% if homepage_config.main_banner %}
+    <div class="d-none d-sm-block">
+      <div class="row homepage-redesign hidden-xs ">
+        <!-- home page banner -->
+        <div class="px-3 autoplay_main_banner homepage-col 
+                {% if homepage_config.main_banner_cols == '1-col' %}
+                  col-md-3
+                {% elif homepage_config.main_banner_cols == '2-col' %}
+                  col-md-6
+                {% elif homepage_config.main_banner_cols == '3-col' %}
+                  col-md-9
+                {% elif homepage_config.main_banner_cols == '4-col' %}
+                  col-md-12
+                {% endif %}
+                    ">
+          {% include "catalog/includes/homepage_banner.html" %}
+        </div>
+      <div class="
+              {% if homepage_config.sub_banner_cols == '1-col' %}
+                col-md-3
+              {% elif homepage_config.sub_banner_cols == '2-col' %}
+                col-md-6
+              {% elif homepage_config.sub_banner_cols == '3-col' %}
+                col-md-9
+              {% elif homepage_config.sub_banner_cols == '4-col' %}
+                col-md-12
+              {% endif %}
+                  " >
+         <div class="row">
+            <!-- side Banner1 -->
+            {% if homepage_config.side_banner1 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+              {% include "catalog/includes/sidebanner1.html" %}
+            </div>
+            {% endif %}
+            {% if homepage_config.side_banner2 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+              {% include "catalog/includes/sidebanner2.html" %}
+            </div>
+            {% endif %}
+          </div>
+      </div>
+    </div>
+  </div>
+
+    <div class="row homepage-redesign visible-xs d-block d-sm-none">
+      <!-- home page banner -->
+      <div class="autoplay_main_banner homepage-col
+              {% if homepage_config.main_banner_cols == '1-col' %}
+                col-md-3
+              {% elif homepage_config.main_banner_cols == '2-col' %}
+                col-md-6
+              {% elif homepage_config.main_banner_cols == '3-col' %}
+                col-md-9
+              {% elif homepage_config.main_banner_cols == '4-col' %}
+                col-md-12
+              {% endif %} " style="padding:0">
+        {% include "catalog/includes/homepage_banner_mobile_view.html" %}
+      </div>
+      <div class="
+              {% if homepage_config.sub_banner_cols == '1-col' %}
+                col-md-3
+              {% elif homepage_config.sub_banner_cols == '2-col' %}
+                col-md-6
+              {% elif homepage_config.sub_banner_cols == '3-col' %}
+                col-md-9
+              {% elif homepage_config.sub_banner_cols == '4-col' %}
+                col-md-12
+              {% endif %} ">
+
+
+        <div class="row">
+          <!-- sidebanner 1-->
+          {% if homepage_config.side_banner1 %}
+          <div class="col-md-12 autoplay_side_banner homepage-col-side">
+            {% include "catalog/includes/sidebanner1_mobile_view.html" %}
+          </div>
+          {% endif %}
+          <!-- sidebanner 2-->
+          {% if homepage_config.side_banner2 %}
+          <div class="col-md-12 autoplay_side_banner homepage-col-side">
+            {% include "catalog/includes/sidebanner2_mobile_view.html" %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <!-- vendors -->
+    <!-- {% include "catalog/includes/vendors.html" %} -->
+    <!-- top brands-->
+    {% if top_brands %}
+    {% include "catalog/includes/top_brands.html" %}
+    {% endif %}
+    <!-- rows-->
+    {% include "catalog/includes/rows.html" %}
+  </div>
+  {%endif%}
+</div>
+{% endblock content_body %}
+
+
+
+{% block support %}
+
+  {% comment %}
+  <section class="how-it-works-section">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 how-it-works-col">
+          <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col pull-center">
+            <h3> How It Works </h3>
+            <div class="line"></div>
+          </div>
+          <div class="col-lg-1"></div>
+          <div class="col-xs-12 col-sm-6 col-md-4 col-lg-2 select-city steps no-border-sm">
+            <div class="icon-div">
+              <i class="fa fa-home fa-2x" aria-hidden="true"></i>
+            </div>
+            <h4> 1. Select your city </h4>
+            <p> Select your residing city </p>
+          </div>
+          <div class="col-xs-12 col-sm-6 col-md-4 col-lg-2 select-vendor steps no-border-sm">
+            <div class="icon-div">
+              <i class="fa fa-users fa-2x" aria-hidden="true"></i>
+            </div>
+            <h4> 2. Select vendor shop </h4>
+            <p> Select one of your favorite vendors</p>
+          </div>
+          <div class="col-xs-12 col-sm-6 col-md-4 col-lg-2 browse-products steps no-border-sm">
+            <div class="icon-div">
+              <i class="fa fa-shopping-cart fa-2x" aria-hidden="true"></i>
+            </div>
+            <h4> 3. Browse products </h4>
+            <p> Browse the products by category/brand OR search directly in the search bar</p>
+          </div>
+          <div class="col-xs-12 col-sm-6 col-md-4 col-lg-2 buy steps no-border-sm">
+            <div class="icon-div">
+              <i class="fa fa-credit-card fa-2x" aria-hidden="true"></i>
+            </div>
+            <h4> 4. Buy </h4>
+            <p> Buy products through simple single page checkout/purchase process. </p>
+          </div>
+          <div class="col-xs-12 col-sm-6 col-md-4 col-lg-2 steps goods no-border-sm">
+            <div class="icon-div">
+              <i class="fa fa-truck fa-2x" aria-hidden="true"></i>
+            </div>
+            <h4> 5. Goods Delivered </h4>
+            <p> Receive goods at your doorstep.</p>
+          </div>
+          <div class="col-lg-1 col-md-1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endcomment %}
+
+<!-- <style>
+  .bg_green {
+    background-color: #499142;
+}
+margin-left: auto;
+  margin-right: auto;
+  width: 50%;
+margin-left: auto;
+  margin-right: auto;
+  width: 50%;
+margin-left: auto;
+  margin-right: auto;
+  width: 50%;
+margin-left: auto;
+  margin-right: auto;
+  width: 50%;
+margin-left: auto;
+  margin-right: auto;
+  width: 50%;
+</style> -->
+  <section style="margin: -20px">
+    <div class="container-fluid text-center text-white bg_green mt-5">
+        <div class="container pt-5 pb-5">
+            <h1><strong> WHY WAYANAD ORGANICS </strong></h1>
+
+            <div class="row mt-5" id="slick_autoplay">
+                <div class="col-md-4">
+
+                    <img style="display: block;margin-left: auto;margin-right: auto;"  src="/static/dist/images/wheat.svg">
+                    <h5 class="mt-3"><strong> We Serve Organic </strong></h5>
+                    <p class="text-justify">
+                        From scratch we facilitate the farmers to enrich the soil by incorporating it with an adequate quantity of organic matter, get their land certified as organic, supply Organic inputs like seeds, compost, and continuously monitor the growth of the produce.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img  style="display: block;margin-left: auto;margin-right: auto;" src="/static/dist/images/medal.svg">
+                    <h5 class="mt-3"><strong> High quality products </strong></h5>
+                    <p class="text-justify">
+                        Wayanad Organics assures you of 100% quality, as right from sowing to harvesting, our produce is subjected to strict quality checks regularly by expert field officers.
+
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img  style="display: block;margin-left: auto;margin-right: auto;" src="/static/dist/images/hand_washing.svg">
+                    <h5 class="mt-3"><strong> Hygienically Delivered </strong></h5>
+                    <p class="text-justify">
+                        In this time of uncertainty and social distancing, our products are the safest option as they are directly procured from the farmers, only when you place your order, thus ensuring minimal handling as your safety is paramount to us
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img  style="display: block;margin-left: auto;margin-right: auto;" src="/static/dist/images/hand_washing.svg">
+                    <h5 class="mt-3"><strong> Budget-friendly </strong></h5>
+                    <p class="text-justify">
+                        That are easy on your pocket as Organic fruits and vegetables should be an integral part of a healthy diet in an ideal world and Wayanad Organics is committed to ensuring affordable prices on these foods
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img style="display: block;margin-left: auto;margin-right: auto;"src="/static/dist/images/medal.svg">
+                    <h5 class="mt-3"><strong> Customer Commitment </strong></h5>
+                    <p class="text-justify">
+                        We are committed to educate and encourage our customers on their journey towards healthy eating, improve quality of life and good living on a long-term basis as well as for future generations
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img style="display: block;margin-left: auto;margin-right: auto;"  src="/static/dist/images/wheat.svg">
+                    <h5 class="mt-3"><strong> Farmer Empowerment </strong></h5>
+                    <p class="text-justify">
+                        By supporting Wayanad Organics, you are empowering our  farmers by directly buying from them and eliminating the middlemen ensuring that he is getting the best price for his efforts.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </section>
+<section>
+<!-- <div class="container-fluid  mt-5"> -->
+  <div class="container mt-5 mb-5">
+        <div class="row">
+            <!-- <div class="col-md-6"> -->
+                <h5><strong> About Wayanad Organics </strong></h5>
+                <p class="text-justify mt-3">
+                    The story of Wayanad Organics started with a passion and
+                    deep-rooted principle of imbibing good health for all by introducing
+                    a fresh, sustainable and authentic organic line of products across
+                    multiple categories while working directly with local certified organic
+                    farmers. From its inception, we at Wayanad Organics have put our
+                    heart and soul to bring an ecological revolution and become the
+                    one-stop destination for organic, wholesome and healthy food that
+                    simultaneously benefit the farmer and the planet, so that organic
+                    becomes an everyday choice, for everyone!
+                    
+                </p>
+            <!-- </div> -->
+            <!-- <div class="col-md-4 offset-md-2">
+                <h1><strong> Stay tuned to all our latest news </strong></h1>
+                <h5 class="mt-3"><i> Join Our Weekly Mailing List </i></h5>
+
+                <div class="input-group">
+                    <input type="email" class="form-control textbox_ecom font_size_14" placeholder="Your email">
+
+                    <div class="input-group-append">
+                        <span class="input-group-text textbox_icon_part">
+                          <button type="submit">
+                            <img src="/static/dist/images/icon_right_arrow.svg">
+                          </button>
+                        </span>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+    </div>
+  <!-- </div> -->
+</section>
+
+  <!-- <section class="features-section hidden-xs">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col easy">
+          <p>EASY <br> RETURNS</p>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col payment">
+          <p>SECURE <br> PAYMENT</p>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col shipping">
+          <p>QUICK <br> SHIPPING</p>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col delivery">
+          <i class="fa fa-money fa-3x pull-left" aria-hidden="true"
+             style="line-height: 32px; color: #d80816;"></i>
+          <p class="pull-left">CASH ON <br> DELIVERY</p>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col support">
+          <p>24X7 <br> SUPPORT</p>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col card">
+          <p>DEBIT CARD, <br> NET BANKING</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-md-4 payment" style="margin-top: 30px"><p>PAYMENT</p>
+          <i class="fa fa-cc-visa" aria-hidden="true" style="margin-right: 20px;font-size:30px"></i>
+          <i class="fa fa-cc-amex" style="margin-right: 20px;font-size:30px"></i>
+          <i class="fa fa-cc-mastercard" style="margin-right: 20px;font-size:30px"></i>
+          <i class="fa fa-credit-card" style="margin-right: 20px;font-size:30px"></i>
+          <i class="fa fa-cc-diners-club" style="margin-right: 20px;font-size:30px"></i>
+        </div>
+        <div class="col-md-4 connect" style="margin-top: 30px"><p>CONNECT</p>
+          <a href="https://www.facebook.com/" target="_blank"
+             style="word-spacing: 20px;font-size:28px;color: #3b5999">
+            <i class="fa fa-facebook"></i>
+          </a>
+          <a href="https://twitter.com/" target="_blank"
+             style="word-spacing: 20px;font-size:28px;color: #55acee">
+            <i class="fa fa-twitter"></i>
+          </a>
+          <a href="https://plus.google.com/" target="_blank"
+             style="word-spacing: 20px;font-size:28px;color: #dd4b39">
+            <i class="fa fa-google-plus"></i>
+          </a>
+          <a href="https://www.youtube.com/" target="_blank"
+             style="word-spacing: 20px;font-size:28px;color: #cd201f">
+            <i class="fa fa-youtube"></i>
+          </a>
+          <a href="https://www.instagram.com/" target="_blank"
+             style="word-spacing: 20px;font-size:28px;color: #e95950">
+            <i class="fa fa-instagram"></i>
+          </a>
+          <a href="https://in.pinterest.com/" target="_blank"
+             style="word-spacing: 20px;font-size:28px;color: #e95950">
+            <i class="fa fa-pinterest"></i>
+          </a>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+ -->
+{% endblock support %}
+
+
+{% block description %}
+  <section class="story_main">
+    {% seo_categories as sts %}
+    {% if sts %}
+      <div class="container-fluid brand-line">
+        <div class="row">
+          <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+            {% for cat , items in sts.categories %}
+              <div>
+                <p>{{ cat.title }} :
+                  {% for word in items %}
+                    {% if word.category_item_type == 'category' %}
+                      <a class="wordLink"
+                         href="{% url 'browse_site_category_catalog_land' category_slug=word.category.slug %}">{{ word.item }}</a>
+                    {% elif word.category_item_type == 'brand' %}
+                      <a class="wordLink"
+                         href="{% url 'browse_site_brand_catalog_land' brand_slug=word.brand.slug %}">{{ word.item }}</a>
+                    {% endif %}
+                  {% endfor %}</p>
+
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="container-fluid story-line">
+      <div>
+        {% if company_profile.seo_description_content %}
+          {{ company_profile.seo_description_content|markdown:"STYLE" }}{# convert `myvar` to HTML using the "STYLE" style #}
+        {% endif %}
+      </div>
+    </div>
+
+  </section>
+{% endblock description %}
+
+
+{% block scripts %}
+
+  {{ block.super }}
+  <script>
+
+function myFunction(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+<script>
+
+function myFunction2(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+
+  <script type="text/javascript">
+
+    $(function () {
+
+      var quotes = [];
+      var this_qt_index = 0;
+      var this_qt = null;
+      var qt = null;
+      {% for quote in quotes  %}
+        qt = {
+          quote_text: "{{quote.quote_text}}",
+          quote_author: "{{quote.author}}",
+          quote_source_title: "{{quote.source_title}}"
+        };
+        quotes.push(qt);
+
+      {% endfor %}
+
+      function rotate() {
+        if (quotes.length > 0) {
+          this_qt_index += 1;
+          if (this_qt_index >= quotes.length) {
+            this_qt_index = 0;
+          }
+          this_qt = quotes[this_qt_index];
+
+          $('#quote_text').html(this_qt.quote_text);
+          $('#quote_author').html(this_qt.quote_author);
+          $('#quote_source_title').html(this_qt.quote_source_title);
+
+        }
+      }
+
+      //schedule rotate every 5 secs
+      setInterval(rotate, 5);
+
+      var cities = [
+        {% for city in cities %}
+          "{{city.name}}",
+          {% empty %}
+        {% endfor %}
+      ];
+
+      $("#user_pref_city").autocomplete({
+        source: cities
+      });
+
+    });
+
+
+    $(function () {
+
+      var makeBannerRotator = function (quotes, banner_id) {
+
+        //var quotes = [];
+        var this_qt_index = 0;
+        var this_qt = null;
+
+        function rotate() {
+          if (quotes.length > 0) {
+            this_qt_index += 1;
+            if (this_qt_index >= quotes.length) {
+              this_qt_index = 0;
+            }
+            this_qt = quotes[this_qt_index];
+
+
+            $('#banner_link_' + banner_id).attr("href", this_qt.banner_link);
+            $('#banner_img_' + banner_id).attr("src", this_qt.banner_img_url);
+
+          }
+        }
+
+        //schedule rotate every 5 secs
+        setInterval(rotate, 5);
+      };
+
+      var quotes = null;
+      var qt = null;
+      {% if banner_item_dict %}
+
+        {% for banner_id, banner_items in banner_item_dict.items  %}
+          quotes = []
+          {% for item in banner_items  %}
+
+            qt = {
+              banner_link: "{{item.link}}",
+              banner_img_url: "{{item.image.url}}",
+            };
+            quotes.push(qt);
+          {% endfor %}
+
+          makeBannerRotator(quotes, {{banner_id}});
+        {% endfor %}
+
+
+      {% endif %}
+
+    });
+
+    // Initialize the slider.
+
+    {% comment %}
+
+      $(function () {
+
+        {% for key, rating in vendor_product_review_dict.items %}
+          {% if rating %}
+            $('#rateit-vp-{{key}}').rateit({max: 5, step: 0.5, value: {{rating}}, readonly: true});
+
+          {% else %}
+            $('#rateit-vp-{{key}}').rateit({max: 5, step: 0.5, value: 0, readonly: true});
+
+
+          {% endif %}
+
+        {% endfor %}
+
+        {% for key, rating in range_vendor_product_review_dict.items %}
+          {% if rating %}
+            $('#rateit-vp-{{key}}').rateit({max: 5, step: 0.5, value: {{rating}}, readonly: true});
+
+          {% else %}
+            $('#rateit-vp-{{key}}').rateit({max: 5, step: 0.5, value: 0, readonly: true});
+
+
+          {% endif %}
+
+        {% endfor %}
+
+
+      });
+    {% endcomment %}
+
+
+    $(function () {
+
+
+        // function show_site_faceted_nav(category_slug, brand_slug){
+
+        {% if show_products %}
+
+          $.loader({
+            className: "blue-with-image",
+            content: ''
+          });
+          var faceted_nav_url = null;
+
+
+          {% if category_slug == None and brand_slug == None %}
+
+            faceted_nav_url = "{% url 'partial_catalog'  %}";
+          {% endif %}
+          {% if category_slug != None and brand_slug == None %}
+
+            faceted_nav_url = "{% url 'partial_category_catalog'  category_slug=category_slug  %}";
+          {% endif %}
+          {% if category_slug == None and brand_slug != None %}
+
+            faceted_nav_url = "{% url 'partial_brand_catalog'  brand_slug=brand_slug  %}";
+          {% endif %}
+          {% if category_slug != None and brand_slug != None %}
+            faceted_nav_url = "{% url 'partial_category_brand_catalog'  category_slug=category_slug brand_slug=brand_slug %}";
+
+          {% endif %}
+
+
+          var data = {};
+          var type = "GET";
+
+          {% if q != None and q != '' %}
+            data = {'q': '{{q}}', 'new_search_request': '{{new_search_request}}',};
+            type = "POST";
+          {% endif %}
+
+
+          {% if user_pref_city != None or user_city_by_ipaddress != None %}
+            {% if user_pref_city != None %}
+              data['user_pref_city'] = '{{user_pref_city}}';
+
+            {% else %}
+
+              data['user_pref_city'] = '{{user_city_by_ipaddress}}';
+            {% endif %}
+          {% endif %}
+          {% comment %}
+
+            var pref_vendors = [];
+            {% if preferred_vendor_ids != None and len(preferred_vendor_ids) > 0 %}
+              {% for vendor_id in preferred_vendor_ids %}
+                pref_vendors.push({{vendor_id}})
+              {% endfor %}
+              data['preferred_vendor_ids'] = pref_vendors
+            {% endif %}
+          {% endcomment %}
+
+          var jqxhr = $.ajax({url: faceted_nav_url, data: data, type: type,})
+            .done(function (data) {
+
+              $("#facetednav_whole").html(data);
+
+            })
+            .fail(function () {
+              // alert("error");
+              console.log("error");
+            })
+            .always(function () {
+              $.loader('close');
+              // alert( "complete" );
+            });
+
+
+        {% endif %}
+      }
+      // }
+    );
+
+
+    $(function () {
+      // body...
+      window.setTimeout(function () {
+        $(".alert").alert('close');
+      }, 5000);
+    });
+
+
+            $(function () {
+            $(".slick-prev").css({"z-index": "1", "margin-left": "43px", "background-color" : "gray", "border-radius": "5px"});
+            $(".slick-next").css({"z-index": "1", "margin-right": "16px", "background-color" : "gray","padding":"15px 7px", "border-radius": "5px"});
+            $(".slick-arrow").css({"height": "12%","width": "38px","display":"inline-block"})
+            });
+
+    
+$(document).ready(function(){
+
+    if(window.matchMedia("(max-width: 767px)").matches){
+
+        // The viewport is less than 768 pixels wide
+
+      $('#slick_autoplay').slick({
+                infinite: true,
+                slidesToShow: 1,
+                centerMode: false,
+                slidesToScroll: 1,
+                speed: 600,
+                autoplay: true,
+                autoplaySpeed: 5000,
+                prevArrow: null,
+                nextArrow: null
+
+            });
+
+    } else{
+
+        // The viewport is at least 768 pixels wide
+      $('#slick_autoplay').slick({
+                infinite: true,
+                slidesToShow: 3,
+                centerMode: false,
+                slidesToScroll: 3,
+                speed: 600,
+                autoplay: true,
+                autoplaySpeed: 5000,
+                prevArrow: null,
+                nextArrow: null
+
+            });
+
+    }
+
+});
+
+
+
+    // $(document).ready(function () {
+    //   $('#slick_autoplay').slick({
+    //             infinite: true,
+    //             slidesToShow: 3,
+    //             centerMode: false,
+    //             slidesToScroll: 3,
+    //             speed: 600,
+    //             autoplay: true,
+    //             autoplaySpeed: 5000,
+    //             prevArrow: null,
+    //             nextArrow: null
+
+    //         });
+    // });
+  </script>
+
+
+
+{% endblock %}
+
+
+
+
+
+
+

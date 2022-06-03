@@ -1,0 +1,277 @@
+{% load i18n %}
+{% load staticfiles %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+  <head>
+	<meta charset="utf-8">
+	<title>{% block title %}{% endblock title %}{% block title-page %}{% endblock title-page %} - Example Store Blog</title>
+	<meta name="robots" content="follow, all" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="description" content="{% block meta-description %}{% trans "Example Store Blog" %}{% endblock meta-description %}{% block meta-description-page %}{% endblock meta-description-page %}" />
+	<meta name="keywords" content="{% block meta-keywords %}{% endblock meta-keywords %}" />
+	<meta name="author" content="{{comp_url|default:""}}" />
+	{% block meta %}{% endblock meta %}
+	<link rel="pingback" href="/xmlrpc/" />
+	<link rel="shortcut icon" href="{% static "zinnia/theme/img/favicon.ico" %}" />
+	<link rel="home" href="{% url 'zinnia:entry_archive_index' %}" />
+	<!-- fonts -->
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet' type='text/css'>
+    <!-- font awesome -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
+	<link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css">
+	<link rel="stylesheet" type="text/css" media="screen, projection" href="{% static "zinnia/theme/css/screen.css" %}" />
+	<link rel="stylesheet" type="text/css" media="print" href="{% static "zinnia/theme/css/print.css" %}" />
+    <link rel="stylesheet" type="text/css" href="/static/dist/style.css">
+	<!--[if lt IE 8]>
+		<link rel="stylesheet" type="text/css" media="screen, projection" href="{% static "zinnia/theme/css/ie.css" %}" />
+	<![endif]-->
+	{% block link %}{% endblock link %}
+	{% block script %}{% endblock script %}
+  </head>
+  <body class="zinnia {% block theme-class %}default{% endblock theme-class %} {% block color-class %}blue{% endblock color-class %} {% block sidebar-class %}right-sidebar{% endblock sidebar-class %} {% block body-class %}{% endblock body-class %}">
+  	<header>
+		<nav class="navbar no-margin main-header vendor-nav">
+		  	<div class="container">
+				<!-- Brand and toggle get grouped for better mobile display -->
+				<div class="navbar-header">
+				  	<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+						<span class="sr-only">Toggle navigation</span>
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+				  	</button>
+				  	<a class="navbar-brand" href="{% url 'new_home' %}"><img src="/static/dist/images/logo.png"></a>
+				</div>
+				<!-- Collect the nav links, forms, and other content for toggling -->
+				<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+				  	<ul class="nav navbar-nav">
+						<li class="dropdown">
+					  		<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" style="padding: 20px 0 24px; text-align: center; font-size: 18px;">Example Store blog</a>
+						</li>
+				  	</ul>
+				  	<form class="navbar-form navbar-left inner-header-form blog-header-form" role="search" method="get" action="{% url 'zinnia:entry_search' %}">
+						<div class="form-group form-control search-div">
+					  		<input type="text" name="pattern" placeholder="{% trans "Keywords..." %}" {% if pattern %}value="{{ pattern }}"{% endif %}>
+					  		<i class="fa fa-search"></i>
+						</div>
+				  	</form>
+				  	<ul class="nav navbar-nav navbar-right">
+						<!-- <li><a href="#"><i class="fa fa-phone" aria-hidden="true"></i> +999 999 9999</a></li>
+						<li>
+						  <a href="cart.html">
+							<i class="fa fa-shopping-cart" aria-hidden="true"></i>
+							<span class="visible-xs inline-block-xs">&nbsp Cart</span>
+							<div class="cart-count">
+							  5
+							</div>
+						  </a>
+						</li>
+						<li class="dropdown">
+						  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><i class="fa fa-user" aria-hidden="true"></i>&nbsp My Acoount <span class="caret"></span></a>
+						  <ul class="dropdown-menu">
+							<li><a href="order-history.html">My Profile</a></li>
+							<li><a href="#">Logout</a></li>
+						  	</ul>
+						</li> -->
+						<li>
+							<a href="{% url 'zinnia:sitemap' %}" title="{% trans "Sitemap" %}" class="sitemap" rel="sitemap">
+								{% trans "Sitemap" %}
+						  	</a>
+						</li>
+						<li>
+							<a href="{% url 'zinnia:entry_feed' %}" title="{% trans "RSS feed of last entries" %}" class="feeds">
+								{% trans "RSS feed" %}
+					  		</a>
+						</li>
+				  	</ul>
+				</div><!-- /.navbar-collapse -->
+   {% block breadcrumbs %}{% endblock breadcrumbs %}
+        </div><!-- /.container-fluid -->
+    </nav>
+	</header>
+	<div class="container" style="padding-top: 20px;">
+  {% comment %}
+
+		<!-- <header id="header" role="banner">
+			<nav>
+			  	<ul class="top-navigation">
+					<li>
+				  		<a href="{% url 'zinnia:sitemap' %}" title="{% trans "Sitemap" %}" class="sitemap" rel="sitemap">
+							{% trans "Sitemap" %}
+				  		</a>
+					</li>
+					<li>
+				  		<a href="{% url 'zinnia:entry_feed' %}" title="{% trans "RSS feed of last entries" %}" class="feeds">
+							{% trans "RSS feed" %}
+				  		</a>
+					</li>
+			  	</ul>
+			</nav>
+			<form method="get" action="{% url 'zinnia:entry_search' %}">
+			  	<p>
+					<input type="text" name="pattern" placeholder="{% trans "Keywords..." %}" {% if pattern %}value="{{ pattern }}"{% endif %} />
+					<input type="submit" class="submitbutton" value="OK" />
+			  	</p>
+			</form>
+			<h1 style="background: transparent url('/static/dist/images/logo.png') no-repeat scroll left center; padding-left: 2.5em;">
+			  	<a href="{% url 'zinnia:entry_archive_index' %}" title="Example Store blog" rel="home">
+				Example Store blog
+			  	</a>
+			</h1>
+			<blockquote>
+			  	<p>{% trans "" %}</p>
+			</blockquote>
+			{% block breadcrumbs %}{% endblock breadcrumbs %}
+		</header> -->
+
+
+    {% endcomment %}
+		{% block slider %}{% endblock slider %}
+		<div id="content" class="hfeed zinnia-blog-left" role="main">
+			{% block content %}
+			<div class="links">
+		  		<h2>{% trans "Useful links" %}</h2>
+		  		<ul>
+					<li>
+			  			<a href="{% url 'zinnia:entry_archive_index' %}" title="{% trans "Weblog index" %}">
+							{% trans "Weblog index" %}
+			  			</a>
+					</li>
+					<li>
+			  			<a href="{% url 'zinnia:sitemap' %}" title="{% trans "Sitemap" %}">
+							{% trans "Sitemap" %}
+			  			</a>
+					</li>
+		  		</ul>
+			</div>
+			<div class="search">
+		  		<h2>{% trans "Search" %}</h2>
+		  		{% include "zinnia/tags/search_form.html" %}
+			</div>
+			{% endblock content %}
+		</div>
+		<div id="sidebar" role="complementary" class="zinnia-blog-right">
+			{% block sidebar %}
+			{% endblock sidebar %}
+		</div>
+		<!-- <footer id="footer" role="contentinfo">
+			<p>{% blocktrans %}Powered by <a href="http://www.djangoproject.com">Django</a> and <a href="https://github.com/Fantomas42/django-blog-zinnia">Zinnia {{ ZINNIA_VERSION }}</a>.{% endblocktrans %}</p>
+		</footer> -->
+	</div>
+	<!-- footer start -->
+	    <footer class="blog-footer">
+	        <section class="footer-section">
+	            <div class="container">
+	                <div class="row">
+	                    <div class="col-lg-5 col-md-5 col-sm-6 col-xs-12 footer-col ftr-about-col">
+	                        <h4 class="bold-font">About Us</h4>
+	                        {% if company_profile.about_us %}
+	                        <p class="font-13">{{company_profile.about_us}} </p>
+	                        {% endif %}
+	                    </div>
+	                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-company-col">
+	                        <h4 class="bold-font">Company</h4>
+	                        <a href="{% url 'about_us' %}"><p class="font-13" style="margin-bottom: 5px;">About</p></a>
+
+	                        <a href="{% url 'login' %}"><p class="font-13" style="margin-bottom: 5px;">Login</p></a>
+	                        <a href="{% url 'register' %}"><p class="font-13" style="margin-bottom: 5px;">Signup</p></a>
+	                        <a href="{% url 'register_vendor' %}"><p class="font-13" style="margin-bottom: 5px;">Become a Vendor</p></a>
+	                        {% comment %}
+
+	                        <a href="views/contact-us.html"><p class="font-13" style="margin-bottom: 5px;">Contact Us</p></a>
+	                        {% endcomment %}
+	                        <a href="{% url 'faq' %}"><p class="font-13" style="margin-bottom: 5px;">FAQ's</p></a>
+	                        <a href="{% url 'privacy_policy' %}"><p class="font-13" style="margin-bottom: 5px;">Privacy Policy</p></a>
+	                        <a href="{% url 'terms_and_conditions' %}"><p class="font-13" style="margin-bottom: 5px;">Terms & Conditions</p></a>
+
+
+	                        {% comment %}
+	                        {% get_flatpages as flatpages %}
+	                        {% for page in flatpages %}
+	                        <a href="/page{{ page.url }}"> <p class="font-13" style="margin-bottom: 5px;"> {{page.title}} </p> </a>
+	                        {% endfor %}
+	                        {% endcomment %}
+	                    </div>
+	                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-contact-col">
+	                        <h4 class="bold-font">Contact</h4>
+	                        {% if company_profile.phone_1 %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.phone_1}}</p>
+	                        {% endif %}
+
+	                        {% if company_profile.phone_2 %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.phone_2}}</p>
+	                        {% endif %}
+
+	                        {% if company_profile.phone_3 %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.phone_3}}</p>
+	                        {% endif %}
+
+	                        {% if company_profile.fax %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.fax}}</p>
+	                        {% endif %}
+
+	                        {% if company_profile.email %}
+	                        <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{company_profile.email}}">{{company_profile.email}}</a></p>
+	                        {% endif %}
+
+	                    </div>
+	                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-location-col">
+	                        <h4 class="bold-font">Location</h4>
+	                        {% if company_profile.address_1 %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.address_1}}</p>
+	                        {% endif %}
+
+	                        {% if company_profile.address_2 %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.address_2}}</p>
+	                        {% endif%}
+
+	                        {% if company_profile.city %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.city}} - {{company_profile.zip}}</p>
+	                        {%endif %}
+
+	                        {% if company_profile.state %}
+	                        <p class="font-13" style="margin-bottom: 5px;">{{company_profile.state}}</p>
+	                        {% endif %}
+	                        {% comment %}
+
+	                        <a href=""><p class="font-13" style="margin-bottom: 5px;">Get Direction</p></a>
+	                        {% endcomment %}
+	                    </div>
+	                </div>
+	            </div>
+	        </section>
+	        <section class="main-footer-section">
+	            <div class="container">
+	                <div class="row">
+	                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+	                        <span class="no-margin copy-right">Example Store © 2020 All rights reserved.</span>
+	                        <span id="siteseal"><script async type="text/javascript" src="https://seal.godaddy.com/getSeal?sealID=0UZeZFvJwNm0eG0eocQcSoB24hkLVUva29NxneiCKzxj3buIp9UNctNEaNzH"></script></span>
+
+	                        {% if company_profile.twitter_url %}
+	                        <a href="{{company_profile.twitter_url}}">
+	                            <i class="fa fa-twitter pull-right"></i>
+	                        </a>
+
+	                        {% endif %}
+	                        {% if company_profile.linkedin_url %}
+	                        <a href="{{company_profile.linkedin_url}}">
+	                            <i class="fa fa-linkedin pull-right"></i>
+	                        </a>
+	                        {% endif %}
+	                        {% if company_profile.facebook_url %}
+	                        <a href="{{company_profile.facebook_url}}">
+	                            <i class="fa fa-facebook pull-right"></i>
+	                        </a>
+	                        {% endif %}
+	                    </div>
+	                </div>
+	            </div>
+	        </section>
+	    </footer>
+	    <!-- footer end -->
+	<!-- jquery js -->
+    <script src="/static/new_theme/bower_components/jquery.min.js"></script>
+    <!-- bootstrap js -->
+    <script src="/static/new_theme/bower_components/bootstrap.min.js"></script>
+  </body>
+</html>

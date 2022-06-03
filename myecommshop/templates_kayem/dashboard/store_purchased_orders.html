@@ -1,0 +1,114 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+<style type="text/css">
+.bar {
+    fill: steelblue;
+}
+
+.bar:hover {
+    fill: brown;
+}
+
+.axis--x path {
+    display: none;
+}
+
+.toolTip {
+    position: absolute;
+    display: none;
+    min-width: 80px;
+    height: auto;
+    background: none repeat scroll 0 0 #ffffff;
+    border: 1px solid #6F257F;
+    padding: 14px;
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+}
+</style>
+{% endblock inline_css_style %}
+{% block content_body %}
+<div class="container-fluid mt-5">
+    
+            <h5>Store Dashboard - {{ vendor_title }}</h5>
+            
+    </div>
+   
+<div class="container-fluid">
+  <br>
+  <div>
+      <a href="{% url 'purchase_create_order' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active col-md-3">Add Order</a>
+    </div>
+  
+      <br>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>STORE ORDER LIST </strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+                   <thead>
+                      <tr>
+                          <th>Order #</th>
+                          <th>Order Date</th>
+                          <th>Customer Name</th>
+                          <th>Customer Contact</th>
+                          <th>Total</th>
+                          <th>Created By</th>
+                          
+                          <th>Action</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {% for order in order_list %}
+                      <tr>
+                          <td>{{order.id}}</td>
+                          <td>{{order.order_date}}</td>
+                          <td>{{order.name}}</td>
+                          <td>{{order.phone}}</td>
+                          <td>{{order.order_total}}</td>
+                          <td>{{order.staff_name}}</td>
+                        <td>
+                            <a class="btn btn-outline-success" href="{% url 'bill_view' vendor_slug=vendor_slug pk=order.id %}"> Bill View</a>
+                         {#  <a href="{% url 'bill_view' vendor_slug=vendor_slug pk=order.id %}" class="btn btn_green btn-block active">Bill View</a></td> #}
+                      </tr>
+                      {% endfor %}
+                  </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+});
+</script>
+
+{% endblock scripts %}
+
+

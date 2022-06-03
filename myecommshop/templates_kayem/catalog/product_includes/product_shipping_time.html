@@ -1,0 +1,38 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<div data-icon-content="icon-usi-content" data-name="USUALLY_SHIP_IN" data-type="pop-over" class="d-column d-span2 d-text-center icon-container usi-icon">
+    <span class="d-declarative" data-action="d-popover" data-d-popover='
+                                                  <button data-action="d-popover-close" class="d-button-close d-declarative" aria-label="Close">
+                                                      <i class="fa fa-close d-icon-close"></i>
+                                                  </button>
+                                                  <div class="d-popover-content" id="d-popover-content-4">
+{#                                                      <div class="d-section d-spacing-none icon-farm-bottom-sheet-header">#}
+{#                                                          <span>#}
+{#                                                              Usually Ships in {{ vendor_product.usualshippingtime.from_days }}-{{ vendor_product.usualshippingtime.to_days }} days#}
+{#                                                          </span>#}
+{#                                                      </div>#}
+                                                      <div class="d-section d-spacing-none icon-farm-bottom-sheet-content">
+                                                          <span>
+                                                               This product usually takes {{ vendor_product.usualshippingtime.from_days }}-{{ vendor_product.usualshippingtime.to_days }} days to ship.
+                                                          </span>
+                                                        </div>
+                                                  </div>'>
+        <div class="d-section d-spacing-none">
+            <img src="/static/dist/images/packages.png" class="d-image-wrapper d-manually-loaded icon-box" id="" style="height:35px;width:35px;" alt="">
+        </div>
+        <div class="d-section d-spacing-none icon-content">
+            <span class="d-size-small">
+                Ships in {{ vendor_product.usualshippingtime.from_days }}-{{ vendor_product.usualshippingtime.to_days }} days
+            </span>
+        </div>
+    </span>
+</div>

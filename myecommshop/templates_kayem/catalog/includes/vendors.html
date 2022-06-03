@@ -1,0 +1,33 @@
+<div class="row d-none d-sm-block homepage-redesign">
+  <div id="vendor-slider-thumbs">
+    <div class="vendor-logos-slide">
+      {% if preferred_vendors %}
+      {% for pv in preferred_vendors %}
+      <div class="">
+        <div class="vendor-logo-thumbnail" id="vendor-selector-{{ forloop.counter0 }}">
+            <a class="" href="{% url 'vendor_catalog' vendor_slug=pv.slug %}">
+          {% if pv.logo %}
+          <img src="{{ pv.logo.url }}" alt="{{ pv.title }}" />
+          {% else %}
+          <img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ pv.title }}" />
+          {% endif %}
+
+            {{ pv.title }}
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="">
+        <div class="" id="carousel-selector-0">
+          <img src="" alt="No Vendors" />
+          <span class="vendor-title" style="display: none">
+            <span>No Franchisee found in your city</span>
+            <a class="vendor-visit-link" href=".">Reload Page</a>
+          </span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

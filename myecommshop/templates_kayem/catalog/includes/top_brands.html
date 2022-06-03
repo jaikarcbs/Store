@@ -1,0 +1,61 @@
+<div class="container-fluid row homepage-redesign hidden-xs d-none d-sm-block">
+    <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col pull-center">
+
+            <h3 class="color_brown text-center"><strong>Top Brands</strong></h3>
+            <div class="line"></div>
+        </div>
+    </div>
+    <div class="flex-container">
+        {% for item in top_brands|slice:":7" %}
+        <div class="top-brand flex-top">
+            <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
+                    {% if item.image %}
+                    <img class="img-responsive img-fluid" style="max-height: 200px;" src="{{ item.image.url }}" />
+                    {% else %}
+                    <img class="img-responsive" src="/static/dist/images/150x150&text=No Image Uploaded.jpeg" />
+                    {% endif %}
+            </a>
+        </div>
+        {%endfor%}
+    </div>
+    <div class="row" style="padding:8px;">
+        <div class="col-md-12">
+            <a tabindex="-1" href="{% url 'shop_by_brand' %}" class="pull-right color_pink">
+                All Brands
+            </a>
+        </div>
+    </div>
+</div>
+<!--app-->
+<section class="categories-section vendors-section visible-sm visible-xs d-xl-none">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 col-xs-12 categories-head-col text-center">
+                <h3>Top Brands</h3>
+                <div class="line"></div>
+            </div>
+            <div class="col-sm-12 col-xs-12 vendor-slider visible-sm visible-xs">
+                {% for item in top_brands|slice:":10" %}
+                <div class="col-lg-2 col-md-2 brand-col ">
+                    <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
+                        <div class="">
+                            {% if item.image %}
+                            <img class="img-responsive" style="width:200px" src="{{ item.image.url }}" />
+                            {% else %}
+                            <img class="img-responsive" src="/static/dist/images/150x150&text=No Image Uploaded.jpeg" />
+                            {% endif %}
+                        </div>
+                    </a>
+                </div>
+                {%endfor%}
+            </div>
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 pull-right">
+                <a tabindex="-1" href="{% url 'shop_by_brand' %}">
+                    <h4 class="pull-right">All Brands</h4>
+                </a>
+            </div>
+        </div>
+    </div>
+</section> 
+

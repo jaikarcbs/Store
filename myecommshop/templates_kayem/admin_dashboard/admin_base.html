@@ -1,0 +1,143 @@
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load site_helper_tags %}
+
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <link rel="icon" href="/static/favicon.jpg">
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>{{comp_name|default:"Wayanad Organics"}}Admin|Dashboard</title>
+
+    {% block viewport %}
+        <!-- Tell the browser to be responsive to screen width -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    {% endblock %}
+
+
+    <style type="text/css">
+        {% block inline_css_style %}
+
+        {% endblock inline_css_style %}
+
+    </style>
+
+    {% block styles %}
+
+        <!-- fonts -->
+        <link href='https://fonts.googleapis.com/css?family=Roboto:300,400,500,600,700,800' rel='stylesheet'
+              type='text/css'>
+        <!-- font awesome -->
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
+
+        <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
+        <link rel="stylesheet" type="text/css" href="/static/dist/style.css"/>
+    {% endblock %}
+
+    {% block html5shim %}
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+            <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+            <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+            <![endif]-->
+
+    {% endblock %}
+
+    {% block extra_head_base %}
+        {% block extra_head %}{% endblock %}
+    {% endblock %}
+
+</head>
+<body ondragstart="return false" onselectstart="return false"
+        {% block body_attributes %} {% endblock body_attributes %} >
+<!-- header start -->
+<header>
+    <nav class="navbar no-margin main-header navbar-top-main no-radius">
+        <div class="nav-bar-second-main">
+            <div class="container-fluid">
+                <!-- Brand and toggle get grouped for better mobile display -->
+                <div class="navbar-header">
+                    <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                            data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="navbar-brand" href="{% url 'new_home' %}">
+                        <img src="/static/dist/images/logo.png">
+                    </a>
+                </div>
+
+                <!-- Collect the nav links, forms, and other content for toggling -->
+                <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                    <ul class="nav navbar-nav pull-right">
+                        {% include "_account_bar.html" %}
+                    </ul>
+                </div><!-- /.navbar-collapse -->
+            </div><!-- /.container-fluid -->
+        </div>
+    </nav>
+</header>
+<!-- header end -->
+
+<div style="margin-top: 55px; display: inline-block"></div>
+
+{% block menu %}
+{% endblock menu %}
+
+{% block content_header %}
+{% endblock content_header %}
+
+{% block body_content %}
+{% endblock body_content %}
+
+{% block footer %}
+
+    <!-- footer end -->
+
+{% endblock %}
+
+{% block scripts %}
+    <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
+    <script type="text/javascript" src="/static/dist/scripts.js"></script>
+
+    <script type="text/javascript">
+        $(document).on({
+            load: function () {
+                if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
+                    this.naturalWidth === 0))) {
+                    loadDefaultImage();
+                }
+                return true;
+            },
+            error: function () {
+                loadDefaultImage();
+            }
+        }, "img");
+
+        function loadDefaultImage() {
+            $('img').on({
+                error: function () {
+                    this.onerror = null;
+                    this.src = "/static/dist/images/no-image.png";
+                    return true;
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            loadDefaultImage();
+        });
+    </script>
+
+
+{% endblock %}
+</body>
+</html>

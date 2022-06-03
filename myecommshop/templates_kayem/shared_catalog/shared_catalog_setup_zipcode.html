@@ -1,0 +1,250 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+
+<script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
+<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
+
+<div class="container-fluid mt-5">
+	<h5>Super admin Dashboard - Catalog Setup</h5>
+	    <ul class="nav nav-tabs bg-light mt-3">
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+	        <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+	        <li class="nav-item"><a class="nav-link" class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+	        <li class="nav-item"><a class="nav-link" class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+	    </ul>
+	    <a href="{% url 'shared_update_index' %}" id="update_index" class="btn btn_outline_green  active col-md-3 my-3">Update Index</a>
+
+	    <ul class="nav nav-tabs">
+	        <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Category</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_taxclass' %}">Tax classes</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_hsncode' %}">HsnCode</a></li>
+	        <li class="nav-item"><a class="nav-link " href="{% url 'shared_catalog_setup_attributeoption' %}">Attribute options</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_brand' %}">Brand</a></li>
+	        <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_product' %}">Products</a></li>
+	        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
+	        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_upload_image' %}">Upload Image</a></li>
+	        <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup_zipcodes' %}">Zipcode</a></li>
+	        
+	    </ul>
+</div>
+<br>
+{% include "messages.html" %}
+
+<div class="container-fluid">
+	<div class="row">
+		<div class="col-md-3">
+      		<form action="." method="POST" enctype="multipart/form-data" id="csv_form">
+            	{{ form.as_p }}
+            	{% csrf_token %}
+
+              <input type="submit" class="btn btn_outline_green btn-block active" value="Upload Zipcode csv">
+        	</form>
+		</div>
+		<div class="col-md-3 mt-auto">
+      		<a href="{% url 'shared_zipcode_download_csvfile' %}" class="btn btn_outline_green btn-block active">Download  Zipcode Template</a>
+		</div>
+    <div class="col-md-3 mt-auto">
+          <a href="{% url 'shared_zipcode_download_data' %}" class="btn btn_outline_green btn-block active">Download  Zipcode Data</a>
+    </div>
+		<div class="col-md-3 mt-auto">
+      		<a href="{% url 'add_zipcodes'  %}" class="btn btn_green btn-block active">Add Zipcode</a>
+    	</div>
+	</div>
+
+     <br>
+     <div class="card mb-4">
+        <div class="card-header">
+          <strong>ZIPCODES LIST</strong>
+        </div>
+            <div style="padding:10px;">
+              <div class="panel-body">
+      			<table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              		<thead>
+		                <tr>
+		                {% if ecomm_country == "UK" %}
+		                  <th>Postal Code</th>
+		                  <th>Radius</th>
+		                {% else %}
+		                  <th>Zip Code</th>
+                      <th>Country</th>
+                      <th>State</th>
+                      <th>District</th>
+                      <th>City</th>
+		                {% endif %}
+		                  <th>Delivery Within Days</th>
+		                  <th>Actions</th>
+		                </tr>
+              		</thead>
+		              <tbody>
+		                {% for zip in zipcodes_qs %}
+		                <tr>
+		                {% if ecomm_country == "UK" %}
+		                <td>{{zip.outward_code}}</td>
+		                <td>{{zip.radius}}</td>
+		                {% else %}
+		                <td>{{zip.zipcode}}</td>
+                    <td>{{zip.country}}</td>
+                    <td>{{zip.state}}</td>
+                    <td>{{zip.district}}</td>
+                    <td>{{zip.city_name}}</td>
+		                {% endif %}
+		                <td>{{zip.delivery_within_days}}</td>
+		                <td><a class="btn btn-outline-success" href="{% url 'edit_zipcodes' pk=zip.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_zipcodes'  pk=zip.pk %}"> Delete</a></td>
+		                </tr>
+		               {% endfor %}
+		              </tbody>
+
+            	</table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+<script>
+  $(function () {
+    function block_form() {
+        $.loader({
+            className:"blue-with-image",
+            content:'processing...'
+        });
+       
+    }
+
+    function unblock_form() {
+        $.loader('close');
+        
+    }
+
+$('#csv_form').submit(function(e){
+    block_form();
+        e.preventDefault();
+        var data = new FormData(this);
+        console.log(data)
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                  // console.log(data,'wwwwwwwww')
+                  unblock_form()
+                  window.location.href ="{% url 'shared_catalog_setup_zipcodes' %}";
+                  // $('#messages').html(data.messages);
+               
+            },
+             failure: function() {
+                 unblock_form()
+           console.log('failure')
+          },
+        });
+    });
+    
+
+
+
+$('#update_index').click(function(e){
+    block_form();
+     e.preventDefault();
+        $.ajax({
+            url: "{% url 'shared_update_index' %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'shared_catalog_setup_zipcodes'  %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
+
+});
+
+
+
+});
+</script>
+
+  
+
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+
+});
+</script>
+
+{% endblock scripts %}
+

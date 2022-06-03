@@ -1,0 +1,51 @@
+{% load catalog_tags %}
+
+
+<style type="text/css">
+.social-share-widget a {
+    width: 20px !important;
+    height: 20px !important;
+    background-size: 20px 20px !important;
+}
+</style>
+<div class="social-share-widget">
+    <div style="display: inline-block; margin-right: 20px; line-height: 20px; font-weight: 500;vertical-align: super;">
+        Share
+    </div>
+    <a href="mailto:?subject=I wanted to recommended on  {{comp_url|default:""}}&amp;body=I wanted to recommended on {{comp_url|default:""}}%0D%0A%0D%0A{{ vendor_product.product.title }}%0D%0Aby {{ vendor_product.vendor.title }}%0D%0AKnow more:
+                                    {{ request.get_host }}{{ request.path }}" title="Share by Email">
+        <i class="fa fa-envelope" style="font-size: 22px;vertical-align: top;display: table-cell;"></i>
+    </a>
+    <iframe src="https://www.facebook.com/plugins/share_button.php?href=https%3A%2F%2Ffacebook.com%2F{{comp_url|default:""}}&layout=button&size=small&mobile_iframe=true&width=60&height=20&appId" width="60" height="20" style="border:none;overflow:hidden" scrolling="no" class="facebook-share-frame" frameborder="0" allowTransparency="true" allow="encrypted-media"></iframe>
+    <script type="text/javascript" async defer src="//assets.pinterest.com/js/pinit.js"></script>
+    <a class="twitter-share-button" href="https://twitter.com/intent/tweet">
+        Tweet</a>
+    <script>
+    window.twttr = (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0],
+            t = window.twttr || {};
+        if (d.getElementById(id)) return t;
+        js = d.createElement(s);
+        js.id = id;
+        js.src = "https://platform.twitter.com/widgets.js";
+        fjs.parentNode.insertBefore(js, fjs);
+
+        t._e = [];
+        t.ready = function(f) {
+            t._e.push(f);
+        };
+
+        return t;
+    }(document, "script", "twitter-wjs"));
+    </script>
+    {% if vendor_product.product.image %}
+    <a data-pin-do="buttonPin" data-width="20" data-height="20" href="https://www.pinterest.com/pin/create/button/?url=
+                                       {{ request.get_host }}{{ request.path }}&media=
+                                       {{ request.get_host }}{{ vendor_product.product.image.url }}&description={{ vendor_product.product.title }}:
+                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{comp_name|default:'Wayanad Organics'}}" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
+    {% else %}
+    <a data-pin-do="buttonPin" data-width="20" data-height="20" href="https://www.pinterest.com/pin/create/button/?url=
+                                       {{ request.get_host }}{{ request.path }}&description={{ vendor_product.product.title }}:
+                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{comp_name|default:'Wayanad Organics'}}" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
+    {% endif %}
+</div>

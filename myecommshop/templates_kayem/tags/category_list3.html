@@ -1,0 +1,194 @@
+{% load mptt_tags %}
+<header >
+
+
+  <nav class="navbar navbar-default " style="margin-bottom: 0">
+    <div class="container">
+
+        <div class="navbar-header">
+          
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse2">
+            <i class="fa fa-bars"></i>
+          </button>
+        </div>
+        
+
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="navbar-collapse2">
+            <ul class="nav navbar-nav">
+
+                <li class="dropdown">
+                  <a href="#" class="dropdown-toggle" data-toggle="dropdown">Shop by Brand <span class="caret"></span></a>
+                  <ul class="dropdown-menu multi-level" role="menu">
+
+                {% for brand in brands %}
+           
+                        <li class="dropdown-submenu"><a href="#" class="dropdown-toggle" data-toggle="dropdown">{{brand.title}}</a>
+                            <ul class="dropdown-menu">
+                    {% for cat in brand.categories.all %}
+                        
+                        {% drilldown_tree_for_node cat as drilldown   %}
+
+                        {% for node,structure in drilldown|tree_info %}
+
+                            {% if forloop.first %}
+                                
+                                {% if structure.new_level %}
+                                    {% if node.is_leaf_node %}
+                                        
+                                    <li >
+                                    {% else %}
+                                    <li class="dropdown-submenu">
+                                    
+                                    {% endif %}
+                                {% else %}
+                                    </li> 
+                                    {% if node.is_leaf_node %}
+                                        
+                                    <li >
+                                    {% else %}
+                                    <li class="dropdown-submenu">
+                                    
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                            
+                                 {% if structure.new_level %}
+                                        {% if node.is_leaf_node %}
+                                    <ul class="dropdown-menu"> 
+                                            
+                                        <li >
+                                        {% else %}
+                                    <ul class="dropdown-menu"> 
+                                        <li class="dropdown-submenu">
+                                        
+                                        {% endif %}
+
+
+                                {% else %}
+                                    </li> 
+                                    {% if node.is_leaf_node %}
+                                        
+                                    <li >
+                                    {% else %}
+                                    <li class="dropdown-submenu">
+                                    
+                                    {% endif %}
+
+                                {% endif %}
+                            {% endif %}
+
+                            <a tabindex="-1" href="{% url 'catalog_category2' category_slug=node.slug brand_slug=brand.slug %}">
+                            {{ node.name }}</a>
+
+                            {% for level in structure.closed_levels %}
+                                {% if forloop.last %}
+                                    
+                                </li>
+
+                                {% else %}
+                                
+                                </li> </ul>
+                                {% endif %}
+                            {% endfor %}
+
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+
+                        </li>
+               
+
+                {% endfor %}
+                  </ul>
+                </li>
+
+
+    
+                {% for cat in other_cats %}
+                    
+
+
+                    {% drilldown_tree_for_node cat as drilldown  %}
+                        {% for node,structure in drilldown|tree_info %}
+
+                            {% if forloop.first %}
+                                
+                                {% if structure.new_level %}
+                                    {% if node.is_leaf_node %}
+                                        
+                                    <li >
+                                    {% else %}
+                                    <li class="dropdown">
+                                    
+                                    {% endif %}
+                                {% else %}
+                                    </li> 
+                                    {% if node.is_leaf_node %}
+                                        
+                                    <li >
+                                    {% else %}
+                                    <li class="dropdown">
+                                    
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                            
+                                 {% if structure.new_level %}
+                                        {% if node.is_leaf_node %}
+                                    <ul class="dropdown-menu"> 
+                                            
+                                        <li >
+                                        {% else %}
+                                    <ul class="dropdown-menu"> 
+                                        <li class="dropdown">
+                                        
+                                        {% endif %}
+
+
+                                {% else %}
+                                    </li> 
+                                    {% if node.is_leaf_node %}
+                                        
+                                    <li >
+                                    {% else %}
+                                    <li class="dropdown">
+                                    
+                                    {% endif %}
+
+                                {% endif %}
+                            {% endif %}
+
+                                
+
+                            {% if not node.is_leaf_node %}
+                             <a href="{% url 'catalog_category2' category_slug=node.slug %}" class="dropdown-toggle" data-toggle="dropdown">{{node.name}}<span class="caret"></span></a>
+                            
+                            {% else %}
+
+                            <a href="{% url 'catalog_category2' category_slug=node.slug %}">{{ node.name }}</a>
+                            {% endif %}                                
+
+                            {% for level in structure.closed_levels %}
+                                {% if forloop.last %}
+                                    
+                                </li>
+
+                                {% else %}
+                                
+                                </li> </ul>
+                                {% endif %}
+                            {% endfor %}
+
+                        {% endfor %}
+       
+                {% endfor %}
+
+
+
+            </ul>
+         
+        </div><!-- /.navbar-collapse -->
+    </div><!-- /.container -->
+  </nav>
+</header>

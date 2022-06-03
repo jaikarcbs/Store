@@ -1,0 +1,471 @@
+{% extends "landing_page_base2.html" %}
+
+{% block inline_css_style %}
+  /* set the CSS */
+
+.toolTip {
+  position: absolute;
+  min-width: 80px;
+  border: 1px solid grey;
+  padding: 14px;
+  margin-left:10px;
+  text-align: center;
+  border-radius:5px;
+  color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+<div class="container-fluid mt-5 mb-5">
+    <h5><strong>Super Admin Dashboard</strong></h5>
+    <div class="row mt-5 pr-3">
+        <div class="col-md-3 col-sm-3">
+            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                <li class="nav-item">
+                    <div id="vendor_summary_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#vendor_summary" onclick="location.href='{% url 'superadmin_dashboard_vendors' %}'">
+                        Franchisee Summary</div>
+                </li>
+                <li class="nav-item">
+                    <div id="order_summary_link" class="nav-link cursor_pointer" data-toggle="tab" href="#order_summary" onclick="location.href='{% url 'superadmin_dashboard_order' %}'">
+                        Order Summary
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="customer_link" class="nav-link cursor_pointer" data-toggle="tab" href="#customer" onclick="location.href='{% url 'superadmin_dashboard_customer' %}'">Customer
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="queries_link" class="nav-link cursor_pointer" data-toggle="tab" href="#queries" onclick="location.href='{% url 'superadmin_dashboard_queries' %}'">Queries
+                    </div>
+                </li>
+                <li class=" nav-item">
+                    <div id="returns_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#returns" onclick="location.href='{% url 'superadmin_dashboard_returns' %}'">Returns
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="catalog_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#catalog" onclick="location.href='{% url 'superadmin_dashboard_catalog' %}'">Catalog
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="order_cancel_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#order_cancel" onclick="location.href='{% url 'superadmin_dashboard_order_cancel' %}'">Order
+                        Cancel
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="custom_cart_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#custom_cart" onclick="location.href='{% url 'custom_cart_view' %}'">Custom Cart</div>
+                </li>
+                <li class="nav-item">
+                    <div id="catalog_download_link" class="nav-link cursor_pointer" data-toggle="tab" href="#catalog_download" onclick="location.href='{% url 'superadmin_dashboard_catalog_download' %}'">
+                        Catalog Download
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="page_configs_link" class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_page_configs"> Page Configs</div>
+                    <div id="collapsible_page_configs" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="home_page_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'home_page_config_list'%}'">&nbsp;&nbsp; Home
+                                    Page </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="category_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='cat-home-page'%}'">&nbsp;&nbsp;
+                                    Category
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='brand-home-page'%}'">&nbsp;&nbsp;
+                                    Brand
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-home-page'%}'">&nbsp;&nbsp;
+                                    Franchisee
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_brand_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'">&nbsp;&nbsp;
+                                    Franchisee Brand
+                                    Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_cat_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-cat-home-page'%}'">&nbsp;&nbsp;
+                                    Franchisee
+                                    Category Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shop_by_brand_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-brand'%}'">&nbsp;&nbsp;
+                                    Shop By
+                                    Brand Banner Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shop_by_vendor_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'">&nbsp;&nbsp;
+                                    Shop By
+                                    Franchisee Banner Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="order_thank_u_config" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='order-thank-you-banner'%}'">&nbsp;&nbsp;
+                                    Order Thank
+                                    You Banner Config </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="finance_link" class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_finance">
+                        Finance</div>
+                    <div id="collapsible_finance" class="collapse show">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="finance_vendor_payable" class="nav-link " data-toggle="tab" href="#vendor_payable" onclick="location.href='{% url 'superadmin_dashboard_finance'%}'">&nbsp;&nbsp;
+                                    Payable to Franchisee </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="finance_shipping_charges" class="nav-link active" data-toggle="tab" href="#shipping_charges" onclick="location.href='{% url 'shipping_charges_reconciliation'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Reconciliation </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="google_merchant_link" class="nav-link cursor_pointer" data-toggle="tab" href="#google_merchant" onclick="location.href='{% url 'superadmin_gmc_product_list'%}'">Google Merchant
+                        Center</div>
+                </li>
+                {% if use_shared_catalog == True %}
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup">
+                        Shared Catalog Setup </div>
+                    <div id="collapsible_catalog_setup" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link" data-toggle="tab" href="#cat_setup_category" onclick="location.href='{% url 'shared_catalog_setup'%}'">&nbsp;&nbsp;
+                                    Category
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#cat_setup_tax_classes" onclick="location.href='{% url 'shared_catalog_setup_taxclass'%}'">&nbsp;&nbsp;
+                                    Tax Classes </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="hsn_code_link" class="nav-link" data-toggle="tab" href="#cat_setup_hsn_code" onclick="location.href='{% url 'shared_catalog_setup_hsncode'%}'">&nbsp;&nbsp;
+                                    HSN Code </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="attr_options_link" class="nav-link" data-toggle="tab" href="#cat_setup_attr_options" onclick="location.href='{% url 'shared_catalog_setup_attributeoption'%}'">&nbsp;&nbsp;
+                                    Attribute Options </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_link" class="nav-link" data-toggle="tab" href="#cat_setup_brand" onclick="location.href='{% url 'shared_catalog_setup_brand'%}'">&nbsp;&nbsp;
+                                    Brand
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="products_link" class="nav-link" data-toggle="tab" href="#cat_setup_products" onclick="location.href='{% url 'shared_catalog_setup_product'%}'">&nbsp;&nbsp;
+                                    Products
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="upload_image_link" class="nav-link" data-toggle="tab" href="#cat_setup_upload_image" onclick="location.href='{% url 'shared_upload_image'%}'">&nbsp;&nbsp;
+                                    Upload Image </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shipping_charges_group_link" class="nav-link" data-toggle="tab" href="#cat_setup_ship_charge_grp" onclick="location.href='{% url 'shared_catalog_setup_shipping_charges'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Group </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup">
+                        Catalog Setup </div>
+                    <div id="collapsible_catalog_setup" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link" data-toggle="tab" href="#cat_setup_category" onclick="location.href='{% url 'dashboard_catalog_setup'%}'">&nbsp;&nbsp;
+                                    Category
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#cat_setup_tax_classes" onclick="location.href='{% url 'dashboard_catalog_setup_taxclass'%}'">&nbsp;&nbsp;
+                                    Tax Classes </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="hsn_code_link" class="nav-link" data-toggle="tab" href="#cat_setup_hsn_code" onclick="location.href='{% url 'dashboard_catalog_setup_hsncode'%}'">&nbsp;&nbsp;
+                                    HSN Code </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="attr_options_link" class="nav-link" data-toggle="tab" href="#cat_setup_attr_options" onclick="location.href='{% url 'dashboard_catalog_setup_attributeoption'%}'">&nbsp;&nbsp;
+                                    Attribute Options </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_link" class="nav-link" data-toggle="tab" href="#cat_setup_brand" onclick="location.href='{% url 'dashboard_catalog_setup_brand'%}'">&nbsp;&nbsp;
+                                    Brand
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="products_link" class="nav-link" data-toggle="tab" href="#cat_setup_products" onclick="location.href='{% url 'dashboard_catalog_setup_product'%}'">&nbsp;&nbsp;
+                                    Products
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="upload_image_link" class="nav-link" data-toggle="tab" href="#cat_setup_upload_image" onclick="location.href='{% url 'super_admin_dashboard_upload_image'%}'">&nbsp;&nbsp;
+                                    Upload Image </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shipping_charges_group_link" class="nav-link" data-toggle="tab" href="#cat_setup_ship_charge_grp" onclick="location.href='{% url 'super_admin_catalog_setup_shipping_charges'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Group </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <div id="delivery_opt_link" class="nav-link cursor_pointer" data-toggle="tab" href="#delivery_opt" onclick="location.href='{% url 'super_admin_dashboard_delivery_option'%}'">
+                        Delivery Option </div>
+                </li>
+                <li class="nav-item">
+                    <div id="Payment_opt_link" class="nav-link cursor_pointer"
+                    data-toggle="tab" href="#Payment_opt" onclick="location.href ='{% url 'super_admin_dashboard_payment_option' %}'">Payment Option</div>
+                </li>
+                <li class="nav-item">
+                    <div id="free_shipping_link" class="nav-link cursor_pointer" data-toggle="tab" href="#free_shipping" onclick="location.href='{% url 'super_admin_dashboard_free_shipping_ord_value'%}'">
+                        Free
+                        Shipping
+                        Order Value
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="payment_gate_link" class="nav-link cursor_pointer" data-toggle="tab" href="#payment_gate" onclick="location.href='{% url 'super_admin_catalog_setup_paymentgateway' %}'">Payment Gateway
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="service_point" class="nav-link cursor_pointer" data-toggle="tab" href="#service_point" onclick="location.href='{% url 'servicepoint_list' %}'">Service Point
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_delivery_config">
+                        Delivery Config </div>
+                    <div id="collapsible_delivery_config" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link " data-toggle="tab" href="#delivery_api" onclick="location.href='{% url 'delivery_api'%}'">&nbsp;&nbsp;
+                                    Delivery Api
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#delivery_zone" onclick="location.href='{% url 'delivery_zone'%}'">&nbsp;&nbsp;
+                                    Delivery Zone</a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link " data-toggle="tab" href="#delivery_type" onclick="location.href='{% url 'delivery_type'%}'">&nbsp;&nbsp;
+                                    Delivery Type </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#delivery_slot" onclick="location.href='{% url 'delivery_slot'%}'">&nbsp;&nbsp;
+                                    Delivery Slot </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="delivery_choice" class="nav-link" data-toggle="tab" href="#delivery_choice" onclick="location.href='{% url 'delivery_choice'%}'">&nbsp;&nbsp;
+                                    Delivery Choice </a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="servicecode_list" class="nav-link" data-toggle="tab" href="#servicecode_list" onclick="location.href='{% url 'servicecode_list'%}'">&nbsp;&nbsp;
+                                    Service Code </a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="consignstatus_list" class="nav-link" data-toggle="tab" href="#consignstatus_list" onclick="location.href='{% url 'consignstatus_list'%}'">&nbsp;&nbsp;
+                                      Consign Status</a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="delapikeyname_list" class="nav-link" data-toggle="tab" href="#delapikeyname_list" onclick="location.href='{% url 'delapikeyname_list'%}'">&nbsp;&nbsp;
+                                      Delivery Api Key</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="subscription_link" class="nav-link cursor_pointer" data-toggle="tab" href="#subscription" onclick="location.href='{% url 'subscription_list' %}'">
+                        Subscription
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+            <div class="col-md-9 col-sm-9 shadow">
+               <div class="tab-content font_size_14 mt-5 mb-5">
+      
+             <div id="accordion_12">
+                            <div class="card admin_dash_card mt-3">
+                                <div class="card-header">
+                                    <a class="card-link" data-toggle="collapse" href="#collapse_ship_charges_courier">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Shipping Charges by Courier Partner</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_ship_charges_courier" class="collapse checkout_collapse show"
+                                    data-parent="#accordion_12">
+                                    <div class="card-body font_12 text-justify">
+                    <form action="." method="post">
+                      <div class="row">
+                      {% csrf_token %}
+                      {% if form.errors %}
+                        <p style="color:red;">{{form.non_field_errors | striptags}}</p>
+                      {% endif %}
+
+                      <div class="col-md-3"> {{  form.from_datewise| as_crispy_field }} </div>
+                      <div class="col-md-3"> {{  form.thru_datewise| as_crispy_field }} </div>
+                      <div class="col-md-3">
+                          <input type="submit" value="Apply Filter"  class="btn btn_outline_green btn-block border_radius" style="margin-top: 32px;">
+                          </div>
+                          <input type="hidden" name="filter_type" value="datewise">
+                        </div>
+                  </form>
+                </div>
+                <div style="padding:10px;">
+                  <div class="row">
+                      <div class="col-md-6">
+                        {% include "messages.html" %}
+                      </div>
+                  </div>
+                    <table class="table table-bordered">
+                      <tr>
+                        <th>Courier Partner</th>
+                        <th>No Of Orders</th>
+                        <th>Total Amount</th>
+                        <th style="width:270px;">Action</th>
+                      </tr>
+                    {% for cp in shipping_charges_list %}
+                        <tr>
+                          <td>{{cp.courier}}</td>
+                          <td>{{cp.no_orders}}
+                           <a href="{% url 'courier_order_detail' courier_id=cp.courier.id %}?from_date={{d_from_date}}&thru_date={{d_thru_date}}"><font color="blue">Order Details</font></a></td>
+                          <td>{{cp.shipping_charges_total}}</td>
+                          <td>
+                            {% if cp.action %}
+                            
+                              <form action="."method="post">
+                                {% csrf_token %}
+                                <input type="submit" value="Pay Shipping Charges"class="btn _outline_orange" style="margin-top: 23px;" />
+                                <input type="hidden" name="filter_type" value="courier_partner">
+                                <input type="hidden" name="courier_name" value="{{cp.courier.id}}">
+                                <input type="hidden" name="courier_total" value="{{cp.shipping_charges_total}}">
+                                <input type="hidden" name="d_from_date" value="{{d_from_date}}">
+                                <input type="hidden" name="d_thru_date" value="{{d_thru_date}}">
+                              </form>
+                            {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </table>
+                </div>
+              </div>
+            </div>
+        
+
+   <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="collapsed card-link" data-toggle="collapse"
+                                        href="#collapse_ship_charges_recon">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong> Shipping Charges Reconciliation </strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_ship_charges_recon" class="collapse checkout_collapse"
+                                    data-parent="#accordion_12">
+                                    <div class="table-responsive card-body font_12">
+            <div style="padding:10px;">
+                <table class="table table-bordered"id="courier_list">
+                  <thead>
+                  <tr>
+                    <th>Courier Partner</th>
+                    <th>From Date</th>
+                    <th>Thru Date</th>
+                    <th>Total Amount</th>
+                    <th>Paid Amount</th>
+                    <th>Paid Date</th>
+                    <th>Payment Id</th>
+                    <th>Payment Method</th>
+                    <th>Status</th>
+                    <th style="width:270px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                {% for scr in shippingchargereconciliation %}
+                    <tr>
+                      <td>{{scr.courierpartner}}</td>
+                      <td>{{scr.from_date}}</td>
+                      <td>{{scr.thru_date}}</td>
+                      <td>{{scr.amount}}</td>
+                      <td>{{scr.paid_amt|default_if_none:""}}</td>
+                      <td>{{scr.paid_date|default_if_none:""}}</td>
+                      <td>{{scr.payment_txnid|default_if_none:""}}</td>
+                      <td>{{scr.payment_method|default_if_none:""}}</td>
+                      <td>{% if scr.status == 1  %}
+                        Submitted
+                        {% else %}
+                        Completed
+                      {% endif %}</td>
+                      <td>
+                      <a href="{% url 'courier_order_detail' courier_id=scr.courierpartner.id %}?from_date={{scr.from_date|date:'Y-m-d'}}&thru_date={{scr.thru_date|date:'Y-m-d'}}"><font color="blue"class="btn btn-default">Order Details</font></a> |
+                      <a href="{% url 'edit_shipping_charges_reconciliation' shipping_id=scr.id %}"><div class="btn btn-info">Update Payment Info</div></a> 
+                    </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+                </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+</div>
+</div>
+</div>
+{% endblock content_body %}
+
+{% block scripts %}
+
+  {{ block.super }}
+
+  <!-- <script type="text/javascript">
+
+    $(document).ready(function() {
+        $('#courier_list').DataTable({
+            "r": [[ 0, "desc" ]]
+        });
+    });
+</script>
+ -->
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+});
+</script>
+
+{% endblock scripts %}

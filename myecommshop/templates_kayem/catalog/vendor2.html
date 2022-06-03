@@ -1,0 +1,356 @@
+{% extends "vendor_base.html" %}
+
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load flatpages %}
+{% load toastmessage %}
+{% load crispy_forms_tags %}
+{% load markdown_deux_tags %}
+{% load markdown_filter %}
+{% load cache %}
+
+
+{% block head_title_base %}
+    {% block head_title %}
+    {% endblock %}
+    {% html_header_title_build site_name=site_name q=q category=category brand=brand %}
+{% endblock %}
+
+{% block menu %}
+{% comment %}
+    
+    {% category_list3 request %}
+{% endcomment %}
+{% endblock menu %}
+
+{% block content_header %}
+{% endblock content_header %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
+{% endblock %}
+
+{% block inline_css_style %}
+@media only screen {
+  .autoplay-1 div {
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+}
+@media only screen and (min-width: 700px) {
+.autoplay-1 div {
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+}
+{% endblock inline_css_style %}
+
+{% block content_body %}
+{% if messages %}
+{% include 'tags/message.html' %}
+{% endif %}
+<!-- breadcrumb start -->
+{% comment%}
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <div class="row" style="padding-left:5px;">
+      <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+        <a href="{% url 'new_home' %}">Homeddd </a>
+        {% for c in category.get_ancestors_qs %}
+        <i class="fa fa-chevron-right"></i>
+        {% if forloop.last %}
+        <span> {{ c.name }}</span>
+        {% else %}
+        <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<nav class="breadcrumb breadcrumb_ecom font_size_12">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    {% for c in category.get_ancestors_qs %}
+    {% if forloop.last %}
+    <a class="breadcrumb-item">{{ c.name }}</a>
+    {% else %}
+    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    {% endif %}
+    {% endfor %}
+</nav>
+{% endcomment%}
+<!-- breadcrumb end -->
+
+
+
+
+
+<section class="mt-2 mb-2" id="facetednav_whole">
+  <div class="container-fluid">
+    <div class="row mt-4">
+            <div class="col-md-3 mb-5">
+      {% include 'search/left_facet_filters.html' %}
+          </div>
+      <div class="col-md-9 no-padding">
+    <div style="padding: 10px 10px 0 10px; position: fixed; top: 1rem; right: 1rem; z-index: 1;">
+            <ul class="messages list-unstyled" id="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                {% endfor %}
+                {% endif %}
+            </ul>
+        </div>
+        {# show offers only in 1st page of prod listing #}
+        {% if page < 2 %}
+
+        <div class="col-md-12 d-none d-sm-block">
+
+          {# vendor desc card #}
+          {% include "catalog/_vendor_desc.html" %}
+          {% include "catalog/_offers.html" %}
+        </div>
+        {% endif %}
+        {# prod listing #}
+        <div class="col-md-12 " id="facetednav_products">
+<!-- breadcrumb end -->
+          <div class="row">
+
+          {% for p in products %}
+          {% include 'search/product_thumbnail.html' %}
+          {% empty %}
+          {% endfor %}
+          </div>
+        </div>
+        {# pagination #}
+        <div class="container mb-3" style="padding-left:30px; ">
+          <div class="d-row">
+            <div class="d-paginator"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content_body %}
+
+
+{% block scripts %}
+
+    {{ block.super }}
+
+    <script type="text/javascript" src="/static/dist/jquery.dPagination.js"></script>
+
+    <script type="text/javascript">
+    // function block_form() {
+    //             $.loader({
+    //                 className: "blue-with-image",
+    //                 content: ''
+    //             });
+    //         }
+
+    //         function unblock_form() {
+    //             $.loader('close');
+    //         }
+
+        // $('.add-prod-to-cart').on('submit', function (e) {
+        //         e.preventDefault();
+        //         $(".add_to_cart_error").remove();
+        //         block_form();
+
+        //         // prepare Options Object
+
+        //         var options = {
+        //             url: "{% url 'add_to_cart_thumbnail' %}",
+
+        //             success: function (responseText, statusText, xhr, myform) {
+        //                 // alert(responseText.messages);
+        //                 resp = $.parseJSON(responseText);
+        //                 jQuery.post("/cart/get/", {}, function (response) {
+        //                     $("a #cartCount").html(response.cart_item_count);
+        //                 });
+        //                 unblock_form();
+
+        //                 $.each(resp.messages, function (i, item) {
+        //                     //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+        //                     console.log(item.extra_tags)
+        //                     if (item.extra_tags == 'info') {
+        //                         $().toastmessage('showSuccessToast', item.message);
+        //                     } else if (item.extra_tags == 'error') {
+        //                         $().toastmessage('showErrorToast', item.message);
+        //                     } else {
+        //                         $().toastmessage('showWarningToast', item.message);
+        //                     }
+
+        //                 });
+        //             },
+
+        //             error: function (resp) {
+        //                 unblock_form();
+
+        //                 // console.log(resp,'-9999999999');
+        //                 // alert(resp.responseText);
+        //                 // render errors in form fields
+        //                 var errors = JSON.parse(resp.responseText);
+        //                 for (error in errors) {
+        //                     if ($('#div_id_' + error).hasClass('has-error')) {
+        //                     } else {
+        //                         $("#form_ajax_error").show();
+
+        //                         var id = '#id_' + error;
+        //                         $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
+        //                     }
+        //                 }
+        //                 setTimeout(function () {
+        //                     $("#form_ajax_error").hide();
+        //                 }, 5000);
+        //             }
+        //         };
+        //         $(this).ajaxSubmit(options);
+        //     });
+
+        $(document).ready(function () {
+            {% if show_paginator == True %}
+                $('.d-paginator').pagination({
+                    items: {{ products_found }},
+                    itemsOnPage: {{ no_of_products }},
+                    currentPage: {{ page }},
+                    hrefTextPrefix: "{{ search_url_full_path }}&page=",
+                    cssStyle: 'light-theme'
+                });
+            {% endif %}
+
+            $("select[name=sort_order]").val("{{ sort_order }}");
+
+            $('#sort_form').change(function (e) {
+                $('#sort_form').submit();
+            });
+
+            $("#cat-filter-area, #brand-filter-area, #ven-filter-area").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $(this).parents('div.show-more-div').find("div.content-div ul li").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+        });
+
+        $("#refinments ul li a.d-link-normal").click(function (e) {
+            e.preventDefault();
+            var tagA = $(this).prop('href');
+            $(this).find('input').click(function (e) {
+                e.preventDefault();
+            });
+            $(this).find('i.d-icon.d-icon-checkbox').removeClass('fa-square-o').addClass('fa-check-square-o');
+            window.location.href = tagA
+        });
+
+        $(function () {
+            $(window).scroll(function () {
+                if (window.pageYOffset >= 500) {
+                    $("#filter-div").addClass("fadeInDown fixed-filter container-fluid");
+                } else {
+                    $("#filter-div").removeClass("fadeInDown fixed-filter container-fluid");
+                }
+            });
+        });
+
+        $(function () {
+            var makeBannerRotator = function (quotes, banner_id) {
+                //var quotes = [];
+                var this_qt_index = 0;
+                var this_qt = null;
+
+                function rotate() {
+                    if (quotes.length > 0) {
+                        this_qt_index += 1;
+                        if (this_qt_index >= quotes.length) {
+                            this_qt_index = 0;
+                        }
+                        this_qt = quotes[this_qt_index];
+                        $('#banner_link_' + banner_id).attr("href", this_qt.banner_link);
+                        $('#banner_img_' + banner_id).attr("src", this_qt.banner_img_url);
+                    }
+                }
+
+                //schedule rotate every 5 secs
+                setInterval(rotate, 5000);
+            };
+
+            var quotes = null;
+            var qt = null;
+            {% if banner_item_dict %}
+
+                {% for banner_id, banner_items in banner_item_dict.items  %}
+                    quotes = []
+                    {% for item in banner_items  %}
+
+                        qt = {
+                            banner_link: "{{item.link}}",
+                            banner_img_url: "{{item.image.url}}",
+                        };
+                        quotes.push(qt);
+                    {% endfor %}
+
+                    makeBannerRotator(quotes, {{banner_id}});
+                {% endfor %}
+            {% endif %}
+
+
+            {% for vendor_product_id, rating in vendor_product_review_dict.items %}
+                {% if rating %}
+                    $('#vp-{{vendor_product_id}} :radio.star').rating('select', {{rating}});
+                    $('#vp-{{vendor_product_id}} :radio.star').rating('readOnly', true);
+                {% else %}
+                    $('#vp-{{vendor_product_id}} :radio.star').rating('readOnly', true);
+                {% endif %}
+            {% endfor %}
+
+            {% for key, rating in range_vendor_product_review_dict.items %}
+                {% if rating %}
+                    $('#vp-{{key}} :radio.star').rating('select', {{rating}});
+                    $('#vp-{{key}} :radio.star').rating('readOnly', true);
+                {% else %}
+                    $('#vp-{{key}} :radio.star').rating('readOnly', true);
+                {% endif %}
+            {% endfor %}
+
+
+        });
+
+    </script>
+
+    <!-- Google Code for Remarketing Tag -->
+    <!--
+    Remarketing tags may not be associated with personally identifiable information or placed on pages related to sensitive categories. See more information and instructions on how to setup the tag on: http://google.com/ads/remarketingsetup
+    -->
+    <script type="text/javascript">
+        /* <![CDATA[ */
+        var google_conversion_id = null;
+        var google_custom_params = window.google_tag_params;
+        var google_remarketing_only = true;
+        /* ]]> */
+    </script>
+    <script type="text/javascript" src="//www.googleadservices.com/pagead/conversion.js">
+    </script>
+    <noscript>
+        <div style="display:inline;">
+            <img height="1" width="1" style="border-style:none;" alt=""
+                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/000000000/?guid=ON&amp;script=0"/>
+        </div>
+    </noscript>
+    {% comment %}
+    <script src="/static/toastr/js/jquery.toastmessage.js"></script>
+    <script type="text/javascript">
+        // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
+    </script>
+    {% include "toastmessages_fragment.html" %}
+    {% endcomment %}
+
+{% endblock %}
+

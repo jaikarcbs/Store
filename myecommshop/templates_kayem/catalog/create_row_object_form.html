@@ -1,0 +1,90 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container mt-5">
+    <form action="" method="post" id="myForm">{% csrf_token %}
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-3">
+                    {{form.sequence_no|as_crispy_field}}
+                </div>
+            </div>
+        </div>
+        {% comment %}
+            
+        <div class="row">
+            {{ formset.management_form }}
+            {% for ff in formset %}
+            <div class="col-md-12">
+                <div class="col-md-3">{{ff.page_chunk|as_crispy_field}}</div>
+                <div class="col-md-2">{{ff.seq_no|as_crispy_field}}</div>
+                <div class="col-md-2">{{ff.cols|as_crispy_field}}</div>
+                <div class="col-md-2">{{ff.height|as_crispy_field}}</div>
+                <div class="col-md-3">{{ff.align|as_crispy_field}}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endcomment %}
+        <div class="col-md-6 mb-5">
+            <br>
+            <div class="text-center">
+                 
+
+                <input type="submit" value="Save" class="btn btn_green" />
+            <input class="btn btn-secondary" type="button" value="Cancel" onclick="window.history.go(-1);"/>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock content_body%}
+{% comment %}
+    
+<div id="form_wrapper">
+    {% include "catalog/create_row_partial_form.html" %}
+</div>
+{% endblock content_body%}
+
+{% block scripts %}
+    {{block.super}}
+<script type="text/javascript">
+
+
+jQuery(function() {
+
+    function reinit_form() {
+
+        console.log("event logged");
+        $.ajax({
+            dataType: 'html',
+            url: '',
+            method: 'POST',
+            data: $('#myForm').serialize()
+        }).done(function(response) {
+            // Do something with the response
+            console.log("ajax_form_submit");
+            console.log(response);
+            $('#form_wrapper').html(response);
+        }).fail(function(xhr, err) {
+            // Whoops; show an error.
+            alert(err);
+        });
+    }
+
+    $('#form_wrapper').on('change', "select[id$='-page_chunk']",  function(){
+        try{
+            reinit_form();
+        }
+        catch(err){
+            alert(err)
+
+        }
+        
+    });
+    
+    
+});
+
+
+</script>
+{% endblock scripts %}
+{% endcomment %}

@@ -1,0 +1,15 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+{% if product_reward_points > 0 %}
+	<strong style="color:blue;">Earn {{product_reward_points|currency}} 
+	{{comp_name|default:"Wayanad Organics"}} Cash</strong>
+{% endif %}

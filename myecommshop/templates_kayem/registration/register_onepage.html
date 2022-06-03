@@ -1,0 +1,403 @@
+ {% extends "landing_page_base2.html" %}
+
+ {% load crispy_forms_tags %}
+ {% load checkout_tags %}
+
+ {% block content_body %}
+<!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+    <div class="container breadcrumb-container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Sign Up</span>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col text-right bold-font">
+                <a href="{% url 'login' %}">Already have an Account? </a>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- breadcrumb end -->
+<form action="." method="post" class="" role="form" id="signup-form">{% csrf_token %}
+    <section class="signup-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingOne">
+                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                    <h4 class="panel-title"> User Profile </h4>
+                                </a>
+                            </div>
+                            <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                                <div class="panel-body user-profile-col">
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                                            <div class="head">
+                                                <h4>Contact Info</h4>
+                                            </div>
+                                            {% if user_pref_form.errors %}
+                                            <!-- Error messaging -->
+                                            <div id="errors">
+                                                <p>There were some errors in the information you entered. Please correct the errors.</p>
+                                                {{ user_pref_form.non_field_errors }} {% comment %}
+                                                <ul>
+                                                    {% for field in user_pref_form %} {% if field.errors %}
+                                                    <li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %} {% endfor %}
+                                                </ul>
+                                                {% endcomment %}
+                                            </div>
+                                            <!-- /Error messaging -->
+                                            {% endif %}
+                                            <div id="loading" style="display:none;">
+                                                <span id="load_text">loading...</span>
+                                            </div>
+                                            <div id="form_ajax" style="display:none;">
+                                                <span>Form submit successfully.</span>
+                                            </div>
+                                            <div id="user_pref_form_ajax_error" style="display:none;">
+                                                <p>There were some errors in the information you entered. Please correct the errors.</p>
+                                            </div>
+                                            {{user_pref_form.city|as_crispy_field}}
+                                            {{user_pref_form.email|as_crispy_field}}
+                                            {{user_pref_form.phone|as_crispy_field}}
+                                        </div>
+                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                                            <div class="head">
+                                                <h4>Other Info</h4>
+                                            </div>
+
+                                            <div class="col-md-3 " style="padding:0px; padding-left: 10px;">
+
+                                            {{user_pref_form.is_doctor|as_crispy_field}}
+                                            </div>
+                                            <div class="col-md-9 " style="padding:0px; padding-left: 10px;">
+                                            {{user_pref_form.doctor_registration_no|as_crispy_field}}
+
+                                            </div>
+
+
+
+                                            <div style="padding:0px; padding-left: 10px;" class="col-md-3">{{user_pref_form.registered_under_gst|as_crispy_field}}</div>
+                                            <div style="padding:0px; padding-left: 10px;" class="col-md-9">{{user_pref_form.gst_no|as_crispy_field}}</div>
+
+                                        </div>
+                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                                                <div class="head">
+                                                    <h4>Shipping Info</h4>
+                                                </div>
+                                                {{user_pref_form.shipping_name|as_crispy_field}}
+                                                {{user_pref_form.shipping_address_1|as_crispy_field}}
+                                                {{user_pref_form.shipping_address_2|as_crispy_field}}
+                                                {{user_pref_form.shipping_city2|as_crispy_field}}
+                                                {{user_pref_form.shipping_state|as_crispy_field}}
+                                                {{user_pref_form.shipping_country|as_crispy_field}}
+                                                {{user_pref_form.shipping_zip|as_crispy_field}}
+                                            </div>
+                                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                                                <div class="head">
+                                                    <h4>Billing Info</h4>
+                                                </div>
+
+                                                {{user_pref_form.billing_name|as_crispy_field}}
+                                                {{user_pref_form.billing_address_1|as_crispy_field}}
+                                                {{user_pref_form.billing_address_2|as_crispy_field}}
+                                                {{user_pref_form.billing_city2|as_crispy_field}}
+                                                {{user_pref_form.billing_state|as_crispy_field}}
+                                                {{user_pref_form.billing_country|as_crispy_field}}
+                                                {{user_pref_form.billing_zip|as_crispy_field}}
+                                                <div>
+
+                                                    <a type="submit" class="btn red-btn pull-right" href="#" id="user_pref_submit">Next</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingThree">
+                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                    <h4 class="panel-title"> Preferred Franchisee </h4>
+                                </a>
+                              <div id="pref_vendor_form_ajax_error" style="display:none;">
+                                  <p>There were some errors in the information you entered. Please correct the errors.</p>
+                              </div>
+                              <div id="pref_vendor_form_ajax_error_all" >
+
+                              </div>
+
+                            </div>
+                            <div id="collapseThree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingThree">
+                                <div class="panel-body preferred-vendor-body">
+                                    <div id="preferred_vendors"></div>
+                                    <div>
+                                        <a class="btn red-btn pull-right" id="pref_vendors_submit" href="#">Next</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingFour">
+                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                    <h4 class="panel-title"> User Authentication Detail </h4>
+                                </a>
+                              <div id="user_auth_form_ajax_error" style="display:none;">
+                                  <p>There were some errors in the information you entered. Please correct the errors.</p>
+                              </div>
+                            </div>
+                            <div id="collapseFour" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFour">
+                                <div class="panel-body user-profile-col">
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                                            {% crispy create_user_form %}
+                                        </div>
+                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                                            <div>
+                                                <button class="btn red-btn pull-right no-margin" id="user_sign_up">Sign Up</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+    <!-- content end -->
+</form>
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{block.super}}
+<script type="text/javascript">
+$(function() {
+
+    function block_form() {
+			$.loader({
+	        className:"blue-with-image",
+	        content:''
+	    });
+
+        // $("#loading").show();
+        // $('textarea').attr('disabled', 'disabled');
+        // $('input').attr('disabled', 'disabled');
+    }
+
+    function unblock_form() {
+    	$.loader('close');
+        // $('#loading').hide();
+        // $('textarea').removeAttr('disabled');
+        // $('input').removeAttr('disabled');
+        // $('.errorlist').remove();
+    }
+
+
+    // bind 'myForm' and provide a simple callback function
+    // $('#signup-form').ajaxForm(options);
+
+
+    $('#user_pref_submit').on('click', function() {
+	    	block_form();
+        $(".user_pref_error").remove();
+
+        // prepare Options Object
+        var options = {
+            url: '{% url 'user_profile_validate' %}',
+            success: function(responseText) {
+            	unblock_form();
+                $('#preferred_vendors').html(responseText);
+
+                $('#collapseOne').collapse('hide');
+                $('#collapseThree').collapse('show');
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#user_pref_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                        //
+                    } else {
+
+                        var id = '#id_' + error;
+                        // $(id).parent('div').append(errors[error]).attr("style", "color:red");
+                        $(id).parent('div').append("<p class='user_pref_error' style='color:red'>" + errors[error] + "</p>");
+                    }
+                }
+                setTimeout(function() {
+                    $("#user_pref_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+
+        $('#signup-form').ajaxSubmit(options);
+
+    });
+
+    $('#pref_vendors_submit').on('click', function() {
+	    	block_form();
+        $(".pref_vendor_error").remove();
+
+        // prepare Options Object
+        var options = {
+            url: '{% url 'pref_vendors_validate' %}',
+            success: function(responseText) {
+            		unblock_form();
+                // $('#preferred_vendors').html(responseText);
+
+                $('#collapseThree').collapse('hide');
+                $('#collapseFour').collapse('show');
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#pref_vendor_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ( error != "__all__") {
+
+                        if ($('#div_id_' + error).hasClass('has-error')) {
+                            //
+                        } else {
+
+                            var id = '#id_' + error;
+                            $(id).parent('div').append("<p class='pref_vendor_error' style='color:red'>" + errors[error] + "</p>");
+                        }
+                    }  else {
+
+                            $("#pref_vendor_form_ajax_error_all").append("<p class='pref_vendor_error' style='color:red'>" + errors[error] + "</p>");
+
+                    }
+
+                }
+                setTimeout(function() {
+                    $("#pref_vendor_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+
+        $('#signup-form').ajaxSubmit(options);
+
+    });
+
+    $('#user_sign_up').on('click', function() {
+	    	block_form();
+        $(".user_auth_error").remove();
+        // prepare Options Object
+        var options = {
+            url: '{% url 'user_create_validate' %}',
+            success: function(responseText) {
+            	unblock_form();
+                // $('#preferred_vendors').html(responseText);
+
+                // $('#collapseThree').collapse('hide');
+                // $('#collapseFour').collapse('show');
+
+                // do a normal form submit****
+                $("#signup-form").submit();
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#user_auth_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                        //
+                    } else {
+
+                        var id = '#id_' + error;
+                        // $(id).parent('div').append(errors[error]).attr("style", "color:red");
+                        $(id).parent('div').append("<p class='user_auth_error' style='color:red'>" + errors[error] + "</p>");
+                    }
+                }
+                setTimeout(function() {
+                    $("#user_auth_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+
+        $('#signup-form').ajaxSubmit(options);
+
+        return false;
+
+    });
+
+
+    $("#signup-form").on('submit' , function () {
+    	// body...
+    	block_form();
+    });
+
+
+});
+
+{% comment %}
+
+$(document).ready(function() {
+    function block_form() {
+        $("#loading").show();
+        $('textarea').attr('disabled', 'disabled');
+        $('input').attr('disabled', 'disabled');
+    }
+
+    function unblock_form() {
+        $('#loading').hide();
+        $('textarea').removeAttr('disabled');
+        $('input').removeAttr('disabled');
+        $('.errorlist').remove();
+    }
+
+    // prepare Options Object for plugin
+    var options = {
+        beforeSubmit: function(form, options) {
+
+
+            block_form();
+        },
+        success: function() {
+            unblock_form();
+            $("#form_ajax_error").hide();
+            $("#form_ajax").show();
+
+            setTimeout(function() {
+                $("#form_ajax").hide();
+            }, 5000);
+        },
+        error: function(resp) {
+            unblock_form();
+            $("#form_ajax_error").show();
+            // render errors in form fields
+            var errors = JSON.parse(resp.responseText);
+            for (error in errors) {
+                var id = '#id_' + error;
+                $(id).parent('div').prepend(errors[error]).attr("style", "color:red");
+            }
+            setTimeout(function() {
+                $("#form_ajax_error").hide();
+            }, 5000);
+        }
+    };
+
+    $('#transviewCreateForm').ajaxForm(options);
+});
+
+{% endcomment %}
+</script>
+{% endblock scripts %}

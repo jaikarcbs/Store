@@ -1,0 +1,632 @@
+{% extends "landing_page_base2.html" %}
+
+{% load cache %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load toastmessage %}
+{% load markdown_deux_tags %}
+{% load markdown_filter %}
+{% load cache %}
+
+{% block head_title_base %}
+    {% block head_title %}
+        {% if q %}
+            {{ q }} - Buy Products online at Example Store |
+        {% else %}
+            Buy {% if brand %}{{ brand.title|default_if_none:"" }}{% endif %} {% if category %}
+            {{ category.name|default_if_none:"" }}{% endif %} Example Store at
+        {% endif %}
+    {% endblock %}
+    {{comp_name|default:'Wayanad Organics'}}
+{% endblock %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
+{% endblock %}
+
+{% block search %}
+
+    <ul class="nav navbar-nav">
+        <div class="search_bar_div">
+            <form class="form-search-bar header-form-search" id="search" action="{% url 'browse_site_catalog' %}"
+                  method="POST">
+                {% csrf_token %}
+                <div class="row1">
+                    <div class="col-lg11-12">
+                        <div class="search-input-div">
+                            <input type="text" class="form-control search-input" name="q"
+                                   placeholder="Search for Products here ..." id="id_q" maxlength="255" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-lg1-12">
+                        <button class="form-search-button" type="submit">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" name="new_search_request" value="yes"/>
+                </div>
+                <div class="ac_search"  id="ac_search_div"></div>
+
+            </form>
+        </div>
+    </ul>
+
+{% endblock search %}
+
+{% block cityicon %}
+
+{% endblock cityicon %}
+
+{% block menu %}
+{% comment %}
+
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+    {% category_list3 request %}
+{% endcomment %}
+
+{% endblock menu %}
+
+
+
+{% block content_body %}
+
+
+    <section class="">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+
+                    <ul class="messages list-unstyled" id="messages">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <li{% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                            {% endfor %}
+                        {% endif %}
+                    </ul>
+                    <div id="message">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    {% if show_products %}
+    {% endif %}
+    <!-- breadcrumb start -->
+
+    <section class="breadcrumb-section">
+        <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <div class="row"style="padding-left:5px;">
+                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                    <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
+                    <span>Search Result</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- breadcrumb end -->
+    {% comment %}
+
+	<section>
+		<div class="container">
+			<div class="row">
+
+				<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="selected_filters_div">
+
+				</div>
+			</div>
+		</div>
+	</section>
+	{% endcomment %}
+    <!-- faceted nav -->
+    <section style="margin-top: 10px;" id="facetednav_whole">
+        {% include "catalog/site_faceted_nav_partial.html" %}
+    </section>
+
+
+{% endblock %}
+
+
+{% block scripts %}
+
+    {{ block.super }}
+
+    <script type="text/javascript">
+
+        {% comment %}
+
+                $(function() {
+
+                    {% for key, rating in vendor_product_review_dict.items %}
+                        {% if rating %}
+                            $('#rateit-vp-{{key}}').rateit({ max: 5, step: 0.5, value : {{rating}}, readonly:true });
+
+                        {% else %}
+                            $('#rateit-vp-{{key}}').rateit({ max: 5, step: 0.5, value : 0, readonly:true });
+
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% for key, rating in range_vendor_product_review_dict.items %}
+                        {% if rating %}
+                            $('#rateit-vp-{{key}}').rateit({ max: 5, step: 0.5, value : {{rating}}, readonly:true });
+
+                        {% else %}
+                            $('#rateit-vp-{{key}}').rateit({ max: 5, step: 0.5, value : 0, readonly:true });
+
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                });
+
+
+
+            $(function() {
+
+
+                    {% if show_products %}
+                    {% endif %}
+
+                    $.loader({
+                            className:"blue-with-image",
+                            content:''
+                        });
+                    var faceted_nav_url =null;
+
+                    {% if category_slug == None and brand_slug == None %}
+
+                        faceted_nav_url= "{% url 'partial_catalog'  %}";
+                    {% endif %}
+                    {% if category_slug != None and brand_slug == None %}
+
+                        faceted_nav_url= "{% url 'partial_category_catalog'  category_slug=category_slug  %}";
+                    {% endif %}
+                    {% if category_slug == None and brand_slug != None %}
+                        faceted_nav_url= "{% url 'partial_brand_catalog'  brand_slug=brand_slug  %}";
+                    {% endif %}
+                    {% if category_slug != None and brand_slug != None %}
+                        faceted_nav_url= "{% url 'partial_category_brand_catalog'  category_slug=category_slug brand_slug=brand_slug %}";
+
+                    {% endif %}
+
+
+                    var data = {};
+                    var type = "GET";
+
+                    {% if q != None and q != '' %}
+                        data = { 'q' : '{{q}}' ,  'new_search_request':'{{new_search_request}}', };
+                        type = "POST" ;
+                    {% endif %}
+
+
+                    var jqxhr = $.ajax({ url: faceted_nav_url, data : data , type : type , })
+                        .done(function(data) {
+
+                            $("#facetednav_whole").html(data);
+
+                        })
+                        .fail(function() {
+                            // alert("error");
+                            console.log("error");
+                        })
+                        .always(function() {
+                            $.loader('close');
+                            // alert( "complete" );
+                        });
+
+
+
+                    }
+            // }
+            );
+        {% endcomment %}
+    </script>
+
+
+    <script type="text/javascript">
+    // function block_form() {
+    //             $.loader({
+    //                 className: "blue-with-image",
+    //                 content: ''
+    //             });
+    //         }
+
+    //         function unblock_form() {
+    //             $.loader('close');
+    //         }
+    //         console.log('--------')
+        // $('.add-prod-to-cart').on('submit', function (e) {
+        //         e.preventDefault();
+        //         $(".add_to_cart_error").remove();
+        //         block_form();
+
+                // prepare Options Object
+
+                // var options = {
+                //     url: "{% url 'add_to_cart_thumbnail' %}",
+
+                //     success: function (responseText, statusText, xhr, myform) {
+                //         // alert(responseText.messages);
+                //         resp = $.parseJSON(responseText);
+                //         jQuery.post("/cart/get/", {}, function (response) {
+                //             $("a #cartCount").html(response.cart_item_count);
+                //         });
+                //         unblock_form();
+
+                //         $.each(resp.messages, function (i, item) {
+                //             //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+                //             console.log(item.extra_tags)
+                //             if (item.extra_tags == 'info') {
+                //                 $().toastmessage('showSuccessToast', item.message);
+                //             } else if (item.extra_tags == 'error') {
+                //                 $().toastmessage('showErrorToast', item.message);
+                //             } else {
+                //                 $().toastmessage('showWarningToast', item.message);
+                //             }
+
+                //         });
+                //     },
+
+            //         error: function (resp) {
+            //             unblock_form();
+
+            //             // console.log(resp,'-9999999999');
+            //             // alert(resp.responseText);
+            //             // render errors in form fields
+            //             var errors = JSON.parse(resp.responseText);
+            //             for (error in errors) {
+            //                 if ($('#div_id_' + error).hasClass('has-error')) {
+            //                 } else {
+            //                     $("#form_ajax_error").show();
+
+            //                     var id = '#id_' + error;
+            //                     $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
+            //                 }
+            //             }
+            //             setTimeout(function () {
+            //                 $("#form_ajax_error").hide();
+            //             }, 5000);
+            //         }
+            //     };
+            //     $(this).ajaxSubmit(options);
+            // });
+
+
+        $(function () {
+            // body...
+
+            $('#id_sort_order').change(function (e) {
+                $('#facetednav_form').submit();
+            });
+
+
+            var cat_parent_dict = {};
+
+            {% for k,v in cat_parent_dict.items %}
+                cat_parent_dict["{{v.0.slug}}"] = "{{v.1.slug}}";
+            {% endfor %}
+
+            $("input[type=checkbox]").change(function () {
+
+                // console.log(this.id);
+
+                // console.log(this.checked);
+
+                var id_parts = this.id.split(":");
+                var parent_cat_slug = "";
+                // alert(id_parts);
+                // // alert($("#" + $(this).id).prop('checked'));
+                if (id_parts[1] !== "all_values") {
+
+                    if (this.checked) {
+                        // console.log("#" + id_parts[0] + ":" + "all_values");
+                        // console.log($("#" + id_parts[0] + "\\:" + "all_values" ));
+                        $("#" + id_parts[0] + "\\:" + "all_values").attr('checked', false);
+
+                        console.log(id_parts);
+
+                        if (id_parts[0] === "id_cat") {
+
+                            if (cat_parent_dict[id_parts[1]]) {
+
+                                parent_cat_slug = cat_parent_dict[id_parts[1]];
+
+                                if (parent_cat_slug) {
+
+                                    $("#" + id_parts[0] + "\\:" + parent_cat_slug).attr('checked', false);
+                                }
+
+
+                            }
+                        }
+                    }
+
+                }
+                $('#facetednav_form').submit();
+
+            });
+        });
+
+
+    </script>
+
+    <script type="text/javascript">
+        {% comment %}
+
+            //init ratings
+            $(function() {
+
+                {% for vendor_product_id, rating in vendor_product_review_dict.items %}
+                    {% if rating %}
+                        $('#rateit-vp-{{vendor_product_id}}').rateit({ max: 5, step: 0.5, value : {{rating}}, readonly:true });
+
+                    {% else %}
+                        $('#rateit-vp-{{vendor_product_id}}').rateit({ max: 5, step: 0.5, value : 0, readonly:true });
+
+
+                    {% endif %}
+                {% endfor %}
+
+            });
+        {% endcomment %}
+
+
+        function fetchpage(page, more_link) {
+            $.loader({
+                className: "blue-with-image",
+                content: ''
+            });
+            var faceted_nav_url = "{% url 'site_partial_products'   %}";
+
+            var queryString = $('#facetednav_form').formSerialize();
+
+            queryString = queryString + '&page=' + page;
+
+            {% if user_pref_city != None %}
+                queryString = queryString + '&user_pref_city={{user_pref_city}}';
+
+            {% endif %}
+            var jqxhr = $.ajax({url: faceted_nav_url, data: queryString, type: "POST",})
+                .done(function (data) {
+
+                    $(more_link).hide();
+
+                    $("#facetednav_products").append(data);
+
+                })
+                .fail(function () {
+                    // alert("error");
+                    console.log("error");
+                })
+                .always(function () {
+                    $.loader('close');
+                    // alert( "complete" );
+                });
+
+
+        }
+
+
+        // prepare the form when the DOM is ready
+        $(document).ready(function () {
+
+
+            var faceted_nav_url;
+            var browse_url;
+            {% if category_slug == None and brand_slug == None %}
+
+                faceted_nav_url = "{% url 'site_partial_products'  %}";
+                browse_url = "{% url 'browse_site_catalog'  %}";
+            {% endif %}
+            {% if category_slug  and brand_slug == None %}
+
+                faceted_nav_url = "{% url 'site_partial_products_cat' category_slug=category_slug  %}";
+                browse_url = "{% url 'browse_site_category_catalog'  category_slug=category_slug %}";
+            {% endif %}
+            {% if category_slug and brand_slug %}
+
+                faceted_nav_url = "{% url 'site_partial_products_cat_brand' category_slug=category_slug brand_slug=brand_slug %}";
+                browse_url = "{% url 'browse_site_category_brand_catalog'  category_slug=category_slug brand_slug=brand_slug %}";
+            {% endif %}
+
+            {% if category_slug == None and brand_slug %}
+
+                faceted_nav_url = "{% url 'site_partial_products_brand' brand_slug=brand_slug %}";
+                browse_url = "{% url 'browse_site_brand_catalog'   brand_slug=brand_slug %}";
+            {% endif %}
+
+            // browse_site_catalog
+
+            var options = {
+                // target:        '#output1',   // target element(s) to be updated with server response
+                beforeSubmit: function (formData, jqForm, options) {
+                    $.loader({
+                        className: "blue-with-image",
+                        content: ''
+                    });
+
+                    var show_filter = false;
+                    //clear existing filters****
+                    $('#selected_filters_div').html('');
+                    var filtername = '';
+                    var filtervalue = '';
+                    var filterparts = '';
+                    for (var i = formData.length - 1; i >= 0; i--) {
+                        filtername = formData[i]["name"];
+                        filtervalue = formData[i]['value'];
+
+                        if (filtername === "csrfmiddlewaretoken") {
+
+                            // ignore this form data
+                        } else {
+                            if (filtervalue) {
+
+                                if (filtername.indexOf(':') > 0) {
+                                    filterparts = filtername.split(':');
+                                    if (filterparts[1] === "all_values") {
+                                        // ignore all_values
+                                    } else {
+
+                                        if (filterparts[1] == '1') {
+                                            $('#selected_filters_div').append('<span><i class=" pointer-cursor"></i>&nbsp;' + titleCase(filterparts[0]) + ' : On ' + ' </span>');
+                                        } else {
+
+                                            $('#selected_filters_div').append('<span><i class=" pointer-cursor"></i>&nbsp;' + titleCase(filterparts[0]) + ' : ' + titleCase(filterparts[1]) + ' </span>');
+                                        }
+                                        // $('#selected_filters_span').append( 	filterparts[0] + " : " + filterparts[1] + " , ");
+
+                                        // $('#selected_filters_div').append('<span><i class=" pointer-cursor"></i>&nbsp;' + filterparts[1] + ' </span>');
+                                        show_filter = true;
+                                    }
+
+                                } else {
+                                    $('#selected_filters_div').append('<span><i class=" pointer-cursor"></i>&nbsp;' + filtervalue + ' </span>');
+                                    // $('#selected_filters_span').append( 	filtername + " : " + filtervalue + " , ");
+                                    show_filter = true;
+                                }
+                            }
+                        }
+                    }
+
+
+                    $('#facetednav_clear_filter').hide();
+
+                    if (show_filter) {
+                        $('#facetednav_clear_filter').show();
+                        $('#selected_filters_div').show();
+                    }
+
+                    // $('#facetednav_clear_filter').remove();
+
+                    // $('#selected_filters_div').append('<a id="facetednav_clear_filter" class="btn btn-primary no-radius" href="' + browse_url + '">Clear Filter</a>');
+                    // if (show_filter) {
+                    // 	$('#selected_filters_div').show();
+                    // }
+
+                    // showRequest(formData, jqForm, options);
+
+                },  // pre-submit callback
+
+                error: function () {
+                    $.loader('close');
+                },
+                success: function (responseText, statusText, xhr, $form) {
+                    // showResponse(responseText, statusText, xhr, $form);
+                    $("#facetednav_products").html(responseText);
+                    $.loader('close');
+
+                }, // post-submit callback
+                {% if user_pref_city != None %}
+                    data: {'user_pref_city': '{{user_pref_city}}',},
+                {% endif %}
+
+                // other available options:
+                url: faceted_nav_url,      // override for form's 'action' attribute
+                //type:      type        // 'get' or 'post', override for form's 'method' attribute
+                //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
+                //clearForm: true        // clear all form fields after successful submit
+                //resetForm: true        // reset the form after successful submit
+
+                // $.ajax options can be used here too, for example:
+                //timeout:   3000
+            };
+
+            // bind form using 'ajaxForm'
+            $('#facetednav_form').ajaxForm(options);
+        });
+
+        // pre-submit callback
+        function showRequest(formData, jqForm, options) {
+            // formData is an array; here we use $.param to convert it to a string to display it
+            // but the form plugin does this for you automatically when it submits the data
+            var queryString = $.param(formData);
+
+            // jqForm is a jQuery object encapsulating the form element.  To access the
+            // DOM element for the form do this:
+            // var formElement = jqForm[0];
+
+            // alert('About to submit: \n\n' + queryString);
+
+            // here we could return false to prevent the form from being submitted;
+            // returning anything other than false will allow the form submit to continue
+            return true;
+        }
+
+        // post-submit callback
+        function showResponse(responseText, statusText, xhr, $form) {
+            // for normal html responses, the first argument to the success callback
+            // is the XMLHttpRequest object's responseText property
+
+            // if the ajaxForm method was passed an Options Object with the dataType
+            // property set to 'xml' then the first argument to the success callback
+            // is the XMLHttpRequest object's responseXML property
+
+            // if the ajaxForm method was passed an Options Object with the dataType
+            // property set to 'json' then the first argument to the success callback
+            // is the json data object returned by the server
+
+            // alert('status: ' + statusText + '\n\nresponseText: \n' + responseText +
+                // '\n\nThe output div should have already been updated with the responseText.');
+        }
+
+
+    </script>
+
+    <script>
+        $(function () {
+            // body...
+
+            $(window).scroll(function () {
+                if (window.pageYOffset >= 500) {
+                    $("#filter-div").addClass("fadeInDown fixed-filter container");
+                } else {
+                    $("#filter-div").removeClass("fadeInDown fixed-filter container");
+                }
+            });
+        });
+    </script>
+
+
+
+    <!-- Google Code for Remarketing Tag -->
+    <!--
+    Remarketing tags may not be associated with personally identifiable information or placed on pages related to sensitive categories. See more information and instructions on how to setup the tag on: http://google.com/ads/remarketingsetup
+    -->
+    <script type="text/javascript">
+        /* <![CDATA[ */
+        var google_conversion_id = null;
+        var google_custom_params = window.google_tag_params;
+        var google_remarketing_only = true;
+        /* ]]> */
+    </script>
+    <script type="text/javascript" src="//www.googleadservices.com/pagead/conversion.js">
+    </script>
+    <noscript>
+        <div style="display:inline;">
+            <img height="1" width="1" style="border-style:none;" alt=""
+                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/000000000/?guid=ON&amp;script=0"/>
+        </div>
+    </noscript>
+    <script src="/static/toastr/js/jquery.toastmessage.js"></script>
+    <script type="text/javascript">
+        // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
+    </script>
+    {% include "toastmessages_fragment.html" %}
+      {% comment %}
+    {% endcomment %}
+
+
+{% endblock %}

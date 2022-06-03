@@ -1,0 +1,113 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+    {% category_list3 request   %}
+{% endcomment %}
+{% endblock menu %}
+{% block content_body %}
+	<!-- breadcrumb start -->
+	<section class="breadcrumb-section breadcrumb-section-xs">
+		<div class="container-fluid breadcrumb-container">
+			<div class="row">
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+					<a href="{% url 'new_home' %}">Home  </a> <i class="fa fa-chevron-right"></i> <span>Create Cart </span>
+				</div>
+			</div>
+		</div>
+	</section>
+<div id="form_wrapper">
+    {% include "accounts/cust_cart_partial_form.html" %}
+</div>
+{% endblock content_body%}
+
+{% block scripts %}
+	{{block.super}}
+<script type="text/javascript">
+
+jQuery(function() {
+
+	function reinit_form() {
+        console.log("event logged");
+        $.ajax({
+            dataType: 'html',
+            url: '',
+            method: 'POST',
+            data: $('#edit_form').serialize()
+        }).done(function(response) {
+            // Do something with the response
+            console.log("ajax_form_submit");
+            console.log(response);
+            $('#form_wrapper').html(response);
+        }).fail(function(xhr, err) {
+            // Whoops; show an error.
+            console.log(err);
+        });
+	}
+
+    $('#form_wrapper').on('keyup', "input[id$='-vendor_product_name']",  function(){
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'cart_ajax_autocomplete' %}",
+            data: {
+              'search': value ,
+            },
+            dataType: 'json',
+            success: function (data) {
+                result_list = data.result_list;
+                $("input[id$='-vendor_product_name']").autocomplete({
+                source: result_list,
+                minLength: 3,
+                select: function (event, ui) {
+                	var id_parts=this.id.split("-");
+                	var form_id = id_parts[1];
+                	console.log(form_id)
+                	var vendor_product_name_id = "id_cust_cat-"+form_id+"-vendor_product_name"
+                	var vendor_product_id_id = "id_cust_cat-"+form_id+"-vendor_product_id"
+                    $('#'+vendor_product_name_id).val(ui.item.label); // display the selected text
+                    $('#'+vendor_product_id_id).val(ui.item.id); // save selected id to hidden input
+                } ,
+
+                });
+                $( "input[id$='-vendor_product_name']" ).autocomplete({
+				    change: function( event, ui ) {
+                        try{
+    				    	reinit_form();
+                        }
+                        catch(err){
+                            console.log(err);
+
+                        }
+				    }
+				});
+            }
+        });
+    });
+
+    $('#form_wrapper').on('change', "input[id$='-quantity']",  function(){
+        try{
+            reinit_form();
+        }
+        catch(err){
+            console.log(err);
+
+        }
+
+	});
+
+});
+$("#form_wrapper").on('click', '#delete',function () {
+    $(this).parent('div').remove();
+});
+</script>
+{% endblock scripts %}
+
+
+

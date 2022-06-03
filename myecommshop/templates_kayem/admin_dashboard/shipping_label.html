@@ -1,0 +1,222 @@
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load crispy_forms_tags %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Shipment Copy #{{ order.id }}</title>
+    <style>
+        body {
+            margin: 0 !important;
+        }
+
+        * {
+            letter-spacing: normal !important;
+            font-size: 16px;
+        }
+
+        .shipment-box {
+            max-width: 800px;
+            margin: auto;
+            padding: 30px;
+            font-size: 16px;
+            font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+        }
+
+        table {
+            *border-collapse: collapse; /* IE7 and lower */
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        table tr, table td, table th {
+            padding: 2px !important;
+        }
+
+        .shipment-box table {
+            width: 100%;
+            line-height: inherit;
+            text-align: left;
+        }
+
+        .shipment-box table td {
+            padding: 2px;
+            vertical-align: middle;
+            word-wrap: break-word;
+        }
+
+        .shipment-box > table:nth-child(2), .shipment-box > table:nth-child(2) td, .shipment-box > table:nth-child(2) th {
+            border: 1px solid #555;
+            border-collapse: collapse;
+        }
+
+        .shipment-box table td h1, .shipment-box table td h2, .shipment-box table td h3,
+        .shipment-box table td h4, .shipment-box table td h5, .shipment-box table td h6,
+        .shipment-box table td p {
+            margin-top: 5px !important;
+            margin-bottom: 5px !important;
+        }
+
+        .divider {
+            border-top: 0.5px solid #555;
+            border-collapse: collapse;
+        }
+
+        /*    .shipment-box table tr td:nth-child(2) {
+            text-align: right;
+        }*/
+
+        .shipment-box table tr.top table td {
+            padding-bottom: 20px;
+        }
+
+        .shipment-box table tr.information table td {
+            padding-bottom: 40px;
+        }
+
+        .shipment-box table tr.heading td {
+            background: #eee;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+        }
+
+        .shipment-box table tr.details td {
+            padding-bottom: 20px;
+        }
+
+        .shipment-box table tr.item td {
+            border-bottom: 1px solid #eee;
+        }
+
+        .shipment-box table tr.item.last td {
+            border-bottom: none;
+        }
+
+        .shipment-box table tr.total td:nth-child(1) {
+            border-top: 2px solid #eee;
+            font-weight: bold;
+        }
+
+        .border-only {
+            border: 1px solid #555 !important;
+            border-collapse: collapse;
+        }
+
+        table td {
+            border: none !important;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .shipment-box table tr.top table td {
+                width: 100%;
+                display: block;
+                text-align: center;
+            }
+
+            .shipment-box table tr.information table td {
+                width: 100%;
+                display: block;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="shipment-box" cellpadding="0" cellspacing="0">
+    <table>
+        <tbody>
+        <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr valign="baseline">
+            <td colspan="2" align="center" valign="bottom">
+                <span>{{ shipment.trackingorwaybill.payment_mode }}</span>
+            </td>
+            <td align="center" colspan="2">
+                <div align="center" style="text-align: center">
+                    <p>
+                    <span>{{ shipment.courierpartner.name }}<br/>
+                    <img src="data:image/png;base64,{{ barcode_img }}" width="160" height="60">
+                        </span>
+                    </p>
+                </div>
+            </td>
+            <td colspan="2" valign="bottom">
+                <span>{{ courierpartner_pincode.dccode }}/{{ courierpartner_pincode.state_code }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <div>
+                    <span>Shipper : </span>
+                    <span style="font-size: 12px">{{ company_profile.title|upper }}</span>
+                </div>
+            </td>
+            <td colspan="3" align="center">
+                <div>
+                    <span>Order no. : {{ order.id }}</span>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <h5 style="font-size: 14px">Consignee Details</h5>
+                <p>
+                    <strong>{{ order.shipping_name }}</strong>
+                    <br/> {{ order.shipping_address_1 }} {{ order.shipping_address_2 }}
+                    <br/> {{ order.shipping_city_name }} {{ order.shipping_state }} - {{ order.shipping_zip }}
+                    <br/>
+                    Ph: <strong>{{ order.phone }}</strong>
+                </p>
+            </td>
+            <td colspan="3">
+                <h5 style="font-size: 14px">Order Details</h5>
+                {% if shipment.trackingorwaybill.payment_mode == payment_mode %}
+                    <div>
+                        <span>Collectable Amount : {{ order.balance_payable_by_payment_method }}</span>
+                    </div>
+                {% endif %}
+                <div>
+                    <span>Item Description : Products</span>
+                </div>
+                <div>
+                    <span>Quantity : {{ qty }}</span>
+                </div>
+                {% comment %}<div class="cls_004">
+                    <span class="cls_004">Dimension : 12.0*5.0*2.0</span>
+                </div>
+                <div>
+                    <span>Actual Weight : {{ order_weight }}</span>
+                </div>{% endcomment %}
+                <div>
+                    <span>Order Date : {{ order.created }}</span>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr class="divider">
+            <td colspan="6" align="center">
+                <p style="font-size: 12px;">IF UNDELIVERED RETURN TO :</p>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6" align="center">
+                <p style="font-size: 14px">{{ company_profile.address_1 }} {{ company_profile.address_2|default_if_none:"" }}
+                    {{ company_profile.city }} {{ company_profile.state.name }} {{ company_profile.zip }} Ph
+                    : {{ company_profile.phone_1 }}</p>
+            </td>
+        </tr>
+        </tfoot>
+    </table>
+</div>
+</body>
+</html>

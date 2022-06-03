@@ -1,0 +1,377 @@
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+
+{% load catalog_tags %}
+
+{{ajax_error}}
+<form action="." method="post" class="" role="form" id="edit_form">{% csrf_token %}
+  <section class="signup-section">
+      <div class="card border-0 shadow mt-5">
+        <div id="loading" style="display:none;">
+              <span id="load_text">loading...</span>
+            </div>
+            <div id="form_ajax" style="display:none;">
+              <span>Form submit successfully.</span>
+            </div>
+            <div id="addr_form_ajax_error" style="display:none;">
+              <p>There were some errors in the information you entered. Please correct the errors.</p>
+            </div>
+            <div class="card-body">
+                <h5 class="">Contact Info</h5>
+                <div class="row mt-3">
+                   {{form.order_id.as_hidden }}
+                    <div class="form-group col-md-6">
+                        <strong class="color_brown">Email-ID</strong>
+                        {{form.email|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                    <div class="form-group col-md-6">
+                        <strong class="color_brown">Mobile Number</strong>
+                         {{form.phone|add_class:"form-control textbox_ecom form-control-sm" }}
+                        
+                    </div>
+                   
+                </div>
+            
+           <div class="row mt-5">
+                    <div class="col-md-6">
+                        <h5>Shipping Info</h5>
+                        <div id="" class="card">
+                            <div class="card-body">
+                               
+                                    <div class="form-group">
+                                      <strong class="color_brown">Shipping Name*</strong>
+                                      {{form.shipping_name|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Shipping Address 1*</strong>
+                                       {{form.shipping_address_1|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Shipping Address 2</strong>
+
+                                      {{form.shipping_address_2|add_class:"form-control textbox_ecom form-control-sm"}}
+                                        
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Shipping City Name</strong>
+
+                                      {{form.shipping_city_name|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Shipping State*</strong>
+
+                                       {{form.shipping_state|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Shipping Country*</strong>
+
+                                      {{form.shipping_country|add_class:"form-control textbox_ecom form-control-sm"}}
+                                        
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Shipping Zip*</strong>
+
+                                      {{form.shipping_zip|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                             
+                            </div>
+                        </div>
+                    </div>
+            
+            <div class="col-md-6" id="blg_address_fldset">
+                        <h5>Billing Info</h5>
+                        <div id="" class="card">
+                                     <div class="card-body">
+                               
+                                    <div class="form-group">
+                                      <strong class="color_brown">Billing Name*</strong>
+                                      {{form.billing_name|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Billing Address 1*</strong>
+                                       {{form.billing_address_1|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Billing Address 2</strong>
+
+                                      {{form.billing_address_2|add_class:"form-control textbox_ecom form-control-sm"}}
+                                        
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Billing City Name</strong>
+
+                                      {{form.billing_city_name|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Billing State*</strong>
+
+                                       {{form.billing_state|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Billing Country*</strong>
+
+                                      {{form.billing_country|add_class:"form-control textbox_ecom form-control-sm"}}
+                                        
+                                    </div>
+                                    <div class="form-group">
+                                      <strong class="color_brown">Billing Zip*</strong>
+
+                                      {{form.billing_zip|add_class:"form-control textbox_ecom form-control-sm"}}
+                                       
+                                    </div>
+                             
+                            </div>
+                        </div>
+                    </div>
+        
+        <div class="col-md-12 form-group mt-3 ml-3 ">
+          
+            {{form.billing_address_same_as_shipping_address|as_crispy_field }}
+          
+        </div>
+      </div>
+       <h5 class="mt-5">Payment Info</h5>
+                <div class="row mt-3">
+                  {% if order.avail_credit %}
+                    <div class="col-md-6">
+                        <p class="font_size_14 color_brown mb-0"> <strong> Availed Credit Amount </strong></p>
+                        <hr class="mt-1 mb-1">
+                        <p>{{order.availed_credit_amount}}</p>
+                    </div>
+                    {% endif %}
+                    {% if order.balance_payable_by_payment_method > 0 %}
+                    <div class="col-md-6">
+                        <p class="font_size_14 color_brown mb-0"> <strong> Payment Method </strong></p>
+                        <hr class="mt-1 mb-1">
+                        <p>{{order.get_payment_method_display}}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="col-md-6">
+                        <p class="font_size_14 color_brown mb-0"> <strong> Order Status </strong></p>
+                        <hr class="mt-1 mb-1">
+                        <p>{{order.get_status_display}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+                <div class="card border-0 shadow mt-5">
+            <div class="card-body">
+                <h5>Item Details</h5>
+                      {% if messages %}
+        <div class="col-md-12"> 
+        <font style="color:red;">{{messages}}</font>
+          
+        </div>
+        {% endif %}
+        {{ item_formset.management_form }}
+         {% for ff in item_formset %}
+          <div  id="extra_form">
+                <div class="row">
+                  {{ ff.vendor_product_id.as_hidden }}
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Vendor Product Name</strong>
+                      {{ ff.vendor_product_name|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Vendor Title</strong>
+
+                      {{ ff.vendor_title|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                     
+
+                    <div class="form-group col-md-4">
+                       <strong class="color_brown">Quantity</strong>
+                      {{ff.quantity|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Product Title</strong>
+
+                      {{ ff.product_title|add_class:"form-control textbox_ecom form-control-sm"}}
+                       
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Price</strong>
+                      {{ ff.price|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Disp Quantity</strong>
+                      {{ ff.disp_quantity|add_class:"form-control textbox_ecom form-control-sm"}}
+
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Discount Percent</strong>
+                      {{ ff.discount_percent|add_class:"form-control textbox_ecom form-control-sm"}}
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Discount Price</strong>
+
+                      {{ ff.discounted_price|add_class:"form-control textbox_ecom form-control-sm"}}
+                       
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Tax Amount</strong>
+
+                      {{ ff.tax_amount|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Item Total</strong>
+
+                      {{ ff.item_total|add_class:"form-control textbox_ecom form-control-sm"}}
+                    </div>
+                    <div class="form-group mt-3 ml-3">
+                      {{ff.delete_item|as_crispy_field}}
+                        
+                    </div>
+                </div>
+                <hr>
+ 
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+ <div class="card border-0 shadow mt-5">
+            <div class="card-body">
+                <h5> Order Summary</h5>
+                 {{ summ_formset.management_form }}
+        {%for ff2 in summ_formset%}
+                <div class="row">
+                  {{ff2.vendor_id.as_hidden}}
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Vendor Name</strong>
+                      {{ff2.vendor_name|add_class:"form-control textbox_ecom form-control-sm"}}
+                      
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Payment Method</strong>
+                       {{ff2.payment_method|add_class:"form-control textbox_ecom form-control-sm"}}
+            
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Delivery Option</strong>
+
+                       {{ff2.delivery_option|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Shipping Charges</strong>
+                      {{ff2.shipping_charges|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Cash on Delivery Charges</strong>
+
+                       {{ff2.cash_on_delivery_charges|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Availed Credit Amt</strong>
+
+                      {{ff2.availed_credit_amount|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Balance Payable by Payment Method</strong>
+
+                       {{ff2.balance_payable_by_payment_method|add_class:"form-control textbox_ecom form-control-sm"}}
+                       
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Coupon Code</strong>
+
+                      {{ff2.coupon_code|add_class:"form-control textbox_ecom form-control-sm"}}
+                        
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Coupon Discount Amt</strong>
+
+                       {{ff2.coupon_discount_amount|add_class:"form-control textbox_ecom form-control-sm"}}
+                       
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Order Total</strong>
+
+                      {{ff2.order_total|add_class:"form-control textbox_ecom form-control-sm"}}
+                       
+                    </div>
+                    <div class="form-group col-md-8">
+                      <strong class="color_brown">Comments</strong>
+
+                      {{ff2.comments|add_class:"form-control font_size_14"}}
+                       
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+  <div class="card border-0 shadow mt-5 mb-5">
+            <div class="card-body">
+                <h5>Grand Total</h5>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Total Amount</strong>
+
+
+                        <input type="text" class="form-control textbox_ecom form-control-sm" placeholder="{{overall_data.grand_total}}" readonly="true">
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Original Order Value</strong>
+
+                        <input type="text" class="form-control textbox_ecom form-control-sm" placeholder="{{overall_data.original_order_value}}" readonly="true">
+                    </div>
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">New Order Value</strong>
+
+                        <input type="number" class="form-control textbox_ecom form-control-sm" placeholder="{{overall_data.new_order_value}}" readonly="true">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                      <strong class="color_brown">Difference Amount</strong>
+
+                        <input type="text" class="form-control textbox_ecom form-control-sm" placeholder="{{overall_data.diff_amount}}" readonly="true">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                      <input type='button' value='Cancel' class='btn btn-secondary btn-block border_radius' onclick=location.href="{% url 'pending_order_list' vendor_slug=order.vendor.slug%}";>
+                       
+                    </div>
+                    <div class="col-md-6">
+                      <input type="submit" value="Save" class="btn btn_green btn-block border_radius" />
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+ </section></form>
+
+</div>

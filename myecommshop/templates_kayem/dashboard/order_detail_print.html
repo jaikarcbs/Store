@@ -1,0 +1,335 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_filters %}
+
+{% load catalog_tags %}
+{% load crispy_forms_tags %}
+
+
+{% block inline_css_style %}
+
+    .order-box {
+    max-width: 800px;
+    margin: auto;
+    padding: 30px;
+    font-size: 10pt;
+    font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif !important;
+    color: #555;
+    }
+
+    table {
+    *border-collapse: collapse; /* IE7 and lower */
+    border-collapse: collapse;
+    border-spacing: 0;
+    }
+
+    table tr, table td, table th {
+    padding: 5px !important;
+    }
+
+    a {
+    text-decoration: none;
+    color: #555;
+    }
+
+    .order-box table {
+    width: 100%;
+    line-height: inherit;
+    text-align: left;
+    }
+
+    .order-box table td {
+    padding: 2px;
+    vertical-align: top;
+    word-wrap: break-word;
+    }
+
+    .order-box table td h1, .order-box table td h2, .order-box table td h3,
+    .order-box table td h4, .order-box table td h5, .order-box table td h6,
+    .order-box table td p {
+    margin-top: 5px !important;
+    margin-bottom: 5px !important;
+    }
+
+    .order-box table td p.company-name {
+    font-size: 9px;
+    }
+
+    .divider {
+    border-top: 0.5px solid #555;
+    border-collapse: collapse;
+    }
+
+    .round-border td:first-child {
+    border-radius: 6px 0 0 0;
+    }
+
+    .round-border td:last-child {
+    border-radius: 0 6px 0 0;
+    }
+
+    .round-border td:only-child {
+    border-radius: 6px 6px 0 0;
+    }
+
+    .round-border, .order-details-head-row {
+    border: 1px solid #555;
+    border-radius: 4px !important;
+    -moz-border-radius: 4px;
+    -webkit-border-radius: 4px;
+    border-collapse: collapse;
+    }
+
+    .order-box table tr.top table td {
+    padding-bottom: 20px;
+    }
+
+    .order-box table tr.top table td.title {
+    font-size: 45px;
+    line-height: 45px;
+    color: #333;
+    }
+
+    .order-box table tr.information table td {
+    padding-bottom: 40px;
+    }
+
+    .order-box table tr.heading td {
+    background: #eee;
+    border-bottom: 1px solid #ddd;
+    font-weight: bold;
+    }
+
+    .order-box table tr.details td {
+    padding-bottom: 20px;
+    }
+
+    .order-box table tr.item td {
+    border-bottom: 1px solid #eee;
+    }
+
+    .order-box table tr.item.last td {
+    border-bottom: none;
+    }
+
+    .order-box table tr.total td:nth-child(2) {
+    border-top: 2px solid #eee;
+    font-weight: bold;
+    }
+
+    @media only screen and (max-width: 600px) {
+    .order-box table tr.top table td {
+    width: 100%;
+    display: block;
+    text-align: center;
+    }
+    }
+
+    @media print {
+
+    * { background: transparent !important; color: black !important; text-shadow: none !important; filter:none
+    !important; -ms-filter: none !important; } /* Black prints faster: h5bp.com/s */
+    a, a:visited { text-decoration: underline; }
+    a[href]:after { content: " (" attr(href) ")"; }
+    abbr[title]:after { content: " (" attr(title) ")"; }
+    .ir a:after, a[href^="javascript:"]:after, a[href^="#"]:after { content: ""; }  /* Don't show links for images, or
+    javascript/internal links */
+    pre, blockquote { border: 1px solid #999; page-break-inside: avoid; }
+    thead { display: table-header-group; } /* h5bp.com/t */
+    tr, img { page-break-inside: avoid; }
+    img { max-width: 100% !important; }
+    @page { margin: 0.5cm; }
+    p, h2, h3 { orphans: 3; widows: 3; }
+    h2, h3 { page-break-after: avoid; }
+
+    .footer-section, .main-footer-section, .breadcrumb-section, .submenu-section {
+    display: none;
+    }
+
+
+    .order-detail-section {
+    width: auto;
+    border: 0;
+    margin: 0 5%;
+    padding: 0;
+    float: none !important;
+    }
+    }
+{% endblock inline_css_style %}
+
+
+{% block content_body %}
+<div class="container">
+    <div class="col-md-8 offset-md-2 mt-5 mb-5 shadow">
+      <div class="container font_size_14">
+        <div class="row">
+            <div class="col-md-6">
+                <img src="/static/dist/images/logo.svg">
+            </div>
+            <div class="col-md-6 text-right mt-auto">
+                <p class="mb-0">Order Date</p>
+                <p class="color_green mb-0"><strong>{{ order.order_date }}</strong></p>
+            </div>
+        </div>
+        <div class="row mt-4">
+          <div class="col-md-4">
+            <p class="font_size_13 color_brown"><strong> ADDRESS </strong></p>
+            <hr>
+            <p class="mb-0"><strong>{{comp_name|default:"Wayanad Organics"}}</strong></p>
+            {% if company_profile.phone_1 %}
+              <p class="mb-0"><strong>{{ company_profile.phone_1 }}</strong></p>
+            {% endif %}
+            <p class="mb-0">{{ company_profile.address_1 }}</p>
+            <p class="mb-0">{{ company_profile.address_2|default_if_none:"" }}</p>
+            <p class="mb-0"><strong>{{ company_profile.city|default_if_none:""}}, {{ company_profile.state.name }} {{ company_profile.zip }}</strong></p>
+            <p><strong>{{ company_profile.country }}</strong></p>
+
+          </div>
+          <div class="col-md-4 mt-5">
+                <!-- <p class="mb-0">PAN No</p>
+                <p class="color_green"><strong>AAAAA1234B</strong></p> -->
+                {% if order.vendor_gst_registration_no %}
+                    <p class="mb-0">GST Registration No</p>
+                    <p class="color_green"><strong>{{ order.vendor_gst_registration_no|default_if_none:"" }}</strong></p>
+                {% else %}
+                    <p class="mb-0">VAT / TIN</p>
+                    <p class="color_green"><strong>{{ order.vendor_tin|default_if_none:"" }}</strong></p>
+                {% endif %}
+
+           </div>
+           <div class="col-md-4  text-right">
+                <p class="mb-0">Order No</p>
+                <p class="color_green"><strong>
+                {{ order.id }}</strong></p>
+
+                <p class="mb-0">Place of Supply</p>
+                <p class="color_green"><strong>
+                {{order.shipping_state}}</strong></p>
+
+                <p class="mb-0">Place of Delivery</p>
+                <p class="color_green"><strong>{{order.shipping_state}}</strong></p>
+            </div>
+        </div>
+        <div class="row mt-5">
+          <div class="col-md-4">
+                <p class="mb-0">Order Status</p>
+                <p class="color_green"><strong>{{ order.get_status_display }}</strong></p>
+
+                <p class="mb-0">Placed On</p>
+                <p class="color_green"><strong>{{ order.order_date }}</strong></p>
+           </div>
+           <div class="col-md-4">
+            {% if order.balance_payable_by_payment_method > 0 %}
+                <p class="font_size_13 color_brown"><strong> PAYMENT METHOD </strong></p>
+                <hr>
+                <p>{{ order.get_payment_method_display }}</p>
+            {% endif %}
+           </div>
+           <div class="col-md-4">
+                <p class="font_size_13 color_brown"><strong> DELIVERY DATE & TIME </strong></p>
+                <hr>
+                <p class="mb-0">Standard Delivery</p>
+                <p class="color_green"><strong>{{ order.order_date}}</strong></p>
+            </div>
+        </div>
+        <div class="mt-5">
+          <p class="font_size_13 color_brown"><strong> ITEMS ORDERED </strong></p>
+          <hr>
+          <div class="row">
+          {% for item in order_items %}
+            <div class="col-md-6 mt-3 border-bottom">
+              <p> <input type="hidden" name="rgkjptjmrrnpqw" value="1">
+                  {{ forloop.counter }} of: <i>{{ item.title }}</i>
+                    
+               </p>
+              {% if item.hsn_code_title %}
+                <p>HSN Code: {{ item.hsn_code_title }} </p>
+              {% endif %}
+              <p>by:&nbsp;&nbsp;<a href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">{{ item.vendor_product.vendor }}</a></p>
+              {% if item.universal_product_sku %}
+                    <p>{{ 'uni. product sku'|capfirst }}: {{ item.universal_product_sku }}</p>
+              {% endif %}
+              {% if item.vendor_sku %}
+                    <p>{{ 'vendor sku'|capfirst }}: {{ item.vendor_sku }}</p>
+              {% endif %}
+
+            </div>
+            <div class="col-md-6 border-bottom mt-3">
+                <p><strong>Tax</strong></p>
+                {% for oi_tax in item.order_item_taxes.all %}
+                    <p>{{ oi_tax.tax_class_title }} : <span class="pull-right"><i class="fa fa-inr"></i>{{ oi_tax.tax_amount }}</span></p>
+                {% endfor %}
+                <p class="">Total tax amt: <span class="pull-right"><i class="fa fa-inr"></i> {{ item.tax_amount }}</span></p>
+                <p class="mb-0"><strong>Total Price: <span class="pull-right"><i class="fa fa-inr"></i> {{ item.item_total }} </span></strong></p>
+                
+            </div>
+          {% endfor %}
+          </div>
+          
+        </div>
+
+        <div class="row mt-5 pb-5">
+            <div class="col-md-4">
+                <p class="font_size_13 color_brown"><strong> SHIPPING ADDRESS </strong></p>
+                <hr>
+                <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
+                <p>{{ order.shipping_address_1 }}</p>
+                <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
+                <p class="mb-0">{{ order.phone }}</p>
+                <p class="mb-0"><strong>{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</strong></p>
+                <p class="mb-0"><strong>{{ order.shipping_country }}</strong></p>
+
+
+            </div>
+            <div class="col-md-4">
+                <p class="font_size_13 color_brown"><strong> BILLING ADDRESS </strong></p>
+                <hr>
+                <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
+                <p>{{ order.shipping_address_1 }}</p>
+                <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
+                <p class="mb-0">{{ order.phone }}</p>
+                <p class="mb-0"><strong>{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</strong></p>
+                <p class="mb-0"><strong>
+                {{ order.shipping_country }}</strong></p>
+                {% if order.user.userprofile.gst_no %}
+                    <p class="mt-3">GST No - {{ order.user.userprofile.gst_no }}</p>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <p class=" font_size_13 color_brown"> <strong> INVOICE </strong></p>
+                <hr>
+                <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_total }}
+                    </span></p>
+                <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.shipping_charges }}  </span></p>
+                {% if order.coupon_code %}
+                    <p>Coupon discount amount: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.coupon_discount_amount }}
+                    </span></p>
+                {% endif %}
+                {% if order.entry_tax_id %}
+                    <p>Entry Tax: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.entry_tax_amount}}
+                    </span></p>
+                {% endif %}
+                {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
+                    <p> COD Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.cash_on_delivery_charges }}
+                    </span></p>
+                {% endif %}
+                {% if order.avail_credit %}
+                    <p>Availed Credit Amount:<span class="pull-right"> <i class="fa fa-inr"></i> {{ order.availed_credit_amount }}
+                    </span></p>
+                {% endif %}
+                <p><strong>Grand Total: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.balance_payable_by_payment_method }}
+                        </span></strong></p>
+            </div>
+        </div>
+    </div>
+  </div>
+  <div class="col-md-8 offset-md-2 mt-5 mb-5 text-center">
+        <a href="#" onclick="javascript:window.print();" class="color_green"><strong> Print</strong></a> | <a href="#" class="color_green"><strong> Email </strong></a>
+
+  </div>
+</div>
+{% endblock content_body %}
+
+
+
+
+

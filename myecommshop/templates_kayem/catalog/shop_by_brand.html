@@ -1,0 +1,180 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+
+
+
+{% block inline_css_style %}
+.flex-container {
+  /* We first create a flex layout context */
+  display: flex;
+
+  /* Then we define the flow direction
+     and if we allow the items to wrap
+   * Remember this is the same as:
+   * flex-direction: row;
+   * flex-wrap: wrap;
+   */
+  flex-flow: row wrap;
+
+  /* Then we define how is distributed the remaining space */
+  justify-content: flex-start;
+}
+
+.flex-container img {
+    width: 100px;
+}
+.flex-container p {
+    width: 100px;
+}
+
+.flex-container > div {
+    padding:.2rem;
+    margin: 1rem;
+}
+.autoplay-1 div {
+    background-size: cover; 
+    background-repeat: no-repeat;
+}
+{% endblock inline_css_style %}
+
+
+{% block menu %}
+{% comment %}
+  
+  {% cache 86400 site_wide_menu %}
+{% endcache %}
+{% category_list3 request   %}
+{% endcomment %}
+{% endblock menu %}
+{% block content_body %}
+  <div class="container-fluid mt-3">
+      {% if shop_by_brand.page_chunk.items %}
+        <div class="row homepage-redesign d-xl-block d-sm-none d-md-none d-lg-none">
+            <div class="col-md-12 autoplay-1">
+                {% for pay_chunk_i in shop_by_brand.page_chunk.items %}
+                    {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
+                      {% if shop_by_brand.page_chunk.vendor__slug  %}
+                          <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
+                      {% else %}
+                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
+                      {% endif %}
+                      <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div>
+   
+                        </a>
+                    {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
+                      <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
+                             <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;">
+                             </div> 
+                          </a>
+                    {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
+                    <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div>
+                    </a>
+                    {% elif pay_chunk_i.banner_type == 'link_to_product' %}
+                            <a tabindex="-1" href="{% url  'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{pay_chunk_i.vendor_product.vendor.slug }}">
+
+                              <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div></a>
+                    {% else %}
+                        {% if shop_by_brand.page_chunk.vendor__slug  %}
+                            <a tabindex="-1" href="{% url 'browse_vendor_category_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
+                        {% else %}
+                            <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
+                        {% endif %}
+
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div></a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        <div class="row homepage-redesign d-sm-block d-xl-none">
+            <div class="col-md-12 autoplay-1">
+                {% for pay_chunk_i in shop_by_brand.page_chunk.items %}
+                    {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
+                      {% if shop_by_brand.page_chunk.vendor__slug  %}
+                          <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
+                      {% else %}
+                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
+                      {% endif %}
+                      <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.mobile_view_height}}px;"></div>
+   
+                        </a>
+                    {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
+                      <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
+                             <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;">
+                             </div> 
+                          </a>
+                    {% elif pay_chunk_i.banner_type == 'link_to_product' %}
+                            <a tabindex="-1" href="{% url  'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{pay_chunk_i.vendor_product.vendor.slug }}">
+
+                              <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.mobile_view_height}}px;"></div></a>
+
+                    {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
+                    <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div>
+                    </a>
+                    {% else %}
+                        {% if shop_by_brand.page_chunk.vendor__slug  %}
+                            <a tabindex="-1" href="{% url 'browse_vendor_category_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
+                        {% else %}
+                            <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
+                        {% endif %}
+
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.mobile_view_height}}px;"></div></a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+      {% endif %}
+  </div>
+  <div class="container-fluid">
+    <div class="row"style="padding-top:10px;">
+        <div class="col-md-12 ">
+            <div class="pull-center"><h4>Shop by All Brands</h4></div>
+        </div>
+        <div class="col-md-12 mb-4">
+          <table class="table table-bordered">
+            {% for char in shop_by_brand.groups %}
+                <tr>
+                  <td class="pull-center" style="width: 50px;">
+                    <div class="shop-by-brand-char">{{char.starting_letter}}</div>
+                  </td>
+                  <td>
+                    <div class="flex-container">
+                      {% for brand in char.brands %}
+                      <div>
+                            {% if brand.img_url %}
+                                    <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-responsive " src="{{ MEDIA_URL }}{{ brand.img_url }}"
+                                    alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                            {%else%}
+                                    <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/150x150&text=No Image Uploaded.jpeg"
+                                    alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                            {% endif %}
+                            </div>
+                      {% endfor %}
+                    </div>
+                    </td>
+                </tr>
+            {% endfor %}
+          </table>
+        </div>
+    </div>
+  </div>
+  {% comment %}
+    
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script type="text/javascript">
+$("a[href*='#']").click(function(e) {
+    e.preventDefault();
+
+    var position = $($(this).attr("href")).offset().top-85;
+
+    $("body, html").animate({
+        scrollTop: position
+    } /* speed */ );
+});
+  </script>
+  {% endcomment %}
+{% endblock %}

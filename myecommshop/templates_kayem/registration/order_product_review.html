@@ -1,0 +1,106 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<!-- <div class="modal-header border-0"> -->
+    <!-- <h4>Write a Review</h4>
+        <a type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </a> -->
+      <!-- </div> -->
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true" style="margin-top: -35px;">×</button>  
+<div id="test_div" style="padding: 15px;">
+
+
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+<form class="" action="/review/product/add/" method="post" id="order_return_form">
+    <input name="vendor_slug" type="hidden" id="id_vendor_slug" value="{{ vendor_product.vendor.slug }}" />
+    <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> 
+    <input name="order_id" type="hidden" id="order_id" value="{{ order_id }}" /> 
+    <div class="pull-right font_size_12">
+        <p class="font_size_13 color_violet mb-0"> <strong> USER REVIEWS </strong></p>
+        <hr class="hr_violet mt-0">
+        {{review_form.rating|as_crispy_field}}
+    </div>
+    <div class="pull-left">
+        {{review_form.title|as_crispy_field}}
+        {{review_form.content|as_crispy_field}}
+    <div class="text-center">
+    <button type="submit" id="submit_review" class="mt-5 btn btn_green border_radius btn-block ">
+        RATE & REVIEW
+    </button></div>
+    </div>
+
+  
+</form>
+</div>
+</div>
+<script type="text/javascript">
+    $(function() {
+        function block_form() {
+            $("#loading").show();
+            $('textarea').attr('disabled', 'disabled');
+            $('input').attr('disabled', 'disabled');
+            $('button').attr('disabled', 'disabled');
+
+        }
+
+        function unblock_form() {
+            $('#loading').hide();
+            $('textarea').removeAttr('disabled');
+            $('input').removeAttr('disabled');
+            $('button').removeAttr('disabled');
+            $('.errorlist').remove();
+        }
+        // prepare Options Object
+        var options = {
+
+            beforeSubmit: function(arr, $form, options) {
+                // alert("asdf");
+                //    $( ".pwd_change_error" ).remove();
+                block_form();
+            },
+            success: function(responseText) {
+                unblock_form();
+                $('#test_div').html(responseText);
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+            },
+        };
+        $('#order_return_form').ajaxForm(options);
+
+    });
+
+    </script>
+<script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
+    <script type="text/javascript">
+        $(function () {
+            {% if product_review_summary %}
+                $('#rateit-vp-{{vendor_product.id}}').rateit({
+                    max: 5,
+                    step: 0.5,
+                    value: {{product_rating }},
+                    readonly: true
+                });
+
+            {% else %}
+                $('#rateit-vp-{{vendor_product.id}}').rateit({
+                    max: 5,
+                    step: 0.5,
+                    value: 0,
+                    readonly: true
+                });
+            {% endif %}
+            
+        });
+    </script>

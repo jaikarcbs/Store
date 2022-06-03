@@ -1,0 +1,67 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid mt-3" >
+   
+            <h5>Franchisee Dashboard - Free Shipping Order Value</h5>
+           
+<br>
+
+{% include "messages.html" %}
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+           <div class="container mb-4">
+           {{ form.ord_val|as_crispy_field }}
+            {{ form.start|as_crispy_field }}
+            {{ form.end|as_crispy_field }}
+            {{ form.active|as_crispy_field }}
+
+      <br>
+<input type="submit" value="Save" class="btn btn_green">
+<a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+</div>
+</form>
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+{% comment %}
+{% endcomment %}
+
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
+<script type="text/javascript" src="/static/datetimepicker/js/bootstrap-datetimepicker.js" charset="UTF-8"></script>
+<script type="text/javascript">
+    $('.datetimepicker').datetimepicker({
+        language:  'en',
+        weekStart: 1,
+        todayBtn:  1,
+        autoclose: 1,
+        todayHighlight: 1,
+        startView: 2,
+        forceParse: 0,
+        showMeridian: 1
+    });
+
+</script>
+
+{% endblock scripts %}

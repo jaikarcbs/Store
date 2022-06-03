@@ -1,0 +1,147 @@
+{% load crispy_forms_tags %}
+{% load static %}
+{{ajax_error}}
+{% block content_body %}
+
+<div class="container">
+    <nav class="breadcrumb breadcrumb_ecom font_size_14">
+            <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+            <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+                <!-- <span href="{% url 'page_config' %}"> Page Configs </span> 
+                -->
+            <a class="breadcrumb-item" href="{% url 'home_page_config_list'%}"><span>Home page Config</span></a>
+            <span class="breadcrumb-item active">Page chunk</span>
+    </nav>
+</div>
+
+<div class="container mt-4">
+    
+            <div class="card">
+                <div class="card-header text-center">
+                    <strong> Page : "{{page_name}}{% if banner %} Banner"{% endif %}{% if row %} Row"{% endif %}{% if vendor %},&nbsp;&nbsp;&nbsp;   Franchisee: "{{vendor}}"{% endif %}{% if category %},&nbsp;&nbsp;&nbsp;  Category: "{{category}}"{% endif %}{% if brand %},&nbsp;&nbsp;&nbsp;  Brand: "{{brand}}"{% endif %}</strong>
+
+                </div>
+            </div>
+
+        
+    <form action="" method="post" id="edit_form" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row mt-3">
+            
+                <div class="col-md-3">
+                    {{form.title|as_crispy_field}}
+                </div>
+
+                <div class="col-md-3">
+                    {{form.description|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.start|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.end|as_crispy_field}}
+                </div>
+                {% if date_invalid %}
+                <div class="col-md-12 text-right">
+                    <font color="red">* page chunk for this range is already exists. please check back once.</font>
+                </div>
+                    
+                {% endif %}
+                <div class="col-md-3">
+                    {{form.chunk_type|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.time_interval_in_secs|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    <br>
+                    {{form.show_in_app_only|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.vendor|as_crispy_field}}{{form.vendor_id.as_hidden}}
+                </div>
+                <div class="col-md-3">
+                    {{form.category|as_crispy_field}}{{form.category_id.as_hidden}}
+                    {% comment %}
+                        
+                    {{form.category_name|as_crispy_field}}
+                    {{form.category_id.as_hidden}}
+                    {% endcomment %}
+                </div>
+                <div class="col-md-3">
+                    {{form.brand|as_crispy_field}}{{form.brand_id.as_hidden}}
+                    {% comment %}
+                        
+                    {{form.brand_name|as_crispy_field}}
+                    {{form.brand_id.as_hidden}}
+                    {% endcomment %}
+                </div>
+                <div class="col-md-3">
+                    <br>
+                    {{form.is_active|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.limit_to|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.created_by|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.is_bold|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.is_center|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.font_size|as_crispy_field}}
+                </div>
+            </div>
+            <div class="col-md-12">
+                <hr>
+            </div>
+            {{ formset.management_form }}
+            {% for ff in formset %}
+            <div class="row">
+                <div class="col-md-3">{{ff.banner_type|as_crispy_field}}</div>
+                <div class="col-md-3">{{ff.image|as_crispy_field}}</div>
+                <div class="col-md-3">{{ff.image_url|as_crispy_field}}</div>
+                <br>
+                <div class="col-md-3 mt-4">{{ff.delete_item|as_crispy_field}}</div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">{{ff.item_id.as_hidden}} {{ff.vendor_product_name|as_crispy_field}} {{ff.vendor_product_id.as_hidden}}</div>
+                <div class="col-md-3">{{ff.vendor_name|as_crispy_field}} {{ff.vendor_id.as_hidden}}</div>
+                <div class="col-md-3">{{ff.category_name|as_crispy_field}} {{ff.category_id.as_hidden}}</div>
+                <div class="col-md-3">{{ff.brand_name|as_crispy_field}} {{ff.brand_id.as_hidden}}</div>
+                <div class="col-md-3">{{ff.custom_url|as_crispy_field}}</div>
+            </div>
+            {% endfor %}
+        
+        <div class="text-center mb-5"><input type="submit" value="Save"  name="submit" class="btn btn_green" />
+            <input class="btn btn-secondary" type="button" value="Cancel" onclick="window.history.go(-1);"/>
+        </div>
+    </form>
+</div>
+{% endblock content_body%}
+{% comment %}
+            <a class="btn btn-primary" href="{{cancel_url}}">Cancel </i></a>
+{% block footer %}
+<script type="text/javascript" src="{% static 'admin/js/vendor/jquery/jquery.js' %}"></script>
+{{ form.media }}
+{% endblock %}
+{% endcomment %}
+<link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} ">
+
+<script src=" {% static 'dist/flatpickr.js' %} " charset="UTF-8"></script>
+
+
+<script type="text/javascript">
+
+    $(".datetimepicker").flatpickr({
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        defaultDate: "00:00"
+
+    });
+
+</script>

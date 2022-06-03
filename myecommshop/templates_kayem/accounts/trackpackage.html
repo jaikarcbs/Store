@@ -1,0 +1,1637 @@
+{% extends "landing_page_base2.html" %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load site_helper_tags %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+{% category_list3 request %}
+{% endcomment %}
+{% endblock menu %}
+
+{% block inline_css_style %}
+    <style type="text/css">
+        body {
+            color: #002F36
+        }
+
+        #pageContainer {
+            position: relative;
+            opacity: 1;
+            -moz-transition: opacity 1s;
+            -ms-transition: opacity 1s;
+            -o-transition: opacity 1s;
+            -webkit-transition: opacity 1s
+        }
+
+        #pageContainer .tracker-seeDetailsLink {
+            color: #008296
+        }
+
+        #pageContainer.fade-out {
+            opacity: 0
+        }
+
+        #pageContainer.desktop,
+        #pageContainer.tablet {
+            padding: 0 0 50px 0
+        }
+
+        #pageContainer.desktop #pageContainer-inner,
+        #pageContainer.tablet #pageContainer-inner {
+            max-width: 1170px;
+            margin: auto
+        }
+
+        #pageContainer.mobile {
+            padding: 0
+        }
+
+        #pageContainer.mobile #staticContent {
+            padding: 2.2rem 0
+        }
+
+        #errorPageContainer.mobile.error {
+            padding: 25px
+        }
+
+        #errorPageContainer.desktop.error {
+            padding: 100px
+        }
+
+        .d-container {
+            min-width: 100% !important
+        }
+
+        .lineDivider {
+            height: 6px;
+            width: 100%;
+            background-color: #D5DBDB;
+            margin: 25px 0
+        }
+
+        .lineDivider.lineDivider-pt {
+            margin-top: 0
+        }
+
+        #stickyTop-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            width: 100%;
+            background-color: #fff;
+            -moz-transform: translate3d(0, 0, 0);
+            -ms-transform: translate3d(0, 0, 0);
+            -o-transform: translate3d(0, 0, 0);
+            -webkit-transform: translate3d(0, 0, 0)
+        }
+
+        #stickyTop-container hr {
+            transition: border-top .3s ease;
+            border-top: 1px solid #e7e7e7
+        }
+
+        #stickyTop-container.sticky {
+            position: fixed
+        }
+
+        #stickyTop-container.sticky hr {
+            border-top: 3px solid #4DC2B4
+        }
+
+        #stickyTop-container.no-progress hr {
+            border-top: 1px solid #e7e7e7
+        }
+
+        #staticContent-container {
+            z-index: -1;
+            display: block
+        }
+
+        .widgetContainer {
+            padding: 0 18px
+        }
+
+        .widgetContainer h4 {
+            font-size: 15px;
+            line-height: 20px
+        }
+
+        .invisible {
+            display: none
+        }
+
+        .nowrap {
+            white-space: nowrap
+        }
+
+        .recsWidgetContainer {
+            padding: 0 20px
+        }
+
+        .d-declarative {
+            cursor: pointer
+        }
+
+        #updateMyAddress-map {
+            height: 300px
+        }
+
+        div.no-grid-margin {
+            margin: 0
+        }
+
+        #errorPageContainer .widgetHeader,
+        #mapTracking-bottomSheet-container .widgetHeader,
+        #pageContainer .widgetHeader {
+            font-size: 19px;
+            color: #002F36;
+            line-height: 25px;
+            font-weight: 500
+        }
+
+        #errorPageContainer .widgetBtn-group a,
+        #mapTracking-bottomSheet-container .widgetBtn-group a,
+        #pageContainer .widgetBtn-group a {
+            text-decoration: none;
+            color: #002F36;
+            font-size: 15px;
+            line-height: 20px;
+            border-radius: 0;
+            padding: 0
+        }
+
+        #errorPageContainer .widgetBtn-group a .widgetBtn-sublabel,
+        #mapTracking-bottomSheet-container .widgetBtn-group a .widgetBtn-sublabel,
+        #pageContainer .widgetBtn-group a .widgetBtn-sublabel {
+            color: #6C7778
+        }
+
+        #errorPageContainer .widgetBtn-group a:not(:first-of-type),
+        #mapTracking-bottomSheet-container .widgetBtn-group a:not(:first-of-type),
+        #pageContainer .widgetBtn-group a:not(:first-of-type) {
+            border-top: 0
+        }
+
+        #errorPageContainer .widgetLink-group a,
+        #mapTracking-bottomSheet-container .widgetLink-group a,
+        #pageContainer .widgetLink-group a {
+            display: block;
+            color: #008296;
+            padding: 13px 10px;
+            font-size: 15px
+        }
+
+        #errorPageContainer .widgetLink-group a .widgetLink-sublabel,
+        #mapTracking-bottomSheet-container .widgetLink-group a .widgetLink-sublabel,
+        #pageContainer .widgetLink-group a .widgetLink-sublabel {
+            color: #6C7778
+        }
+
+        #errorPageContainer .widgetLink-group a:hover,
+        #mapTracking-bottomSheet-container .widgetLink-group a:hover,
+        #pageContainer .widgetLink-group a:hover {
+            background-color: #EBF8FA;
+            text-decoration: none;
+            color: #002F36
+        }
+
+        #errorPageContainer .widgetLink-group a:focus,
+        #mapTracking-bottomSheet-container .widgetLink-group a:focus,
+        #pageContainer .widgetLink-group a:focus {
+            border-bottom: 2px solid #36C2B4;
+            text-decoration: none;
+            color: #002F36
+        }
+
+        #errorPageContainer .supplementalBtn-group a,
+        #mapTracking-bottomSheet-container .supplementalBtn-group a,
+        #pageContainer .supplementalBtn-group a {
+            border: 2px solid #D5DBDB;
+            display: block;
+            color: #008296;
+            padding: 10px;
+            margin-bottom: 18px;
+            font-size: 15px
+        }
+
+        #errorPageContainer .supplementalBtn-group a:hover,
+        #mapTracking-bottomSheet-container .supplementalBtn-group a:hover,
+        #pageContainer .supplementalBtn-group a:hover {
+            background-color: #F5F9FA;
+            text-decoration: none;
+            color: #002F36;
+            border: 2px solid #00A4B4
+        }
+
+        #errorPageContainer .supplementalBtn-group a:focus,
+        #mapTracking-bottomSheet-container .supplementalBtn-group a:focus,
+        #pageContainer .supplementalBtn-group a:focus {
+            border-bottom: 2px solid #36C2B4;
+            text-decoration: none;
+            color: #002F36
+        }
+
+        #errorPageContainer .grayExceptionBtn-group a,
+        #mapTracking-bottomSheet-container .grayExceptionBtn-group a,
+        #pageContainer .grayExceptionBtn-group a {
+            border-bottom: 2px solid #c3c3c3;
+            background-color: #eaeded;
+            padding: 13px 10px;
+            color: #002F36;
+            display: block;
+            text-align: center;
+            font-size: 15px
+        }
+
+        #errorPageContainer .grayExceptionBtn-group a:hover,
+        #mapTracking-bottomSheet-container .grayExceptionBtn-group a:hover,
+        #pageContainer .grayExceptionBtn-group a:hover {
+            text-decoration: none
+        }
+
+        #errorPageContainer .grayExceptionBtn-group a.errorPage,
+        #mapTracking-bottomSheet-container .grayExceptionBtn-group a.errorPage,
+        #pageContainer .grayExceptionBtn-group a.errorPage {
+            margin: 0 auto
+        }
+
+        .desktop .grayExceptionBtn-group a,
+        .desktop .supplementalBtn-group a,
+        .tablet .grayExceptionBtn-group a,
+        .tablet .supplementalBtn-group a {
+            max-width: 311px
+        }
+
+        .surveyLinkContainer {
+            margin-top: 15px;
+            padding: 0 18px
+        }
+
+        .surveyLinkContainer a {
+            font-size: 15px
+        }
+
+        #mapTracking-container .surveyLinkContainer {
+            padding-left: 0;
+            margin-top: 20px
+        }
+
+        #breadcrumbs {
+            margin-left: 1.8em
+        }
+
+        #breadcrumbs ul li .d-list-item {
+            color: #002F36
+        }
+
+        #breadcrumbs ul li:last-child .d-list-item {
+            color: #008296
+        }
+
+        #cardsContainer div.d-column.d-span4 {
+            margin-right: 0 !important
+        }
+
+        #cardsContainer .cardContainer-wrapper {
+            padding-right: 18px
+        }
+
+        #cardsContainer .cardContainer {
+            padding: 18px;
+            border: 4px solid #D5DBDB
+        }
+
+        #progressTracker-container {
+            display: block;
+            margin-left: auto;
+            margin-right: auto
+        }
+
+        #progressTracker-container .d-fixed-left-grid-inner {
+            height: 100%
+        }
+
+        .desktop #progressTracker-container,
+        .tablet #progressTracker-container {
+            height: 40em
+        }
+
+        .mobile #progressTracker-container {
+            height: 30em
+        }
+
+        .milestone-bar {
+            height: 100%;
+            width: 0;
+            position: absolute;
+            top: 0;
+            z-index: -1;
+            left: 11px
+        }
+
+        .milestone-bar_background,
+        .milestone-bar_foreground {
+            width: 4px;
+            position: absolute;
+            top: 0;
+            left: 0
+        }
+
+        .milestone-bar_background {
+            height: 100%;
+            z-index: 0;
+            background-image: linear-gradient(#E9E7E7 40%, rgba(255, 255, 255, 0) 0);
+            background-position: right;
+            background-size: 10px 20px;
+            background-repeat: repeat-y
+        }
+
+        .milestone-bar_foreground {
+            height: 0%;
+            background-color: #4DC2B4;
+            z-index: 1
+        }
+
+        .last-milestone .milestone-bar {
+            display: none
+        }
+
+        #deliveredAddress-container .milestone-primaryMessage,
+        #progressTracker-container .milestone-primaryMessage {
+            line-height: 26px;
+            display: block
+        }
+
+        #deliveredAddress-container .milestone-explanation,
+        #progressTracker-container .milestone-explanation {
+            font-size: 15px;
+            line-height: 20px;
+            color: #29666D;
+            font-style: italic
+        }
+
+        #deliveredAddress-container .reached .milestone-primaryMessage,
+        #progressTracker-container .reached .milestone-primaryMessage {
+            color: #002F36
+        }
+
+        #deliveredAddress-container .lastReached .milestone-primaryMessage,
+        #progressTracker-container .lastReached .milestone-primaryMessage {
+            color: #002F36;
+            font-weight: 700
+        }
+
+        #deliveredAddress-container .notReached .milestone-primaryMessage,
+        #progressTracker-container .notReached .milestone-primaryMessage {
+            color: #6C7778
+        }
+
+        .desktop #deliveredAddress-container .milestone-primaryMessage,
+        .desktop #progressTracker-container .milestone-primaryMessage,
+        .tablet #deliveredAddress-container .milestone-primaryMessage,
+        .tablet #progressTracker-container .milestone-primaryMessage {
+            font-size: 19px
+        }
+
+        .mobile #deliveredAddress-container .milestone-primaryMessage,
+        .mobile #progressTracker-container .milestone-primaryMessage {
+            font-size: 16px
+        }
+
+        .mobile #deliveredAddress-container .milestone-explanation,
+        .mobile #progressTracker-container .milestone-explanation {
+            font-size: 13px
+        }
+
+        #delivered-marker,
+        .milestone-marker {
+            position: absolute;
+            height: 100%;
+            right: 0;
+            opacity: 1
+        }
+
+        #delivered-marker:before,
+        .milestone-marker:before {
+            content: '';
+            display: inline-block
+        }
+
+        .milestone.notReached .milestone-marker:before {
+            height: 20px;
+            width: 20px;
+            background-color: #fff;
+            border: 3px solid #E9E7E7
+        }
+
+        #delivered-marker:before,
+        .milestone.reached .milestone-marker:before {
+            height: 20px;
+            width: 20px;
+            background-color: #4DC2B4;
+            border: 3px solid #4DC2B4
+        }
+
+        #delivered-marker:after,
+        .milestone.reached .milestone-marker:after {
+            content: '';
+            width: 17px;
+            height: 13px;
+            top: 6.5px;
+            left: 4px;
+            position: absolute;
+            background-image: url('/static/dist/images/milestone_checkmark.png');
+            background-repeat: no-repeat;
+            background-size: cover;
+            border: none
+        }
+
+        .milestone {
+            height: 28%
+        }
+
+        .milestone.last-milestone {
+            height: 0%
+        }
+
+        .milestone-column {
+            position: absolute;
+            height: 100%
+        }
+
+        .milestone-column.d-col-right {
+            padding-left: 9px !important;
+            width: auto
+        }
+
+        #promise-background-container.background-normal {
+            background-color: #fff
+        }
+
+        #promise-background-container.background-subdued {
+            background-color: #fff
+        }
+
+        #promise-background-container.background-emphasized {
+            background-color: #fbf5f8
+        }
+
+        #stickyTop-container.background-normal {
+            background-color: #fff
+        }
+
+        #stickyTop-container.background-subdued {
+            background-color: #fff
+        }
+
+        #stickyTop-container.background-emphasized {
+            background-color: #fbf5f8
+        }
+
+        #promise-container #primaryStatus {
+            display: block;
+            color: transparent;
+            letter-spacing: -.3px
+        }
+
+        #promise-container #primaryStatus.text-normal {
+            color: #008577
+        }
+
+        #promise-container #primaryStatus.text-subdued {
+            color: #6C7778
+        }
+
+        #promise-container #primaryStatus.text-emphasized {
+            color: #A90067
+        }
+
+        #promise-container #secondaryStatus {
+            color: #008577
+        }
+
+        #promise-container #secondaryStatus.text-emphasized {
+            color: #af3675
+        }
+
+        .desktop #promise-container #primaryStatus,
+        .tablet #promise-container #primaryStatus {
+            font-size: 30px;
+            line-height: 40px;
+            letter-spacing: -.38px
+        }
+
+        .mobile #promise-container #primaryStatus {
+            font-size: 27px;
+            letter-spacing: -.4px;
+            line-height: 32px
+        }
+
+        .mobile #promise-container #primaryStatus.size-30 {
+            font-size: 30px;
+            line-height: 35px
+        }
+
+        .mobile #promise-container #primaryStatus.size-29 {
+            font-size: 29px;
+            line-height: 34px
+        }
+
+        .mobile #promise-container #primaryStatus.size-28 {
+            font-size: 28px;
+            letter-spacing: -.4px;
+            line-height: 33px
+        }
+
+        .mobile #promise-container #primaryStatus.size-27 {
+            font-size: 27px;
+            letter-spacing: -.4px;
+            line-height: 32px
+        }
+
+        .mobile #promise-container #primaryStatus.size-26 {
+            font-size: 26px;
+            letter-spacing: -.5px;
+            line-height: 31px
+        }
+
+        .mobile #promise-container #primaryStatus.size-25 {
+            font-size: 25px;
+            letter-spacing: -.5px;
+            line-height: 30px
+        }
+
+        .mobile #promise-container #primaryStatus.size-24 {
+            font-size: 24px;
+            letter-spacing: -.5px;
+            line-height: 30px
+        }
+
+        #promise-container.single-item {
+            display: table-cell;
+            vertical-align: middle;
+            overflow: visible;
+            width: auto;
+            zoom: 1;
+            border-collapse: collapse
+        }
+
+        #promise-container.single-item img {
+            max-height: 100%
+        }
+
+        #tracking-events-container .d-container {
+            padding: 0
+        }
+
+        #tracking-events-container .tracking-event-date {
+            font-size: 15px;
+            line-height: 20px
+        }
+
+        #tracking-events-container .tracking-event-time-left {
+            position: relative
+        }
+
+        #tracking-events-container .tracking-event-time-left .tracking-event-vertLine {
+            position: absolute;
+            border-right: 1px solid #ceced2;
+            height: 50px;
+            top: 0
+        }
+
+        #tracking-events-container .tracking-event-time-right {
+            padding-right: 10px
+        }
+
+        #tracking-events-container .tracking-event-time-right .tracking-event-message {
+            font-size: 15px;
+            line-height: 20px
+        }
+
+        #tracking-events-container .tracking-event-time-right .tracking-event-location {
+            font-style: italic;
+            font-size: 13px;
+            line-height: 19px
+        }
+
+        #tracking-events-container .fixed-scroll {
+            position: fixed
+        }
+
+        #tracking-events-container .tracking-event-timezoneLabel {
+            color: #888;
+            font-style: italic;
+            font-size: 13px
+        }
+
+        .tracking-events-bsheet-inner .tracking-event-date-header {
+            padding: 10px
+        }
+
+        .tracking-events-bsheet-inner .tracking-event-time-left {
+            padding-left: 10px
+        }
+
+        .tracking-events-bsheet-inner .tracking-event-vertLine {
+            right: -6px
+        }
+
+        .tracking-events-bsheet-inner .tracking-event-time {
+            font-size: 13px;
+            line-height: 19px
+        }
+
+        .tracking-events-bsheet-inner .tracking-event-timezoneLabel {
+            padding: 20px 10px
+        }
+
+        .tracking-events-bsheet-inner .tracking-event-carrier-header {
+            padding-left: 10px
+        }
+
+        .tracking-events-bsheet-inner .tracking-event-trackingId-text {
+            padding-left: 10px
+        }
+
+        .tracking-events-modal-inner .tracking-event-date-header {
+            padding: 10px 20px
+        }
+
+        .tracking-events-modal-inner .tracking-event-time-left {
+            padding-left: 20px
+        }
+
+        .tracking-events-modal-inner .tracking-event-vertLine {
+            right: 0
+        }
+
+        .tracking-events-modal-inner .tracking-event-time {
+            font-size: 15px;
+            line-height: 20px
+        }
+
+        .tracking-events-modal-inner .tracking-event-timezoneLabel {
+            padding: 20px
+        }
+
+        .tracking-events-modal-inner .tracking-event-carrier-header {
+            padding-left: 20px
+        }
+
+        .tracking-events-modal-inner .tracking-event-trackingId-text {
+            padding-left: 20px
+        }
+
+        #tracking-events-secondary-view-container .shippingAddress span {
+            display: block
+        }
+
+        #trackingInfo-deliveryAddress-container {
+            font-weight: 600
+        }
+
+        #deliveredAddress-container .shippingAddress p,
+        #shippingAddress-container .shippingAddress p {
+            margin: 0 0 5px 0
+        }
+
+        #deliveredAddress-container {
+            min-height: 150px
+        }
+
+        .desktop #carrierRelatedInfo-container a.carrierRelatedInfo-trackingId-text,
+        .tablet #carrierRelatedInfo-container a.carrierRelatedInfo-trackingId-text {
+            color: #008296;
+            display: block;
+            font-size: 15px;
+            line-height: 20px
+        }
+
+        .desktop #carrierRelatedInfo-container .carrierRelatedInfo-trackingId-text,
+        .tablet #carrierRelatedInfo-container .carrierRelatedInfo-trackingId-text {
+            font-weight: 500
+        }
+
+        .desktop #carrierRelatedInfo-container .carrierRelatedInfo-mfn-providerTitle,
+        .tablet #carrierRelatedInfo-container .carrierRelatedInfo-mfn-providerTitle {
+            color: #002f36;
+            font-size: 19px;
+            font-weight: 500
+        }
+
+        .desktop #carrierRelatedInfo-container .carrierRelatedInfo-mfn-carrierNameTitle,
+        .tablet #carrierRelatedInfo-container .carrierRelatedInfo-mfn-carrierNameTitle {
+            font-size: 17px
+        }
+
+        .desktop #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller,
+        .tablet #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller {
+            font-size: 13px;
+            line-height: 20px;
+            font-style: italic;
+            display: block
+        }
+
+        .desktop #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller a,
+        .tablet #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller a {
+            color: #002F36;
+            border-bottom: 2px solid #27dffa
+        }
+
+        .desktop #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller a:hover,
+        .tablet #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller a:hover {
+            text-decoration: none
+        }
+
+        .mobile #carrierRelatedInfo-container a.carrierRelatedInfo-trackingId-text {
+            color: #008296;
+            display: block;
+            font-size: 15px;
+            line-height: 20px
+        }
+
+        .mobile #carrierRelatedInfo-container .carrierRelatedInfo-trackingId-text {
+            font-weight: 500
+        }
+
+        .mobile #carrierRelatedInfo-container .carrierRelatedInfo-mfn-providerTitle {
+            color: #00464F;
+            font-size: 19px;
+            line-height: 25px;
+            font-weight: 500
+        }
+
+        .mobile #carrierRelatedInfo-container .carrierRelatedInfo-mfn-carrierNameTitle {
+            font-size: 15px
+        }
+
+        .mobile #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller {
+            font-size: 13px;
+            line-height: 20px;
+            font-style: italic;
+            display: block
+        }
+
+        .mobile #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller a {
+            color: #002F36;
+            border-bottom: 2px solid #27dffa
+        }
+
+        .mobile #carrierRelatedInfo-container .carrierRelatedInfo-mfn-contactSeller a:hover {
+            text-decoration: none
+        }
+
+        #orderInformation-container .orderInformation-orderTotal-text {
+            color: #6C7778;
+            font-size: 15px;
+        }
+
+        #orderInformation-container .orderInformation-orderTotal-text span {
+            color: #002F36;
+            font-size: 19px;
+            margin-right: 10px;
+            line-height: 40px
+        }
+
+        #orderInformation-container .orderInformation-chargeInfo-text {
+            font-size: 19px;
+            line-height: 25px;
+            margin-bottom: 1em;
+            color: #6C7778
+        }
+
+        #shippingSpeed-container .shippingSpeed-header {
+            margin-bottom: 20px !important
+        }
+
+        .desktop #itemImages-container,
+        .tablet #itemImages-container {
+            text-align: center
+        }
+
+        .desktop #itemImages-container a .itemImage,
+        .tablet #itemImages-container a .itemImage {
+            margin-top: 20px;
+            max-width: 100%;
+            max-height: 100%;
+            height: auto;
+            width: auto;
+            vertical-align: bottom
+        }
+
+        .desktop #itemImages-container a .itemImages-quantityLabel,
+        .tablet #itemImages-container a .itemImages-quantityLabel {
+            right: -10px;
+            bottom: -9px;
+            width: 22px;
+            height: 22px;
+            line-height: 18px
+        }
+
+        .desktop #itemImages-container .imageRow-oneBoxLayout img,
+        .tablet #itemImages-container .imageRow-oneBoxLayout img {
+            max-height: 400px
+        }
+
+        .desktop #itemImages-container .imageRow-twoBoxLayout img,
+        .tablet #itemImages-container .imageRow-twoBoxLayout img {
+            max-height: 400px
+        }
+
+        .desktop #itemImages-container .imageRow-fourBoxLayout img,
+        .tablet #itemImages-container .imageRow-fourBoxLayout img {
+            max-height: 200px
+        }
+
+        .desktop #itemImages-container .imageRow-sixBoxLayout img,
+        .tablet #itemImages-container .imageRow-sixBoxLayout img {
+            max-height: 200px
+        }
+
+        .desktop #itemImages-container .imageRow-sixBoxLayout .itemImages-plusText,
+        .tablet #itemImages-container .imageRow-sixBoxLayout .itemImages-plusText {
+            line-height: 200px
+        }
+
+        .desktop #itemImages-container-forMapTracking a,
+        .tablet #itemImages-container-forMapTracking a {
+            display: inline-block
+        }
+
+        .desktop #itemImages-container-forMapTracking a .itemImages-multiple-item,
+        .tablet #itemImages-container-forMapTracking a .itemImages-multiple-item {
+            height: 80px;
+            width: auto
+        }
+
+        .desktop #itemImages-container-forMapTracking a .itemImages-quantityLabel,
+        .tablet #itemImages-container-forMapTracking a .itemImages-quantityLabel {
+            right: 3px;
+            bottom: -3px;
+            width: 22px;
+            height: 22px;
+            line-height: 18px
+        }
+
+        .mobile #itemImages-container {
+            min-height: 80px;
+            display: table
+        }
+
+        .mobile #itemImages-container a {
+            display: inline-block
+        }
+
+        .mobile #itemImages-container .itemImages-single-item {
+            float: left;
+            height: 80px;
+            position: relative;
+            width: 80px;
+            text-align: center;
+            display: table
+        }
+
+        .mobile #itemImages-container .itemImages-single-item a {
+            vertical-align: middle;
+            display: table-cell
+        }
+
+        .mobile #itemImages-container .itemImages-single-item a img {
+            height: auto;
+            max-width: 100%;
+            max-height: 80px
+        }
+
+        .mobile #itemImages-container img.itemImages-multiple-item {
+            height: auto;
+            max-width: 100%;
+            max-height: 80px;
+            vertical-align: bottom;
+            margin-right: 5px
+        }
+
+        @media (max-width: 320px) and (orientation: portrait) {
+            .mobile #itemImages-container img.itemImages-multiple-item {
+                max-width: 70px
+            }
+        }
+
+        .mobile #itemImages-container .itemImages-quantityLabel {
+            right: 3px;
+            bottom: -2px;
+            width: 20px;
+            height: 20px;
+            line-height: 16px
+        }
+
+        #itemImages-container a,
+        #itemImages-container-forMapTracking a {
+            position: relative
+        }
+
+        #itemImages-container a .itemImages-quantityLabel,
+        #itemImages-container-forMapTracking a .itemImages-quantityLabel {
+            border: 2px solid #aab7b8;
+            display: inline-block;
+            position: absolute;
+            text-align: center;
+            background-color: rgba(255, 255, 255, .7);
+            color: #002F36;
+            border-radius: 50%;
+            font-size: 10px
+        }
+
+        #itemImages-container .itemImages-plusText,
+        #itemImages-container-forMapTracking .itemImages-plusText {
+            display: inline-block;
+            text-align: center;
+            color: #00464F;
+            font-size: 13px;
+            line-height: 16px
+        }
+
+        #lexicalProgressTracker-container h3 {
+            padding: 10px 0;
+            font-size: 19px;
+            line-height: 25px;
+            font-weight: 400
+        }
+
+        #lexicalProgressTracker-container .lastExceptionSource {
+            margin-bottom: 5px
+        }
+
+        #lexicalProgressTracker-container .lastExceptionExplanation {
+            margin-bottom: 30px;
+            font-style: italic
+        }
+
+        #ordersInPackage-container h4 {
+            margin-bottom: 10px
+        }
+
+        #ordersInPackage-container .ordersInPackage-doubleOrders-row {
+            max-width: 300px
+        }
+
+        #ordersInPackage-container .ordersInPackage-image {
+            max-width: 72px
+        }
+
+        #ordersInPackage-container .ordersInPackage-itemTitle {
+            margin-top: 10px
+        }
+
+        #exceptionActions-container h4 {
+            margin-bottom: 10px;
+            font-size: 19px;
+            line-height: 25px
+        }
+
+        #exceptionActions-container span {
+            margin-bottom: 20px;
+            display: block
+        }
+
+        .desktop #exceptionActions-container h4,
+        .desktop #exceptionActions-container span,
+        .tablet #exceptionActions-container h4,
+        .tablet #exceptionActions-container span {
+            max-width: 311px
+        }
+
+        #photoOnDelivery-container img {
+            display: block;
+            max-height: 400px;
+            height: auto;
+            width: auto
+        }
+
+        #photoOnDelivery-container span a {
+            color: #008296;
+            margin: 15px 0;
+            display: block;
+            font-size: 15px;
+            line-height: 20px
+        }
+
+        #photoOnDelivery-container span.photoOnDelivery-suppress-T1 {
+            margin: 15px 0;
+            display: block
+        }
+
+        #photoOnDelivery-container span.photoOnDelivery-suppress-T1 a {
+            display: inline
+        }
+
+        .photoOnDelivery-footer {
+            text-align: right
+        }
+
+        .photoOnDelivery-footer .photoOnDelivery-cancelBtn {
+            margin-right: 8px
+        }
+
+        #photoOnDelivery-alert {
+            display: none
+        }
+
+        #mapTracking-container {
+            position: relative;
+            display: none
+        }
+
+        #mapTracking-container #mapTracker {
+            width: 100%;
+            height: 480px;
+            overflow: hidden;
+            background-color: #eee
+        }
+
+        #mapTracking-container #mapHideLink-container {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer
+        }
+
+        #mapTracking-container #mapHideLink-container:after,
+        #mapTracking-container #mapHideLink-container:before {
+            position: absolute;
+            left: 15px;
+            content: ' ';
+            height: 40px;
+            width: 4px;
+            background-color: #fff;
+            box-shadow: 0 0 6px #999
+        }
+
+        #mapTracking-container #mapHideLink-container:before {
+            -moz-transform: rotate(45deg);
+            -ms-transform: rotate(45deg);
+            -o-transform: rotate(45deg);
+            -webkit-transform: rotate(45deg)
+        }
+
+        #mapTracking-container #mapHideLink-container:after {
+            -moz-transform: rotate(-45deg);
+            -ms-transform: rotate(-45deg);
+            -o-transform: rotate(-45deg);
+            -webkit-transform: rotate(-45deg)
+        }
+
+        #mapTracking-container #mapTracking-freshness {
+            color: #6C7778;
+            float: right
+        }
+
+        #mapTracking-container #mapTracking-freshness.text-emphasized {
+            color: #af3675
+        }
+
+        #mapShowLink-container,
+        #mapTracking-unavailableMessage {
+            padding: 0 18px
+        }
+
+        #mapShowLink-container.mapShowLink-lexical,
+        #mapTracking-unavailableMessage.mapShowLink-lexical {
+            padding: 18px 0 0 0
+        }
+
+        #mapTracking-unavailableMessage {
+            display: none
+        }
+
+        #mapTracking-bottomSheet-trigger {
+            display: block;
+            text-align: center;
+            border-top: 3px solid #D5DBDB;
+            position: fixed;
+            bottom: 0;
+            z-index: 501;
+            background: #fff;
+            width: 100%;
+            cursor: pointer
+        }
+
+        #mapTracking-bottomSheet-trigger .d-button-inner {
+            background: #fff
+        }
+
+        #mapTracking-bottomSheet-mark {
+            margin: 5px auto;
+            height: 5px;
+            width: 30px;
+            border-radius: 5px;
+            background-color: #D5DBDB
+        }
+
+        #mapTracking-bottomSheet-container {
+            padding: 5px 15px 15px 15px
+        }
+
+        #mapTracking-bottomSheet-container h1 {
+            text-align: center;
+            font-size: 19px;
+            color: #002F36;
+            line-height: 25px;
+            padding: 8px 0 12px 0
+        }
+
+        #mapTracking-bottomSheet-container span {
+            display: block
+        }
+
+        #mapTracking-bottomSheet-container .shippingAddress span {
+            color: #6C7778
+        }
+
+        .desktop #secureDelivery-container .secureDelivery-deliveryInstructionText,
+        .tablet #secureDelivery-container .secureDelivery-deliveryInstructionText {
+            font-size: 13px;
+            line-height: 20px
+        }
+
+        .mobile #secureDelivery-container .secureDelivery-deliveryInstructionText {
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 20px
+        }
+
+        #pt2-eta-change-explanation {
+            line-height: 10px
+        }
+
+        #notices-container {
+            padding: 0 18px;
+            margin-top: 10px;
+            margin-bottom: 18px
+        }
+
+        #notices-container [class*=notice-box] + [class*=notice-box] {
+            margin-top: 4px
+        }
+
+        #notices-container-mobile {
+            margin-top: 4px
+        }
+
+        #notices-container-mobile [class*=notice-box] + [class*=notice-box] {
+            border-top: 0
+        }
+
+        .notice-box-info,
+        [class*=notice-box] {
+            border-color: #D7DEDD;
+            border-radius: 0;
+            background-color: #D2F6E8
+        }
+
+        .mobile-notice-box {
+            border-left: none;
+            border-right: none
+        }
+
+        .notice-text-info,
+        [class*=notice-text] {
+            color: #114144
+        }
+
+        body.full-page-buttom-sheet .d-sheet-web {
+            overflow-y: auto;
+            height: 100% !important
+        }
+
+        body.full-page-buttom-sheet .d-sheet-lightbox.d-sheet-show {
+            top: initial
+        }
+
+        #mapTracking-bottomSheet-trigger.driverPhoto-override {
+            padding: 5px 20px 0 20px;
+            border-top: 0;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 -2px 10px #ddd
+        }
+
+        #driverPhoto-bottomSheet-trigger-contents {
+            text-align: left
+        }
+
+        #driverPhoto-container {
+            display: inline-block;
+            vertical-align: top;
+            width: auto
+        }
+
+        #driverPhoto-container img {
+            max-width: 60px;
+            max-height: 60px;
+            border-radius: 50%
+        }
+
+        #driverNameTitle-container {
+            display: inline-flex;
+            align-items: center;
+            width: 80%;
+            height: 60px;
+            padding: 0 0 0 5px;
+            font-size: 15px
+        }
+
+        #driverPhoto-bottomSheet-container {
+            padding-top: 5px
+        }
+
+        #driverPhoto-bottomSheet-container h1 {
+            font-size: 19px;
+            color: #002F36;
+            line-height: 25px;
+            padding: 8px 0 0 0;
+            font-weight: 500
+        }
+
+        #driverPhoto-bottomSheet-container span {
+            display: block
+        }
+
+        #driverPhoto-bottomSheet-container .shippingAddress span {
+            color: #6C7778
+        }
+
+        #driverPhoto-bottomSheet-container #driverPhoto-close-bottom-sheet {
+            padding: 5px 0
+        }
+
+        #driverPhoto-bottomSheet-container #driverPhoto-bottomSheet-mark {
+            margin: 0 auto;
+            height: 5px;
+            width: 30px;
+            border-radius: 5px;
+            background-color: #D5DBDB
+        }
+
+        @media screen and (max-width: 325px) {
+            #driverPhoto-bottomSheet-container .widgetHeader,
+            #driverPhoto-bottomSheet-trigger-contents .widgetHeader {
+                font-size: 17px
+            }
+        }
+
+        ::after, ::before {
+            -webkit-box-sizing: content-box !important;
+            -moz-box-sizing: content-box !important;
+            box-sizing: content-box !important;
+        }
+
+    </style>
+{% endblock inline_css_style %}
+
+{% block content_body %}
+    <div id="pageContainer" class="d-container desktop">
+        <div id="pageContainer-inner" class="d-row">
+            <div id="breadcrumbs" class="d-section d-spacing-large d-spacing-top-medium d-breadcrumb">
+                <ul class="d-unordered-list d-nostyle d-horizontal">
+                    <li>
+                        <span class="d-list-item">
+                            <a class="d-link-normal" href="{% url 'your_account' %}">
+                                Your Account
+                            </a>
+                        </span>
+                    </li>
+                    <li class="d-breadcrumb-divider">
+                        <span class="d-list-item">›</span>
+                    </li>
+                    <li>
+                        <span class="d-list-item">
+                            <a class="d-link-normal" href="{% url 'your_orders' %}">
+                                Your Orders
+                            </a>
+                        </span>
+                    </li>
+                    <li class="d-breadcrumb-divider">
+                        <span class="d-list-item">›</span>
+                    </li>
+                    <li>
+                        <span class="d-list-item">
+                            <a class="d-link-normal"
+                               href="{% url 'account_order_details' %}?orderId={{ order.id }}">
+                                Order Details
+                            </a>
+                        </span>
+                    </li>
+
+                    <li class="d-breadcrumb-divider">
+                        <span class="d-list-item">›</span>
+                    </li>
+                    <li>
+                        <span class="d-list-item">
+                            <span>Track Package</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            <div id="heading-container" class="d-row">
+            </div>
+            <div id="promise-background-container" class="d-row widgetContainer background-normal">
+                <div id="promise-container"
+                     class="d-row d-spacing-medium d-spacing-top-medium d-grid-vertical-align d-grid-center">
+                    {% if order.status != order_completed %}
+                        <span id="primaryStatus" class="text-normal size-30">
+                            Arriving {{ json_shipment.expected_date|date_get_week_dat:'%d-%b-%Y' }}
+                            <span class="nowrap"> </span>
+                        </span>
+                    {% else %}
+                        <span id="primaryStatus" class="text-normal size-30">
+                            Delivered
+                        </span>
+                        <span id="secondaryStatus">Package was handed directly to the customer.</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div id="mainContent-container" class="d-row d-spacing-small">
+                <div id="split-container" class="d-row d-spacing-small visible">
+                    {% if order.status != order_completed %}
+                        <div id="leftColumn-container" class="d-column d-span5">
+                            <div id="progressTracker-container"
+                                 class="d-row d-spacing-top-base milestoneContainer widgetContainer">
+                                {% for k, dict_value in progress_tracking.items %}
+                                    <div data-end="{{ dict_value|get_item:'end' }}"
+                                         data-reached="{{ dict_value|get_item:'reached' }}"
+                                         data-start="{{ dict_value|get_item:'start' }}"
+                                         class="d-fixed-left-grid milestone {{ dict_value|get_item:'class' }}">
+                                        <div class="d-fixed-left-grid-inner" style="padding-left:26px">
+                                            <div class="d-text-left d-fixed-left-grid-col milestone-column d-col-left"
+                                                 style="width:26px;margin-left:-26px;float:left;">
+                                            <span class="milestone-bar">
+                                                <span class="milestone-bar_background"></span>
+                                                <span class="js-milestone-bar milestone-bar_foreground"
+                                                      style="height:
+                                                              {{ dict_value|get_item:'percent_complete' }}%;"></span>
+                                            </span>
+                                                <span class="milestone-marker" style="opacity: 1;"></span>
+                                            </div>
+                                            <div class="d-text-left d-fixed-left-grid-col milestone-column d-col-right"
+                                                 style="padding-left:0%;float:left;">
+                                                <div class="d-fixed-right-grid">
+                                                    <div class="d-fixed-right-grid-inner" style="padding-right:0px">
+                                                        <div class="column milestone-content">
+                                                            <div class="d-row">
+                                                            <span class="milestone-primaryMessage
+                                                                    {{ dict_value|get_item:'milestone' }}">
+                                                            {% if dict_value|get_item:'start' == 'DELIVERED' %}
+                                                                Arriving
+                                                                {{ json_shipment.expected_date|date_get_week_dat:'%d-%b-%Y' }}
+                                                            {% elif dict_value|get_item:'start' == 'SHIPPED' and dict_value|get_item:'milestone' == 'alpha' %}
+                                                                {{ order_shipped_date|parse_date:'%d %b, %Y, %H:%M'|date:'l, d F' }}
+                                                            {% else %}
+                                                                {{ dict_value|get_item:'start' }}
+                                                            {% endif %}
+                                                                <span class="nowrap">
+                                                                    {% if k == 1 %}
+                                                                        {{ order.order_date|date:'l, d F' }}
+                                                                    {% endif %}
+                                                                </span>
+                                                            </span>
+                                                            </div>
+                                                            {% if f_shipment %}
+                                                                {% if dict_value|get_item:'milestone' == 'alpha' %}
+                                                                    <div class="d-row d-spacing-none">
+                                                                    <span class="milestone-explanation">
+                                                                        {% if shipment_current_status %}
+                                                                            {{ shipment_current_status.status }} at
+                                                                            {{ json_shipment.city }},
+                                                                            {{ json_shipment.state }} at
+                                                                            {{ shipment_current_status.updated_on|parse_date:'%d %b, %Y, %H:%M'|date:'g:i A l, d F' }}
+                                                                        {% endif %}
+                                                                    </span>
+                                                                    </div>
+                                                                    <div class="d-row">
+                                                                    <span class="d-declarative"
+                                                                          data-action="tracking-events-open-modal"
+                                                                          data-tracking-events-open-modal="{}">
+                                                                        <a data-ref="ref=pt2_detail_pro_track_br"
+                                                                           class="d-link-normal tracking-events-modal-trigger tracker-seeDetailsLink"
+                                                                           href="#">See all updates</a>
+                                                                    </span>
+                                                                    </div>
+                                                                {% endif %}
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div id="leftColumn-container" class="d-column d-span5">
+                            <div id="deliveredAddress-container" class="d-row d-spacing-medium widgetContainer">
+                                <div class="d-row d-spacing-small">
+                                    <div class="d-fixed-left-grid">
+                                        <div class="d-fixed-left-grid-inner" style="padding-left:26px">
+                                            <div class="d-text-left d-fixed-left-grid-col milestone-column d-col-left"
+                                                 style="width:26px;margin-left:-26px;float:left;">
+                                                <span id="delivered-marker"></span>
+                                            </div>
+                                            <div class="d-text-left d-fixed-left-grid-col milestone-column d-col-right"
+                                                 style="padding-left:0%;float:left;">
+                                                <div class="d-row column milestone-content">
+                                                    <span class="milestone-primaryMessage">Delivered</span>
+                                                </div>
+                                                <div id="deliveredAddress" class="d-row shippingAddress">
+                                                    <p>{{ order.shipping_name }}</p>
+                                                    <p>{{ order.shipping_address_1 }}</p>
+                                                    <p>{{ order.shipping_address_2 }}</p>
+                                                    <p>
+                                                        {{ order.shipping_city_name|default_if_none:"" }}, {{ order.shipping_state_name }} {{ order.shipping_zip }}</p>
+                                                    <div class="d-row">
+                                                        <span class="d-declarative"
+                                                              data-action="tracking-events-open-modal"
+                                                              data-tracking-events-open-modal="{}">
+                                                            <a data-ref="ref=pt2_detail_deli_track_br"
+                                                               class="d-link-normal tracking-events-modal-trigger tracker-seeDetailsLink"
+                                                               href="#">See all updates</a>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div id="rightColumn-container" class="d-column d-span7 d-span-last">
+                        <div id="itemImages-container"
+                             class="d-row d-spacing-small d-spacing-top-small widgetContainer">
+                            <div class="d-row d-spacing-medium imageRow-oneBoxLayout">
+                                <a class="d-link-normal"
+                                   href="{% url 'catalog_product' product_slug=order_item.vendor_product.product.slug %}?vendor_slug={{ order_item.vendor_product.vendor.slug }}">
+                                    <img alt="{{ order_item.vendor_product.product.slug }}"
+                                         src="{{ order_item.vendor_product.product.image.url }}"
+                                         class="itemImage" width="100%">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="cardsContainer" class="d-row">
+                {% if order.status != order_completed %}
+                    <div class="d-column d-span4">
+                        <div id="shippingAddress-container" class="d-row d-spacing-medium cardContainer-wrapper">
+                            <div class="d-row cardContainer">
+                                <div class="d-row d-spacing-small">
+                                    <h1 class="d-spacing-small widgetHeader">Shipping Address</h1>
+                                </div>
+                                <div class="d-row d-spacing-base shippingAddress">
+                                    <p>{{ order.shipping_name }}</p>
+                                    <p>{{ order.shipping_address_1 }}</p>
+                                    <p>{{ order.shipping_address_2 }}</p>
+                                    <p>
+                                        {{ order.shipping_city_name|default_if_none:"" }}, {{ order.shipping_state_name }} {{ order.shipping_zip }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                {% if f_shipment %}
+                    <div class="d-column d-span4">
+                        <div id="carrierRelatedInfo-container" class="d-row d-spacing-small cardContainer-wrapper">
+                            <div class="d-row cardContainer">
+                                <h1 class="d-spacing-small widgetHeader">
+                                    Shipped
+                                </h1>
+                                <span class="d-declarative" data-action="tracking-events-open-modal"
+                                      data-tracking-events-open-modal="{}">
+                                    <a data-ref="ref=pt2_detail_track_id_br"
+                                       class="d-spacing-medium d-link-normal tracking-events-modal-trigger carrierRelatedInfo-trackingId-text"
+                                       href="#">Tracking ID {{ order.airway_bill_no }}
+                                    </a>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                <div class="d-column d-span4">
+                    <div id="ordersInPackage-container"
+                         class="d-row d-spacing-small singleMultiple cardContainer-wrapper">
+                        <div class="d-row cardContainer">
+                            <div class="d-row d-spacing-medium widgetLink-group">
+                                <a class="d-link-normal"
+                                   href="{% url 'account_order_details' %}?orderId={{ order.id }}">View
+                                    order details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tracking-events-container" class="tracking-events-modal-inner">
+        <div class="d-container">
+            <div class="d-row tracking-event-carrier-header">
+                <h2 class="d-spacing-small d-spacing-top-medium">
+                    Shipped
+                </h2>
+            </div>
+            <div class="d-row tracking-event-trackingId-text">
+                <h4 class="d-spacing-medium">
+                    Tracking ID {{ json_shipment.awb_number }}
+                </h4>
+            </div>
+            {% for item in json_scanlist %}
+                <div class="d-row">
+                    <div class="d-row tracking-event-date-header">
+                        <span class="tracking-event-date">{{ item.date }}</span>
+                    </div>
+                    {% for scan in item.list %}
+                        <div class="d-row d-spacing-large d-spacing-top-medium">
+                            <div class="d-column d-span3 tracking-event-time-left">
+                                <span class="tracking-event-time">{{ scan.updated_on }}</span>
+                                <span class="tracking-event-vertLine"></span>
+                            </div>
+                            <div class="d-column d-span9 tracking-event-time-right d-span-last">
+                                <div class="d-row">
+                                    <span class="tracking-event-message">{{ scan.status }}</span>
+                                </div>
+                                <div class="d-row">
+                                    <span class="tracking-event-location">{{ scan.city_name }}, IN</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <div class="d-row tracking-event-timezoneLabel">Times are shown in the local timezone.</div>
+        </div>
+    </div>
+
+    <style>
+        .ui-widget-overlay {
+            z-index: 1008;
+            opacity: 0.75;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background: #000;
+        }
+
+        .ui-dialog-titlebar {
+            margin: -4px;
+            border-radius: 0px;
+        }
+    </style>
+{% endblock content_body %}
+
+{% block support %}
+{% endblock support %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            var dialog = $('#tracking-events-container .d-container');
+
+            dialog.dialog({              // <-- create the dialog
+                width: 460,
+                autoOpen: false,
+                resizable: true,
+                overflow: "auto",
+                height: ($(window).height() - 200),
+                modal: true,
+                dialogClass: 'd-model-scroller',
+                close: function () {
+                    $('body').removeClass('model-visible');
+                },
+                open: function () {
+                    $('body').addClass('model-visible');
+                }
+            });
+
+            $('.tracker-seeDetailsLink').bind('click', function (e) {
+                e.preventDefault();
+                dialog.dialog('open');   // <-- open the dialog
+            });
+        });
+    </script>
+{% endblock scripts %}

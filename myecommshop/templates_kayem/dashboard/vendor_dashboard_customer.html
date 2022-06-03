@@ -1,0 +1,509 @@
+{% extends "landing_page_base2.html" %}
+
+
+
+{% block inline_css_style %}
+  /* set the CSS */
+.bar {
+  fill: steelblue;
+}
+
+.bar:hover {
+  fill: brown;
+}
+
+.axis--x path {
+  display: none;
+}
+
+.toolTip {
+  position: absolute;
+  display: none;
+  min-width: 80px;
+  height: auto;
+  background: none repeat scroll 0 0 #ffffff;
+  border: 1px solid #6F257F;
+  padding: 14px;
+  text-align: center;
+}
+
+{% endblock inline_css_style %}
+
+
+{% block content_body %}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Franchisee Dashboard - {{vendor_title}}</h3>
+            <hr>
+
+            <ul class="nav nav-tabs">
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+               <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li>
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                  <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_gateway' vendor_slug=vendor_slug %}">Payment Gateway</a></li>
+               <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Delivery Config</a></li>
+               <li class="nav-item"><a class="nav-link " href="{% url 'user_data_list' vendor_slug=vendor_slug %}">Manage Store Users</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12 text-center"> <h4>Customer Orders by Value chart</h4> </div>
+      <div class="col-md-12" id="customer_order_value_div"></div>
+    </div>
+    <div class="row">
+      <div class="col-md-12 text-center"> <h4>Customer Orders by count chart</h4> </div>
+      <div class="col-md-12" id="customer_order_count_div"></div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12"><h4>Order Value by city chart</h4></div>
+      <div class="col-md-12" id="city_order_value_div"></div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">Order Count by city chart</div>
+      <div class="col-md-12" id="city_order_count_div"></div>
+    </div>
+
+
+
+
+    <div class="row">
+      <div class="col-md-12">
+
+
+      <div class="panel panel-info">
+          <div class="panel-heading">
+            <h3 class="panel-title text-center">Customer Order Value by City</h3>
+          </div>
+          <div class="panel-body ">
+            <div class="row">
+
+
+              <div class="col-md-3">City</div>
+              <div class="col-md-3">Cusomer</div>
+              <div class="col-md-3 text-right">Order Count</div>
+              <div class="col-md-3 text-right">Order Value</div>
+            </div>
+
+
+              {% for cust in customers_by_city %}
+                <div class="row">
+
+
+                    <div class="col-md-3">{{cust.shipping_city_name}}</div>
+                    <div class="col-md-3">{{cust.user__username}}</div>
+                    <div class="col-md-3 text-right">{{cust.order_count}}</div>
+                    <div class="col-md-3 text-right">{{cust.order_value}}</div>
+                </div>
+              {% endfor %}
+
+
+
+          </div>
+        </div>
+
+
+
+
+
+
+      </div>
+    </div>
+
+    {% comment %}
+
+
+    <div class="row">
+      <div class="col-md-6">
+        {% for summ in customer_order_summ %}
+         <p>
+
+          {{summ.user__username}} , {{summ.order_count}} , {{summ.order_value}}
+         </p>
+        {% endfor %}
+      </div>
+      <div class="col-md-3">customers</div>
+      <div class="col-md-3">orders by customer</div>
+      <div class="col-md-3">cusotmers registered by date</div>
+      <div class="col-md-3">customers who have placed orders</div>
+      <div class="col-md-3">customer credit usage</div>
+      <div class="col-md-3">test</div>
+      <div class="col-md-3">test</div>
+      <div class="col-md-3">test</div>
+      <div class="col-md-3">test</div>
+      <div class="col-md-3">test</div>
+      <div class="col-md-3">test</div>
+      <div class="col-md-3">test</div>
+    </div>
+    {% endcomment %}
+
+
+</div>
+{% endblock content_body %}
+
+
+
+{% block scripts %}
+
+  {{ block.super }}
+  <!-- load the d3.js library -->
+<script src="http://d3js.org/d3.v4.min.js"></script>
+
+<script>
+
+$(function () {
+
+
+    make_customer_order_value_chart("customer_order_value_div");
+    make_customer_order_count_chart("customer_order_count_div");
+
+    make_city_order_value_chart("city_order_value_div");
+    make_city_order_count_chart("city_order_count_div");
+
+
+    // {{order_by_city_summ}}
+
+
+    // make_daywise_order_count_chart("daywise_div_order_count");
+
+    // make_daywise_order_value_chart("daywise_div_order_value");
+    // make_monthwise_order_count_chart("monthwise_div_order_count");
+    // make_monthwise_order_value_chart("monthwise_div_order_value");
+
+    // make_quarterwise_order_count_chart("quarterwise_div_order_count");
+    // make_quarterwise_order_value_chart("quarterwise_div_order_value");
+
+
+
+    function make_city_order_count_chart(div_id) {
+
+      var data = [
+            {% for summ in orders_by_city_summ %}
+              { city : '{{summ.shipping_city_name}}' , order_count : {{summ.order_count}} , order_value : {{summ.order_value}}   } ,
+            {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.city == "" ? "None" : d.city; },
+        function(d) { return d.order_count; },
+        "City",
+        "Order Count",
+        function(d) { return d.city == "" ? "None" : d.city; },
+        function(d) { return d.order_count; },
+        function(d){
+                          return "City: " + (d.city) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+
+    function make_city_order_value_chart(div_id) {
+
+      var data = [
+            {% for summ in orders_by_city_summ %}
+              { city : '{{summ.shipping_city_name}}' , order_count : {{summ.order_count}} , order_value : {{summ.order_value}}   } ,
+            {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.city == "" ? "None" : d.city; },
+        function(d) { return d.order_value; },
+        "City",
+        "Order Value",
+        function(d) { return d.city == "" ? "None" : d.city; },
+        function(d) { return d.order_value; },
+        function(d){
+                          return "City: " + (d.city) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+
+    function make_customer_order_count_chart(div_id) {
+
+      var data = [
+            {% for summ in customer_order_summ %}
+              { customer : '{{summ.user__username}}' , order_count : {{summ.order_count}} , order_value : {{summ.order_value}}   } ,
+            {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.customer; },
+        function(d) { return d.order_count; },
+        "Customer",
+        "Order Count",
+        function(d) { return d.customer; },
+        function(d) { return d.order_count; },
+        function(d){
+                          return "Customer : " + (d.customer) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+    function make_customer_order_value_chart(div_id) {
+
+      var data = [
+            {% for summ in customer_order_summ %}
+              { customer : '{{summ.user__username}}' , order_count : {{summ.order_count}} , order_value : {{summ.order_value}}   } ,
+            {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.customer; },
+        function(d) { return d.order_value; },
+        "Customer",
+        "Order Value",
+        function(d) { return d.customer; },
+        function(d) { return d.order_value; },
+        function(d){
+                          return "Customer : " + (d.customer) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+    // function make_daywise_order_value_chart(div_id) {
+
+    //   var data = [
+    //         {% for summ in daywise_summ %}
+    //           {date: '{{summ.ordered_on}}' , order_count: {{summ.order_count}} ,  order_value : {{summ.order_value}}   },
+    //         {% endfor %}
+    //     ];
+
+    //   make_bar_chart(div_id ,
+    //     data,
+    //     function(d) { return d.date; },
+    //     function(d) { return d.order_value; },
+    //     "Date",
+    //     "Order Value",
+    //     function(d) { return d.date; },
+    //     function(d) { return d.order_value; },
+    //     function(d){
+    //                       return "Date : " + (d.date) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+    //           }
+    //     );
+    // }
+    // function make_daywise_order_count_chart(div_id) {
+
+    //   var data = [
+    //         {% for summ in daywise_summ %}
+    //           {date: '{{summ.ordered_on}}' , order_count: {{summ.order_count}} ,  order_value : {{summ.order_value}}   },
+    //         {% endfor %}
+    //     ];
+
+    //   make_bar_chart(div_id ,
+    //     data,
+    //     function(d) { return d.date; },
+    //     function(d) { return d.order_count; },
+    //     "Date",
+    //     "Order Count",
+    //     function(d) { return d.date; },
+    //     function(d) { return d.order_count; },
+    //     function(d){
+    //                       return "Date : " + (d.date) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+    //           }
+    //     );
+    // }
+
+    // function make_quarterwise_order_count_chart(div_id) {
+
+    //   var data = [
+    //       {% for st,end,c,v in quarterwise_summ %}
+    //           {start: '{{st}}' ,  end : '{{end}}' , order_count: {{c}} ,  order_value : {{v}}   },
+    //       {% endfor %}
+    //     ];
+
+    //   make_bar_chart(div_id ,
+    //     data,
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_count; },
+    //     "Date",
+    //     "Order Count",
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_count; },
+    //     function(d){
+    //                       return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+    //           }
+    //     );
+    // }
+
+    // function make_quarterwise_order_value_chart(div_id) {
+
+    //   var data = [
+    //       {% for st,end,c,v in quarterwise_summ %}
+    //           {start: '{{st}}' ,  end : '{{end}}' , order_count: {{c}} ,  order_value : {{v}}   },
+    //       {% endfor %}
+    //     ];
+
+    //   make_bar_chart(div_id ,
+    //     data,
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_value; },
+    //     "Date",
+    //     "Order Value",
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_value; },
+    //     function(d){
+    //                       return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+    //           }
+    //     );
+    // }
+
+    // function make_monthwise_order_value_chart(div_id) {
+
+    //   var data = [
+    //       {% for st,end,c,v in month_summ %}
+    //           {start: '{{st}}' ,  end : '{{end}}' , order_count: {{c}} ,  order_value : {{v}}   },
+    //       {% endfor %}
+    //     ];
+
+    //   make_bar_chart(div_id ,
+    //     data,
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_value; },
+    //     "Date",
+    //     "Order Value",
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_value; },
+    //     function(d){
+    //                       return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+    //           }
+    //     );
+    // }
+    // function make_monthwise_order_count_chart(div_id) {
+
+    //   var data = [
+    //       {% for st,end,c,v in month_summ %}
+    //           {start: '{{st}}' ,  end : '{{end}}' , order_count: {{c}} ,  order_value : {{v}}   },
+    //       {% endfor %}
+    //     ];
+
+    //   make_bar_chart(div_id ,
+    //     data,
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_count; },
+    //     "Date",
+    //     "Order Count",
+    //     function(d) { return d.start; },
+    //     function(d) { return d.order_count; },
+    //     function(d){
+    //                       return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+    //           }
+    //     );
+    // }
+
+
+    function make_bar_chart(div_id, data , x_domain_func, y_domain_func , x_axis_title, y_axis_title, x_value_func, y_value_func, tooltip_template_func) {
+
+      var margin = {top: 20, right: 20, bottom: 100, left: 50},
+          width  = (data.length * 20 ) < ($("#" + div_id).width()) ? data.length * 20 : $("#" + div_id).width() - margin.left - margin.right,
+          height = 500 - margin.top - margin.bottom;
+
+      var x = d3.scaleBand().rangeRound([0, width]).padding(0.1),
+          y = d3.scaleLinear().rangeRound([height, 0]);
+
+      var div =d3.select("#" + div_id);
+
+      var tooltip = d3.select("body").append("div").attr("class", "toolTip");
+
+      var svg = div.append("svg")
+          .attr("width", width + margin.left + margin.right)
+          .attr("height", height + margin.top + margin.bottom) ;
+
+
+      var g = svg.append("g")
+          .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+      // var data = [
+      //     {% for summ in daywise_summ %}
+      //       {date: '{{summ.ordered_on}}' , order_count: {{summ.order_count}} ,  order_value : {{summ.order_value}}   },
+      //     {% endfor %}
+      // ];
+
+
+        x.domain(data.map( x_domain_func ));
+        y.domain([0, d3.max(data, y_domain_func )]);
+        // x.domain(data.map(function(d) { return d.date; }));
+        // y.domain([0, d3.max(data, function(d) { return d.order_count; })]);
+
+        g.append("g")
+            .attr("class", "axis axis--x")
+            .attr("transform", "translate(0," + height + ")")
+            .call(d3.axisBottom(x))
+          .selectAll("text")
+            .attr("y", 0)
+            .attr("x", 9)
+            .attr("dy", ".35em")
+            .attr("transform", "rotate(90)")
+            .style("text-anchor", "start");
+
+        svg.append("text")                // text label for the x axis
+            .attr("transform", "translate(" + (width/2) + " ," + (height+margin.bottom) + ")")
+            .style("text-anchor", "middle")
+            .text(x_axis_title);
+
+        g.append("g")
+            .attr("class", "axis axis--y")
+            .call(d3.axisLeft(y).ticks(10, "s"));
+
+          svg.append("text")
+            .attr("transform", "rotate(-90)")
+            .attr("y", 0)
+            .attr("x", 0- (height / 2))
+            .attr("dy", "1em")
+            .style("text-anchor", "middle")
+            .text(y_axis_title);
+
+        g.selectAll(".bar")
+          .data(data)
+          .enter().append("rect")
+            .attr("class", "bar")
+            .attr("x", function(d) { return x(x_value_func(d)); })
+            .attr("y", function(d) { return y(y_value_func(d)); })
+            .attr("width", x.bandwidth() )
+            .attr("height", function(d) { return height - y(y_value_func(d)); })
+            .on("mousemove", function(d){
+                tooltip
+                  .style("left", d3.event.pageX - 50 + "px")
+                  .style("top", d3.event.pageY - 70 + "px")
+                  .style("display", "inline-block")
+                  .html( tooltip_template_func(d));
+
+            })
+            .on("mouseout", function(d){ tooltip.style("display", "none");});
+
+        // g.selectAll(".bar")
+        //   .data(data)
+        //   .enter().append("rect")
+        //     .attr("class", "bar")
+        //     .attr("x", function(d) { return x(d.date); })
+        //     .attr("y", function(d) { return y(d.order_count); })
+        //     .attr("width", x.bandwidth())
+        //     .attr("height", function(d) { return height - y(d.order_count); })
+        //     .on("mousemove", function(d){
+        //         tooltip
+        //           .style("left", d3.event.pageX - 50 + "px")
+        //           .style("top", d3.event.pageY - 70 + "px")
+        //           .style("display", "inline-block")
+        //           .html("Date : " + (d.date) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) );
+
+        //     })
+
+  }
+
+
+});
+
+</script>
+
+{% endblock scripts %}

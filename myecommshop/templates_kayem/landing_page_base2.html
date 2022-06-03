@@ -1,0 +1,102 @@
+{% extends "adminlte_base2.html" %}
+
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load flatpages %}
+{% load crispy_forms_tags %}
+
+
+{% block city %}
+{% comment %}
+  
+    <script type="text/javascript">
+
+      function removeError() {
+        $("form :input").each(function() {
+          if ($(this).hasClass('form-fld-error')) {
+            $(this).removeClass('form-fld-error');
+            $(this).siblings('.msg-error').remove();
+          }
+        });
+      }
+
+
+
+    var elPincode = $('#user_pref_pincode');
+    var post_code_form = $('#post_code_form');
+    post_code_form.on('submit', function(e) {
+    e.preventDefault();
+    var login_formEl = $('#post_code_form');
+    var divFirst = login_formEl.find('div:first');
+    var divNotFirst = login_formEl.find('div:eq(1)');
+    
+      $.ajax({
+        type: "POST",
+        url: post_code_form.attr('action'),
+        data: post_code_form.serialize(),
+        success: function(data) {
+          // location.href = data;
+          // alert(data.success)
+          removeError();
+          if (data.success){
+              elPincode.addClass('form-fld-error');
+              // elPincode.removeClass('form-fld-error');
+              element = document.getElementById("msg_id")
+              if (element){
+                element.parentNode.removeChild(element);
+              }
+              // document.getElementById("city_name").value = data.city
+              divFirst.append("<span class='msg-error ml-2' id='msg_id'><span class='color_dark'>"+data.message+"</span></span>");
+          }else{
+            elPincode.addClass('form-fld-error');
+            // elPincode.removeClass('form-fld-error');
+            // alert(true)
+            element = document.getElementById("msg_id")
+            // document.getElementById("city_name").value = data.city
+            if (element){
+              element.parentNode.removeChild(element);
+            }
+           divFirst.append("<span class='msg-error ml-2' id='msg_id'>"+data.message+"</span>");
+          }
+          setTimeout(function() {
+            $('.d-popover-model'). modal('hide');
+            location.reload();
+            // alert($('#check_user_pref_zip').val())
+             if(!$('#check_user_pref_zip').val()){
+                $("#delivery_modal").modal('show');
+            }
+            // $('.d-popover-model').hide();
+            // $('body').removeClass('model-visible');
+          }, 1500);
+        },
+        error: function(xhr, data, error) {
+          removeError();
+          if (!divFirst.find('span').hasClass('msg-error')) {
+            elPincode.addClass('form-fld-error');
+            divFirst.append("<span class='msg-error'><span>Some error occurred</span></span>");
+          }
+          // $('.loader.signin-loader').addClass('d-none');
+        },
+        beforeSend: function() {
+          // $('.loader.signin-loader.d-none').removeClass('d-none');
+        }
+      });
+    
+  });
+     
+    </script>
+{% endcomment %}
+
+{% endblock city %}
+
+
+
+
+
+
+
+
+
+

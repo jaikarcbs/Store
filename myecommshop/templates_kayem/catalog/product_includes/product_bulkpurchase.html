@@ -1,0 +1,31 @@
+<div class="d-spacing-top-base">
+    <div class="d-section d-spacing-medium">
+        <div>
+            <div class="card">
+                <div class="d-box d-text-center">
+                    <div class=" card-header d-box-inner d-padding-small">
+                        <h4>
+                            <span>Want to buy bulk?</span>
+                        </h4>
+                    </div>
+                </div>
+                <div class="d-box d-text-center">
+                    <div class="d-box-inner d-padding-small">
+                        <h5 class="d-spacing-small" style="font-weight: 400;">
+                            <span>
+                                Contact our customer executive
+                            </span>
+                        </h5>
+                        {% if company_profile.phone_3 %}
+                        <span class="font-13" style="margin-bottom: 5px;">
+                            <a href="tel:{{ company_profile.phone_3 }}" style="font-weight: 500;">
+                                {{ company_profile.phone_1 }}
+                            </a>&nbsp;&nbsp;
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

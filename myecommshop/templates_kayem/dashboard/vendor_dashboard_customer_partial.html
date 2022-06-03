@@ -1,0 +1,130 @@
+{% load crispy_forms_tags %}
+{{ajax_error}}
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+
+<br>    
+<form action="." method="post" class="" role="form" id="customer_search_form">{% csrf_token %}
+<div class="row">
+    <div class="col-md-3">
+        {{form.customer_name|as_crispy_field}}
+        {{form.customer_id|as_crispy_field}}
+    </div>
+    <div class="col-md-3">
+        
+        <input type="submit" value="Search" name="submit" class="btn btn_outline_green"/>
+    </div>
+</div>
+</form>
+<br>
+{% if order_list %}
+<div class="col-md-12">
+    <br>
+    <div class="table-responsive">
+        <table id="order_details" class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>{{'status'|capfirst}}</th>
+                    <th>{{'email'|capfirst}}</th>
+                    <th>{{'phone'|capfirst}}</th>
+                    <th>Shipping Address</th>
+                    <th>Billing Address</th>
+                    <th>{{'order total'|capfirst}}</th>
+                    <th>{{'payment method'|capfirst}}</th>
+                    <th>{{'vendor business name'|capfirst}}</th>
+                    <th>{{'comments'|capfirst}}</th>
+                    <th>{{'airway bill no'|capfirst}}</th>
+                    <th>{{'order date'|capfirst}}</th>
+                    <th>{{'vendor state id'|capfirst}}</th>
+                    <th>{{'delivery instructions'|capfirst}}</th>
+                    <th>{{'cash on delivery percent'|capfirst}}</th>
+                    <th>{{'cash on delivery charges'|capfirst}}</th>
+                    <th>{{'shipping charges slab from gms'|capfirst}}</th>
+                    <th>{{'shipping charges slab to gms'|capfirst}}</th>
+                    <th>{{'shipping charges'|capfirst}}</th>
+                    <th>{{'delivery option'|capfirst}}</th>
+                    <th>{{'delivery option title'|capfirst}}</th>
+                    <th>{{'delivery option percent'|capfirst}}</th>
+                    <th>{{'delivery option charges'|capfirst}}</th>
+                    <th>{{'avail credit'|capfirst}}</th>
+                    <th>{{'availed credit amount'|capfirst}}</th>
+                    <th>{{'entry tax percent'|capfirst}}</th>
+                    <th>{{'entry tax'|capfirst}}</th>
+                    <th>{{'entry tax title'|capfirst}}</th>
+                    <th>{{'entry tax amount'|capfirst}}</th>
+                    <th>{{'balance payable by payment method'|capfirst}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in order_list %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin_order_detail' vendor_slug=order.vendor.slug order_id=order.id %}?next={{request.get_full_path|urlencode}}">
+                            <font color="blue"> {{order.id}}</font>
+                        </a>
+                    </td>
+                    <td>{{order.get_status_display}}</td>
+                    <td>{{order.email}}</td>
+                    <td>{{order.phone}}</td>
+                    <td>{{order.shipping_name}}
+                        {{order.shipping_address_1}}
+                        {{order.shipping_address_2}}
+                        {{order.shipping_city}}
+                        {{order.shipping_city_name}}
+                        {{order.shipping_state_name}}
+                        {{order.shipping_state}}
+                        {{order.shipping_country}}
+                        {{order.shipping_zip}}</td>
+                    <td>{{order.billing_name}}
+                        {{order.billing_address_1}}
+                        {{order.billing_address_2}}
+                        {{order.billing_city}}
+                        {{order.billing_city_name}}
+                        {{order.billing_state_name}}
+                        {{order.billing_state}}
+                        {{order.billing_country}}
+                        {{order.billing_zip}}</td>
+                    <td>{{order.order_total}}</td>
+                    <td>{{order.get_payment_method_display}}</td>
+                    <td>{{order.vendor_exact_business_name|default_if_none:order.vendor_title}}</td>
+                    <td>{{order.comments|default:""}}</td>
+                    <td>{{order.airway_bill_no|default:""}}</td>
+                    <td>{{order.order_date}}</td>
+                    <td>{{order.vendor_state_id}}</td>
+                    <td>{{order.delivery_instructions}}</td>
+                    <td>{{order.cash_on_delivery_percent}}</td>
+                    <td>{{order.cash_on_delivery_charges}}</td>
+                    <td>{{order.shipping_charges_slab_from_gms}}</td>
+                    <td>{{order.shipping_charges_slab_to_gms}}</td>
+                    <td>{{order.shipping_charges}}</td>
+                    <td>{{order.delivery_option|default:""}}</td>
+                    <td>{{order.delivery_option_title|default:""}}</td>
+                    <td>{{order.delivery_option_percent}}</td>
+                    <td>{{order.delivery_option_charges}}</td>
+                    <td>{{order.avail_credit}}</td>
+                    <td>{{order.availed_credit_amount}}</td>
+                    <td>{{order.entry_tax_percent}}</td>
+                    <td>{{order.entry_tax|default:""}}</td>
+                    <td>{{order.entry_tax_title|default:""}}</td>
+                    <td>{{order.entry_tax_amount}}</td>
+                    <td>{{order.balance_payable_by_payment_method}}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}

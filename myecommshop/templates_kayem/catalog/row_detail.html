@@ -1,0 +1,97 @@
+{% extends "landing_page_base2.html" %}
+{% block content_body %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+ <!--            <a href="{% url 'new_home' %}"><font color="blue">Home</font> </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> <font color="blue">Page Configs</font> </a>  <i class="fa fa-chevron-right"></i> 
+            <a href="{{page_name_url}}"><font color="blue">{{page_name}}</font></a> <i class="fa fa-chevron-right"></i>
+            {% comment %}
+                
+            <a href="{% url 'row_list' page_type_slug=page_type_slug page_id=page_id%}"><font color="blue">{{page_name}} rows list</font></a> <i class="fa fa-chevron-right"></i>
+            {% endcomment %}
+             <span> {{page_name}} Row Detail</span>
+             
+
+                
+            {% comment %}
+            <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
+
+            <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'row_list' %}"> Row List </a> <i class="fa fa-chevron-right"></i><span> Detail </span>
+            {% endcomment %}  -->
+
+
+
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: -1.5%;">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+        <a class="breadcrumb-item" href="{{page_name_url}}"><span>{{page_name}}</span></a>
+        <span class="breadcrumb-item active">{{page_name}} Row Detail</span>
+    </nav>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <br>
+            <div class="text-right">
+                <input class="btn btn_green" type="button" value="Add Row Chunk" onclick="location.href='{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=page_id row_id=object.id%}'" />
+
+                {% comment %}
+                 <a class="btn btn-primary" href="{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=page_id row_id=object.id%}">
+                  Add Row Chunk</a>
+                <a class="btn btn-primary" href="{% url 'create_row' instance_id=object.id %}"><i class="fa fa-edit">&nbsp; Update </i></a>
+                {% endcomment %}
+            </div>
+        </div>
+        <div class="col-md-3"><strong>Sequence Number :</strong>
+            {{object.seq_no|default_if_none:""}}</div>
+        <div class="col-md-12">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-5">
+                    <thead>
+                        <th>page Chunk</th>
+                        <th>Sequence Number</th>
+                        <th>Columns</th>
+                        <th>Height</th>
+                        <th>Mobile View Height</th>
+                        <th>Action</th>
+                    </thead>
+                    <tbody>
+                        {% for chunk_item in row_chunks %}
+                       
+                        <tr>
+                                {% if  chunk_item.page_chunk %}
+                                    
+                            <td><a href="{% url 'detail_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=chunk_item.page_chunk.id%}?row_id={{object.id}}&row_chunk_id={{chunk_item.id}}">
+                                    <font color="blue">{{chunk_item.page_chunk.title}}</font>
+                                </a></td>
+                                {% else %}
+                                 <td>
+                                    <input class="btn btn_green" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=page_id%}?row_id={{object.id}}&row_chunk_id={{chunk_item.id}}'" />
+                                    {% comment %}
+                                        
+                                    <a class="btn btn-primary" href="{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=page_id%}?row_id={{object.id}}&row_chunk_id={{chunk_item.id}}">Create Page Chunk
+                                    {% endcomment %}
+                                    </td>
+
+                                {% endif %}
+                           
+                            <td>{{chunk_item.seq_no}}</td>
+                            <td>{{chunk_item.cols|default_if_none:""}}</td>
+                            <td>{{chunk_item.height|default_if_none:""}}</td>
+                            <td>{{chunk_item.mobile_view_height|default_if_none:""}}</td>
+                            <td><a href="{% url 'update_row_chunks' page_type_slug=page_type_slug page_id=page_id  row_id=object.id pk=chunk_item.id%}">
+                                    <font color="blue">Update</font>
+                                </a> | <a href="{% url 'delete_row_chunks' page_type_slug=page_type_slug page_id=page_id  row_id=object.id pk=chunk_item.id%}">
+                                    <font color="blue">Delete</font>
+                                </a></td>
+                            
+                        </tr>
+                        
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}

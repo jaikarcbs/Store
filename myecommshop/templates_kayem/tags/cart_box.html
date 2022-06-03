@@ -1,0 +1,9 @@
+{% load static %}
+
+<a href="{% url 'show_cart' %}" class="no_decor " >
+<img src="{% static '/dist/images/bag.svg' %}">
+<span class="badge badge_cart" id="cartCount">{{ cart_item_count }}</span>
+</a>
+
+
+   

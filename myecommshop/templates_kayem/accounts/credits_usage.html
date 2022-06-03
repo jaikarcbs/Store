@@ -1,0 +1,85 @@
+
+{% extends "landing_page_base2.html" %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+        {% category_list3 request %}
+{% endcomment %}
+{% endblock menu %}
+
+{% block inline_css_style %}
+
+{% endblock inline_css_style %}
+
+{% block content_body %}
+    <section class="application">
+        <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+            <div class="d-row">
+                {% comment %}
+                <div class="d-spa6 col-xs-12 breadcrumb-col">
+                    <a href="{% url 'your_account' %}">Your Account </a>
+                    <i class="fa fa-chevron-right"></i>
+                    <span>Credit Usage</span>
+                </div>
+                {% endcomment %}
+            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+            <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+            <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+            <span class="breadcrumb-item" style="color: #808080;">Credit Usage</span>
+            </nav>
+
+            </div>
+        </div>
+        <div class="container-fluid d-spacing-medium">
+            <div class="d-row">
+                <div class="d-span12">
+                    <div class="panel panel-default credit-usage-section">
+                        <div class="panel-body">
+                            <div class=" content-col " id="credit_usage">
+                                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 wishlist-heading-col heading-col">
+                                    <h4>Credit Usage</h4>
+                                </div>
+                                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 total-credit-col">
+                                    <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12 total-col">
+                                        <i class="fa fa-inr rupee-icon"></i>
+                                        <h4>Total Credit</h4>
+                                        <p>{{ total_credit|currency }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                                    <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12 total-col used">
+                                        <i class="fa fa-inr rupee-icon"></i>
+                                        <h4>Used Credit</h4>
+                                        <p>{{ credit_used|currency }}</p>
+                                    </div>
+                                    <div class="col-lg-1 col-md-1 hidden-sm hidden-xs"></div>
+                                    <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12 total-col available">
+                                        <i class="fa fa-inr rupee-icon"></i>
+                                        <h4>Available Credit</h4>
+                                        <p>{{ credit_available|currency }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock content_body %}
+
+{% block support %}
+{% endblock support %}
+
+{% block scripts %}
+    {{ block.super }}
+{% endblock scripts %}

@@ -1,0 +1,52 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid mt-3 " >
+   
+            <h5>Franchisee Dashboard - Catalog Setup</h5>
+            
+
+<br>
+
+{% include "messages.html" %}
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+           <div class="container mb-4">
+            {% crispy form %}
+           
+<input type="submit"value="Save" class="btn btn_green">&nbsp;&nbsp;
+<a href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug   %}" class="btn btn-secondary" style="width:97px;">Cancel</a>
+</div>
+</form>
+
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+
+
+{% endblock scripts %}
+               

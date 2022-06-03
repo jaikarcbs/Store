@@ -1,0 +1,135 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+
+{% block content_body %}
+<div class="container mt-4">
+    <form action="" method="post" id="form_wrapper">
+        {% csrf_token %}
+        <div class="row">
+                {% if form.vendor_name %}
+                <div class="col-md-6">
+                    {{form.vendor_name|as_crispy_field}}
+                    {{form.vendor_id.as_hidden}}
+                </div>
+                {% endif %}
+                {% if form.brand_name %}
+                <div class="col-md-6">
+                    {{form.brand_name|as_crispy_field}}
+                    {{form.brand_id.as_hidden}}
+                </div>
+                {% endif %}
+                {% if form.category_name %}
+                <div class="col-md-6">
+                    {{form.category_name|as_crispy_field}}
+                    {{form.category_id.as_hidden}}
+                </div>
+                {% endif %}
+        </div>
+            {% comment %}
+                
+               {% crispy form %}
+            {% endcomment %}
+           
+      
+        <div class="col-md-12 mb-4">
+         
+            <div class="text-center">
+                 
+                
+                <input type="submit" value="Save" class="btn btn_green action" />
+            <input class="btn btn-secondary" type="button" value="Cancel" onclick="window.history.go(-1);"/>
+                 
+            </div>
+        </div>
+    </form>
+</div>
+<br>
+<br>
+{% endblock content_body%}
+
+{% block scripts %}
+
+{{block.super}}
+
+    
+<script type="text/javascript">
+$(function() {
+
+    $('#form_wrapper').on('keyup', "#id_vendor_name", function() {
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'ajax_vendor_autocomplete' %}",
+            data: {
+                'search': value,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("#id_vendor_name").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        $("#id_vendor_name").val(ui.item.label); // display the selected text
+                        $("#id_vendor_id").val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+                
+            }
+        });
+    });
+    
+    $('#form_wrapper').on('keyup', "#id_brand_name", function() {
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'ajax_brand_autocomplete' %}",
+            data: {
+                'search': value,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("#id_brand_name").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        $("#id_brand_name").val(ui.item.label); // display the selected text
+                        $("#id_brand_id").val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+               
+            }
+        });
+    });
+
+     $('#form_wrapper').on('keyup', "#id_category_name", function() {
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'ajax_categ_autocomplete' %}",
+            data: {
+                'search': value,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("#id_category_name").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        $("#id_category_name").val(ui.item.label); // display the selected text
+                        $("#id_category_id").val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+              
+            }
+        });
+    });
+});
+    
+</script> 
+{% endblock scripts %}

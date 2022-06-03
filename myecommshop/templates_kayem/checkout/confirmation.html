@@ -1,0 +1,319 @@
+{% extends "landing_page_base2.html" %}
+
+{% load i18n %}
+{% load catalog_filters %}
+{% load mathfilters %}
+{% load checkout_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+
+  {% cache 86400 site_wide_menu %}
+
+
+  {% endcache %}
+  {% category_list3 request   %}
+{% endcomment %}
+
+{% endblock menu %}
+
+{% block head %}
+  {{ wizard.form.media }}
+{% endblock %}
+
+{% block content_body %}
+{% comment %}
+
+  <div class="container">
+
+      <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+          <a  href="{% url 'show_cart' %}" class="btn btn-default">Compare Cart from other locations</a>
+        </div>
+      </div>
+  </div>
+  <br/>
+{% endcomment %}
+
+  <p>Step {{ wizard.steps.step1 }} of {{ wizard.steps.count }}</p>
+  <div class="container">
+      <div class="row bs-wizard" style="border-bottom:0;">
+
+          <div class="col-xs-3 bs-wizard-step complete">
+            <div class="text-center bs-wizard-stepnum">Step 1</div>
+            <div class="progress"><div class="progress-bar"></div></div>
+            <a href="#" class="bs-wizard-dot"></a>
+            <div class="bs-wizard-info text-center">Addresses</div>
+          </div>
+
+          <div class="col-xs-3 bs-wizard-step complete"><!-- complete -->
+            <div class="text-center bs-wizard-stepnum">Step 2</div>
+            <div class="progress"><div class="progress-bar"></div></div>
+            <a href="#" class="bs-wizard-dot"></a>
+            <div class="bs-wizard-info text-center">Shipping charges</div>
+          </div>
+
+          <div class="col-xs-3 bs-wizard-step complete"><!-- complete -->
+            <div class="text-center bs-wizard-stepnum">Step 3</div>
+            <div class="progress"><div class="progress-bar"></div></div>
+            <a href="#" class="bs-wizard-dot"></a>
+            <div class="bs-wizard-info text-center">Payment method</div>
+          </div>
+
+          <div class="col-xs-3 bs-wizard-step active"><!-- active -->
+            <div class="text-center bs-wizard-stepnum">Step 4</div>
+            <div class="progress"><div class="progress-bar"></div></div>
+            <a href="#" class="bs-wizard-dot"></a>
+            <div class="bs-wizard-info text-center">Confirmation</div>
+          </div>
+      </div>
+
+  	</div>
+  </div>
+
+  <div class="container">
+
+    <form action="" role="form" class="" method="post">{% csrf_token %}
+
+      <fieldset >
+        <legend>Confirmation</legend>
+        <br>
+        <br>
+      </fieldset>
+
+    {% comment %}
+
+    <div class="table-responsive">
+    <table>
+    {% endcomment %}
+      {{ wizard.management_form }}
+      {% if wizard.form.forms %}
+          {{ wizard.form.management_form }}
+          {% for form in wizard.form.forms %}
+              {{ form }}
+          {% endfor %}
+      {% else %}
+      {% comment %}
+
+          {{ wizard.form }}
+      {% endcomment %}
+      {% endif %}
+
+
+    <div class="row">
+      <div class="col-md-3">
+        <strong>Contact Info:</strong> <br>
+              {{address_dict.email}}<br/>
+              {{address_dict.phone}}<br/> </div>
+      <div class="col-md-3">
+        <strong>Shipping Address:</strong> <br>
+              {{address_dict.shipping_name}}<br/>
+              {{address_dict.shipping_address_1}}<br/>
+              {{address_dict.shipping_address_2}}<br/>
+              {{address_dict.shipping_city_name}}<br/>
+              {{address_dict.shipping_state}}<br/>
+              {{address_dict.shipping_country}}<br/>
+              {{address_dict.shipping_zip}}<br/>
+              <strong>Phone No:</strong>{{address_dict.shipping_phone_no}}<br/>
+      </div>
+      <div class="col-md-3">
+        <strong>Billing Address:</strong> <br>
+              {{address_dict.billing_name}}<br/>
+              {{address_dict.billing_address_1}}<br/>
+              {{address_dict.billing_address_2}}<br/>
+              {{address_dict.billing_city_name}}<br/>
+              {{address_dict.billing_state}}<br/>
+              {{address_dict.billing_country}}<br/>
+              {{address_dict.billing_zip}}<br/>
+              <strong>Phone No:</strong>{{address_dict.billing_phone_no}}<br/>
+      </div>
+      <div class="col-md-3">
+        <strong>Payment Method:</strong>
+          {% if  paytype_dict.payment_method %}
+
+            {{paytype_dict.payment_method}}
+          {% else %}
+            None
+
+          {% endif %}
+          <br/>
+
+        {% if paytype_dict.avail_credit %}
+          <strong> Availed credit: </strong>
+            {{paytype_dict.avail_credit}} <br>
+
+        {% endif %}
+         {% if paytype_dict.redeem_reward_points %}
+          <strong> Redeemed Reward Points({{comp_name|default:"Wayanad Organics"}} Cash): </strong>
+            {{paytype_dict.redeem_reward_points}} <br>
+
+        {% endif %}
+
+      </div>
+
+    </div>
+
+    {% if shipping_charges_dict.delivery_instructions %}
+
+    <div class="row">
+      <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+        <strong>Delivery Instructions</strong>
+        <p>{{shipping_charges_dict.delivery_instructions}}</p>
+      </div>
+    </div>
+    {% endif %}
+    <br>
+
+      {% for cart in carts.vendor_carts  %}
+      <p> The below products are sold by seller - {{cart.vendor.title}}</p>
+      <div class="table-responsive">
+        <table id="receipt" class="table table-striped">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col" class="text-right">Quantity</th>
+              <th class="text-right" scope="col">Price exclusive tax</th>
+              <th class="text-right" scope="col">Discount Percent</th>
+              <th class="text-right" scope="col">Discounted Price</th>
+              <th class="text-right" scope="col">Tax Percent</th>
+              <th class="text-right" scope="col">Price</th>
+              <th class="text-right" scope="col">Weight(in grams)</th>
+
+              <th class="text-right"> Tax amount</th>
+              <th class="text-right" scope="col">Total weight(in grams)</th>
+
+              <th class="text-right" scope="col">Total</th>
+            </tr>
+          </thead>
+          <tfoot>
+
+            <tr>
+              <td colspan="10" class="text-right" style="height:30px;">
+                Shipping Charges:
+              </td>
+              <td  class="text-right" style="height:30px;">
+                 {{ cart.shipping_charges|currency }}
+              </td>
+
+              {% if cart.entry_tax %}
+
+            <tr>
+              <td colspan="10" class="text-right" style="height:30px;">
+                Entry Tax:
+              </td>
+              <td  class="text-right" style="height:30px;">
+                 {{ cart.entry_tax_amount|currency }}
+              </td>
+
+            </tr>
+              {% endif %}
+
+          {% if paytype_dict.payment_method == "cod" %}
+
+            <tr>
+
+              <td colspan="10" class="text-right" style="height:30px;">
+                Cash on Delivery Charges:
+              </td>
+              <td  class="text-right" style="height:30px;">
+                 {{ cart.cash_on_delivery_charges|currency }}
+              </td>
+            </tr>
+            {% endif %}
+            <tr>
+              <td colspan="10" class="text-right" style="height:30px;">
+                Order Total:
+              </td>
+              <td  class="text-right" style="height:30px;">
+
+                  {{cart.grand_total|currency}}
+              </td>
+
+            </tr>
+
+            {% if cart.can_avail_credit %}
+            <tr>
+
+              <td colspan="10" class="text-right">
+                Availed credit amount:
+              </td>
+              <td class="text-right">
+                {{cart.availed_credit_amount|currency }}
+              </td>
+            </tr>
+            {% if cart.can_redeem_reward_points %}
+            <tr>
+
+              <td colspan="10" class="text-right">
+                Redeemed reward points({{comp_name|default:"Wayanad Organics"}} Cash):
+              </td>
+              <td class="text-right">
+                {{cart.redeemed_reward_points|currency }}
+              </td>
+            </tr>
+            <tr>
+
+              <td colspan="10" class="text-right">
+                Balance Payable amount by payment method:
+              </td>
+              <td class="text-right">
+                {{cart.balance_payable_by_payment_method|currency}}
+
+              </td>
+            </tr>
+            {% endif %}
+          </tfoot>
+          <tbody>
+            {% for item in cart.cart_items %}
+            <tr>
+              <td>
+
+                <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
+                  {{ item.vendor_product.product.title }}
+                </a>
+              </td>
+              <td class="text-right">{{ item.quantity }}</td>
+              <td class="text-right">{{ item.get_price_excl_tax|currency }}</td>
+              <td class="text-right">{{ item.get_discount_percent }}</td>
+              <td class="text-right">{{ item.get_discounted_price|currency }}</td>
+              <td class="text-right">{{ item.get_tax_percent }}</td>
+              <td class="text-right">{{ item.get_price }}</td>
+
+              <td class="text-right">{{ item.get_weight_in_grams }}</td>
+
+              <td class="text-right">{{ item.get_tax_amount|currency }}</td>
+              <td class="text-right">{{ item.get_total_weight_in_grams }}</td>
+
+              <td class="text-right">{{ item.get_item_total|currency }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+
+        </table>
+      </div>
+      {% endfor %}
+        <div class="pull-right lead">
+        <h4>
+
+        Grand Total - {{carts.total}}
+        </h4>
+        </div>
+      {% comment %}
+
+    </table>
+    </div>
+      {% endcomment %}
+
+
+    {% crispy wizard.form %}
+
+    {% if wizard.steps.prev %}
+      <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.first }}">{% trans "first step" %}</button>
+      <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.prev }}">{% trans "prev step" %}</button>
+    {% endif %}
+
+    </form>
+  </div>
+{% endblock %}

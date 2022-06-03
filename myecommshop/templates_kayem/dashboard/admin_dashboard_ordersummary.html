@@ -1,0 +1,197 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+.bar {
+    fill: steelblue;
+}
+
+.bar:hover {
+    fill: brown;
+}
+
+.axis--x path {
+    display: none;
+}
+
+.toolTip {
+    position: absolute;
+    display: none;
+    min-width: 80px;
+    height: auto;
+    background: none repeat scroll 0 0 #ffffff;
+    border: 1px solid #6F257F;
+    padding: 14px;
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+ <style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+
+<script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
+<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
+<div class="container-fluid mt-5 mb-5" >
+    <div class="row">
+        <div class="col-md-9">
+            <form action="." method="post">
+                {% csrf_token %}
+                        {{ form.brand_list.errors }}
+                        <div class="row">
+                            
+                    <div class="ml-3 mt-3">
+                        {{ form.brand_list|as_crispy_field }}
+
+                    </div>
+                    <div class="ml-2 mt-5">
+                        <input type="submit" value="Apply Filter" class="btn btn_green  btn-block ">
+                        
+                    </div>
+                        </div>
+
+
+                        
+                </form>
+        </div>
+    </div>
+    <div id="accordion_13" class="mt-5">
+        <div class="card admin_dash_card">
+            <div class="card-header">
+              <a class="collapsed card-link" data-toggle="collapse" href="#collapse_vendprod_stock"><i class="fa fa-angle-down font_size_18 pull-right"></i><strong>ORDER SUMMARY</strong>
+              </a>
+            </div>
+            <div id="collapse_vendprod_stock" class="collapse checkout_collapse show" data-parent="#accordion_13">
+              <div class="table-responsive card-body font_12">
+                <div class="table-responsive">
+                    <table id="courier_list" class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Location/Franchisee</th>
+                                <!--<th>Brand Name</th>
+                                <th>Order Date</th> -->
+                                <th>Product Count</th>
+                                <th>Available</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for orderdata in orderdata_list  %}
+                                 <tr>
+                                      <td>{{orderdata.product_name}}</td>
+                                      <td style="width: 200px">{{orderdata.vendor_name}}</td>
+                                      
+                                      <!--<td>{{orderdata.brand_name}}</td>-->
+                                      <td style="width: 200px">{{orderdata.items_required}}</td>  
+                                      <td class="qty-input" style="width: 200px"><input id="{{orderdata.product_id}}" type="number" name="avail_qty" class="form-control avail_qty" value="1"></td>
+                                </tr>
+                            {% endfor %}
+
+
+                            
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-right">
+                    <input id="total_submit" type="submit" value="save" name="update" class="btn btn_green active">
+                </div>
+              </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}
+{% block scripts %}
+{{ block.super }}
+<!-- <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script> -->
+<script type="text/javascript">
+$(document).ready(function() {
+    $('#courier_list').DataTable();
+});
+</script>
+
+<script type="text/javascript">
+$('#total_submit').on('click', function(){
+    var dict = []; // create an empty array
+    document.querySelectorAll('.avail_qty').forEach(function(node) {
+        // Do whatever you want with the node object.
+        dict.push({
+            key:   node.id,
+            value: node.value
+        });
+    });
+    console.log(dict)
+    
+    // console.log(data)
+    $.ajax({
+            // enctype: 'multipart/form-data',
+            // processData: false,
+            url: '{% url "order_summ_service" %}',
+            type: 'POST',
+            // dataType: 'json',
+            data: {
+                "data":JSON.stringify(dict)
+            },
+            // async: true,
+            // cache: false,
+            // processData: false,
+            // contentType: false,
+            success: function(data) {
+                if (data.form_is_valid) {
+                    alert("success")
+                    // console.log('Form Returned'); 
+                    // $('#form_wrapper').html(results);
+                    // $('.datetimepicker').datetimepicker()
+                } 
+                else {
+                    alert("error")
+                    // console.log("datassssssssssssss",+data)
+                    // $('#form_wrapper').html(data)
+                    // $('.datetimepicker').datetimepicker()
+
+                }
+            },
+        });
+
+    });
+
+
+</script>
+{% endblock scripts %}

@@ -1,0 +1,214 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load static %}
+{% load cache %}
+
+
+{% block inline_css_style %}
+.flex-container {
+  /* We first create a flex layout context */
+  display: flex;
+
+  /* Then we define the flow direction
+     and if we allow the items to wrap
+   * Remember this is the same as:
+   * flex-direction: row;
+   * flex-wrap: wrap;
+   */
+  flex-flow: row wrap;
+
+  /* Then we define how is distributed the remaining space */
+  justify-content: flex-start;
+}
+
+.flex-container img {
+    width: 160px;
+    height:60px;
+}
+.flex-container p {
+    width: 150px;
+}
+
+.flex-container > div {
+    padding:.5rem;
+    margin: 1rem;
+}
+
+
+#shop_by_vendor_filter {
+
+    margin:0;
+
+    padding-bottom:1rem;
+}
+.autoplay-1 div {
+    background-size: cover; 
+    background-repeat: no-repeat;
+}
+{% endblock inline_css_style %}
+
+
+
+{{ajax_error}}
+{% block menu %}
+{% comment %}
+    
+{% cache 86400 site_wide_menu %}
+{% endcache %}
+{% category_list3 request %}
+{% endcomment %}
+{% endblock menu %}
+{% block content_body %}
+<div class="container-fluid">
+    {% if shop_by_vendor.page_chunk.items %}
+    <div class="row row homepage-redesign d-xl-block d-sm-none d-md-none d-lg-none">
+        <div class="col-md-12 autoplay-1">
+            {% for pay_chunk_i in shop_by_vendor.page_chunk.items %}
+                {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
+                    {% if shop_by_vendor.page_chunk.vendor__slug  %}
+                        <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=shop_by_vendor.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
+                    {% else %}
+                        <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
+                    {% endif %}
+                    <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.height}}px;"></div>
+                </a>
+                {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
+                      <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
+                             <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.height}}px;">
+                             </div> 
+                          </a>
+                {% elif pay_chunk_i.banner_type == 'link_to_product' %}
+                    <a tabindex="-1" href="{% url  'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{pay_chunk_i.vendor_product.vendor.slug }}">
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.height}}px;"></div>
+                        </a>
+                {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
+                    <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.height}}px;"></div>
+                        </a>
+                {% else %}
+
+                    {% if shop_by_vendor.page_chunk.vendor__slug  %}
+                        <a tabindex="-1" href="{% url 'browse_vendor_category_catalog_land' vendor_slug=shop_by_vendor.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
+                    {% else %}
+                        <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
+                    {% endif %}
+
+                    <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.height}}px;"></div>
+                    </a>
+
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    <div class="row row homepage-redesign d-sm-block d-xl-none">
+        <div class="col-md-12 autoplay-1">
+            {% for pay_chunk_i in shop_by_vendor.page_chunk.items %}
+                {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
+                    {% if shop_by_vendor.page_chunk.vendor__slug  %}
+                        <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=shop_by_vendor.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
+                    {% else %}
+                        <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
+                    {% endif %}
+                    <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.mobile_view_height}}px;"></div>
+                </a>
+                {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
+                      <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
+                             <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.height}}px;">
+                             </div> 
+                          </a>
+                {% elif pay_chunk_i.banner_type == 'link_to_product' %}
+                <a tabindex="-1" href="{% url  'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{pay_chunk_i.vendor_product.vendor.slug }}">
+                    <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.mobile_view_height}}px;"></div>
+                    </a>
+                {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
+                    <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.height}}px;"></div>
+                    </a>
+                {% else %}
+                    {% if shop_by_vendor.page_chunk.vendor__slug  %}
+                        <a tabindex="-1" href="{% url 'browse_vendor_category_catalog_land' vendor_slug=shop_by_vendor.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
+                    {% else %}
+                        <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
+                    {% endif %}
+
+                    <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_vendor.mobile_view_height}}px;"></div>
+                    </a>
+
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+        <div  id="shop_by_vendor_div">
+            {% include "catalog/includes/shop_by_vendor.html" %}
+        </div>
+</div>
+{% endblock content_body%}
+{% block scripts %}
+{{block.super}}
+<script src="http://malsup.github.com/jquery.form.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.5/dist/loadingoverlay.min.js"></script>
+<script type="text/javascript">
+$(function() {
+    function reinit_form() {
+        city = $('#id_city_id').val();
+        console.log(city)
+
+        $.ajax({
+            dataType: 'html',
+            url: '',
+            method: 'GET',
+            data: {
+                // 'state': state,
+                'city': city,
+            },
+            // data: $('#myForm').serialize()
+        }).done(function(response) {
+            // Do something with the response
+            $('#shop_by_vendor_div').html(response);
+
+        }).fail(function(xhr, err) {
+            // Whoops; show an error.
+            console.log(err);
+        });
+    }
+
+
+    $('#shop_by_vendor_div').on('keyup', "#id_city", function() {
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'ajax_city_autocomplete' %}",
+            data: {
+                'search': value,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("#id_city").autocomplete({
+                    source: result_list,
+                    minLength: 2,
+                    select: function(event, ui) {
+                        try {
+                            $("#id_city_id").val(ui.item.id); // save selected id to hidden input
+                            $("#id_city").val(ui.item.label); // display the selected text
+                            reinit_form();
+                            // pageChunkForm.change()
+                        } catch (err) {
+                            alert(err)
+
+                        }
+                    },
+
+                });
+
+            }
+        });
+    });
+
+});
+
+</script>
+{% endblock scripts %}

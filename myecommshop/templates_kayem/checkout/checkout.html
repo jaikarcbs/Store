@@ -1,0 +1,120 @@
+{% extends "landing_page_base2.html" %}
+
+{% load checkout_tags %}
+
+{% block content_body %}
+
+	{% if not request.user.is_authenticated %}
+
+		<div >
+			<a href="{% url 'login' %}?next={{ request.path }}">
+				Have an account?<br />Sign in now!
+			</a>
+		</div>
+	{% endif %}
+
+	<h4>Checkout</h4>
+
+	{% if error_message %}
+	
+		<ul class="errorlist">
+			<li>{{ error_message }}</li>
+		</ul>
+	
+	{% endif %}
+
+{% if form.errors %}
+	<!-- Error messaging -->
+	<div id="errors">
+		<div class="inner">
+			<p>There were some errors in the information you entered. Please correct the following:</p>
+			{{ form.non_field_errors }}
+			<ul>
+				{% for field in form %}
+					{% if field.errors %}<li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %}
+				{% endfor %}
+			</ul>
+		</div>
+	</div>
+	<!-- /Error messaging -->
+{% endif %}	
+	<form action="." method="post" class="form-horizontal" role="form">
+	
+		{% csrf_token %}
+	
+		<fieldset >
+			<legend>Contact Info</legend>
+			
+				{% form_table_row form.email %}
+				{% form_table_row form.phone %}
+			
+		</fieldset>
+	
+		<fieldset >
+			<legend>Shipping Infoz</legend>
+			
+				{% form_table_row form.shipping_name %}
+				{% form_table_row form.shipping_address_1 %}
+				{% form_table_row form.shipping_address_2 %}
+				{% form_table_row form.shipping_city %}
+				{% form_table_row form.shipping_state %}
+				{% form_table_row form.shipping_zip %}
+				{% form_table_row form.shipping_country %}
+			
+		</fieldset>
+	
+		<fieldset >
+			<legend>Billing Infoz</legend>
+			
+				{% form_table_row form.billing_name %}
+				{% form_table_row form.billing_address_1 %}
+				{% form_table_row form.billing_address_2 %}
+				{% form_table_row form.billing_city %}
+				{% form_table_row form.billing_state %}
+				{% form_table_row form.billing_zip %}
+				{% form_table_row form.billing_country %}
+			
+		</fieldset>
+
+{% comment %}
+			
+		<fieldset >
+			<legend>Credit Card Info</legend>
+			
+				{% form_table_row form.credit_card_number %}
+				{% form_table_row form.credit_card_type %}
+				{% form_table_row form.credit_card_expire_month %}
+				{% form_table_row form.credit_card_expire_year %}
+				{% form_table_row form.credit_card_cvv %}
+			
+		</fieldset>
+		<fieldset >
+			<legend>Shipping Charges</legend>
+			
+				
+			
+		</fieldset>
+{% endcomment %}
+
+		<fieldset >
+			<legend>Payment Method</legend>
+			
+				{{ form.payment_method  }}
+			
+		</fieldset>
+
+{% comment %}
+	
+		<fieldset >
+			<legend>Confirm Order</legend>
+			
+				
+			
+		</fieldset>
+
+{% endcomment %}
+
+		<input type="submit" value="Place Order" class="btn btn-lg btn-primary" />
+
+	</form>
+{% endblock %}

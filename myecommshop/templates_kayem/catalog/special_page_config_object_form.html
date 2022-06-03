@@ -1,0 +1,26 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container mt-4">
+    <form action="" method="post" id="myForm">
+        {% csrf_token %}
+        <div class="row">
+        <div class="col-md-3">
+            {{form.height|as_crispy_field}}
+        </div>
+        <div class="col-md-3">
+            {{form.mobile_view_height|as_crispy_field}}
+        </div>
+        </div>
+        <div class="col-md-12 mb-4">
+           
+            <div class="text-center">
+                <input type="submit" value="Save" class="btn btn_green" />
+                <input class="btn btn-secondary" type="button" value="Cancel" onclick="window.history.go(-1);" />
+            </div>
+        </div>
+    </form>
+</div>
+<br>
+<br>
+{% endblock content_body%}

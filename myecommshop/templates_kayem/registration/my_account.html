@@ -1,0 +1,641 @@
+{% extends "landing_page_base2.html" %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load cache %}
+{% block inline_css_style %}
+body { position: relative; }
+.affix-top { position: relative; }
+.affix { top: 105px; }
+.affix-bottom { position: absolute; }
+    <style type="text/css">
+
+        body .order-box {
+            max-width: 800px;
+            margin: auto;
+            padding: 30px;
+            font-size: 10pt;
+            font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif !important;
+            color: #555;
+        }
+
+        .order-box table {
+            *border-collapse: collapse; /* IE7 and lower */
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        .order-box table tr, .order-box table td, .order-box table th {
+            padding: 5px !important;
+            text-align: left !important;
+            vertical-align: top !important;
+        }
+
+        .order-box a {
+            text-decoration: none;
+            color: #555;
+        }
+
+        .order-box table {
+            width: 100%;
+            line-height: inherit;
+            text-align: left;
+        }
+
+        .order-box table td {
+            padding: 2px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        .order-box table td h1, .order-box table td h2, .order-box table td h3,
+        .order-box table td h4, .order-box table td h5, .order-box table td h6,
+        .order-box table td p {
+            margin-top: 5px !important;
+            margin-bottom: 5px !important;
+        }
+
+        .order-box table td p.company-name {
+            font-size: 9px;
+        }
+
+        .order-box .divider {
+            border-top: 0.5px solid #555;
+            border-collapse: collapse;
+        }
+
+        .order-box .round-border td:first-child {
+            border-radius: 6px 0 0 0;
+        }
+
+        .order-box .round-border td:last-child {
+            border-radius: 0 6px 0 0;
+        }
+
+        .order-box .round-border td:only-child {
+            border-radius: 6px 6px 0 0;
+        }
+
+        .order-box .round-border, .order-box .order-details-head-row {
+            border: 1px solid #555;
+            border-radius: 4px !important;
+            -moz-border-radius: 4px;
+            -webkit-border-radius: 4px;
+            border-collapse: collapse;
+        }
+
+        .order-box table tr.top table td {
+            padding-bottom: 20px;
+        }
+
+        .order-box table tr.top table td.title {
+            font-size: 45px;
+            line-height: 45px;
+            color: #333;
+        }
+
+        .order-box table tr.information table td {
+            padding-bottom: 40px;
+        }
+
+        .order-box table tr.heading td {
+            background: #eee;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+        }
+
+        .order-box table tr.details td {
+            padding-bottom: 20px;
+        }
+
+        .order-box table tr.item td {
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-box table tr.item.last td {
+            border-bottom: none;
+        }
+
+        .order-box table tr.total td:nth-child(2) {
+            border-top: 2px solid #eee;
+            font-weight: bold;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .order-box table tr.top table td {
+                width: 100%;
+                display: block;
+                text-align: center;
+            }
+        }
+    </style>
+{% endblock inline_css_style %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+
+
+    {% endcache %}
+    {% category_list3 request   %}
+{% endcomment %}
+
+{% endblock menu %}
+{% block body_attributes %}
+data-spy="scroll" data-target="#myScrollspy"
+{% endblock body_attributes %}
+{% block content_body %}
+<!-- breadcrumb start -->
+<section class="breadcrumb-section">
+    <div class="container breadcrumb-container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>My Account</span>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- breadcrumb end -->
+<section class="application">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-2 col-sm-2 hidden-xs hidden-sm" id="myScrollspy">
+                <ul class="nav nav-tabs nav-stacked" data-spy="affix" id="myaccount_nav">
+                    <li class="active"><a href="#order_history_div" aria-controls="order_history_div">Order History</a></li>
+                    <li><a href="#invoice" aria-controls="invoice">Invoice</a></li>
+                    <li><a href="#order_return" aria-controls="order_return">Order Returns</a></li>
+                    <li><a href="#wishlist" aria-controls="wishlist">Wishlist</a></li>
+                    <li><a href="#queries" aria-controls="queries">Customer Queries</a></li>
+                    <li><a href="#credit_usage" aria-controls="credit_usage">Credit Usage</a></li>
+                    <li><a href="#account_settings" aria-controls="account_settings">Account Settings</a></li>
+                </ul>
+            </div>
+            <div class="col-xs-12 col-sm-12 col-md-10 col-lg-10 ">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="table-responsive active content-col" id="order_history_div">
+                            <h4>Order History </h4>
+                            <table class="table " id="myacct_order_history">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align: center;">
+                                            Order No.
+                                        </th>
+                                        <th class="hidden-xs">
+                                            Email
+                                        </th>
+                                        <th class="hidden-xs">
+                                            Shipping Address
+                                        </th>
+                                        <th>
+                                            Date
+                                        </th>
+                                        <th class="hidden-xs">
+                                            Seller
+                                        </th>
+                                        <th class="hidden-xs"> Payment Method </th>
+                                        <th> Status </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders_qs %}
+                                    <tr>
+                                        <td>
+                                        {% comment %}
+
+                                        <a href="{{ order.get_absolute_url }}"> Order #{{order.id}} </a>
+                                        {% endcomment %}
+
+                                         <button type="button" class="btn red-btn pull-right hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" >no. {{order.id}}</button>
+
+                                         <button type="button" class="btn btn-info btn-sm pull-right hidden visible-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" >no. {{order.id}}</button>
+
+                                        </td>
+                                        <td class="hidden-xs"> {{order.email}} </td>
+                                        <td class="hidden-xs"> {{order.shipping_name}}
+                                            <br> {{order.shipping_address_1}} {{order.shipping_address_2}} {{order.shipping_city_name}} {{order.shipping_state}} {{order.shipping_country}} {{order.shipping_zip}} </td>
+                                        <td> {{order.order_date|date}} </td>
+                                        <td class="hidden-xs"> {{order.vendor}} </td>
+                                        <td class="hidden-xs"> {{order.get_payment_method_display}} </td>
+                                        <td> {{order.get_status_display}} </td>
+                                    </tr>
+                                    {% empty %} Either, You have no past orders or Your search did not return any orders.
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel panel-default">
+                    <div class="panel-body">
+
+                        <div class="table-responsive" id="invoice">
+                            <table class="table" id="myacct_invoice">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice Number</th>
+                                        <th>Order#</th>
+                                        <th>Order Date</th>
+                                    </tr>
+                                    <tbody>
+                                    {% for inv in invoices_qs %}
+
+
+                                        <tr>
+                                            <td> <a href="{% url 'invoice_pdf' order_id=inv.order_id %}">{{inv.invoice_number}}</a> </td>
+                                            <td> {{inv.order_id}} </td>
+                                            <td> {{inv.order_date}} </td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </thead>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class=" content-col " id="order_return">
+                            <h4>Order Returns</h4>
+                            <div class="table-responsive">
+                                <table class="table " id="myacct_order_return">
+                                    <thead>
+                                        <tr>
+                                            <th>Order Return#</th>
+                                            <th>Created Date</th>
+                                            <th>Order#</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for order_return in order_returns %}
+                                        <tr>
+                                            <td>
+                                            {% comment %}
+
+                                                <a href="{{ order_return.get_absolute_url }}"> order_return #{{ order_return.id }} </a>
+                                            {% endcomment %}
+
+                                                <button type="button" class="btn red-btn hidden-xs " data-toggle="modal" data-target="#order_return_modal" data-url="{{ order_return.get_absolute_url }}" >Order Return #{{order_return.id}}</button>
+
+                                                <button type="button" class="btn btn-info btn-sm hidden visible-xs" data-toggle="modal" data-target="#order_return_modal" data-url="{{ order_return.get_absolute_url }}" >Order Return #{{order_return.id}}</button>
+
+                                            </td>
+                                            <td>{{order_return.created|date}}</td>
+                                            <td>Order #{{order_return.order_id}}</td>
+                                        </tr>
+                                        {% empty %} You have no past returns.
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class=" content-col " id="wishlist">
+                            <div class=" wishlist-heading-col heading-col">
+                                <h4>Wishlist</h4>
+                            </div>
+                            {% if wishlist %}
+                            {% if wishlist_items %}
+                            {% for item in wishlist_items %}
+                            {% include 'tags/product_thumbnail.html' with dont_show_wishlist='True' p=item.vendor_product with_range_id=None %}
+                            {% empty %} You have no items in your wishlist.
+                            {% endfor %}
+                            {% else %} You have no items in your wishlist.
+                            {% endif %}
+                            {% else %} You have no items in your wishlist.
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class=" content-col " id="queries">
+                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-padding query-heading-col heading-col">
+                                <h4>Query</h4>
+                            </div>
+                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 query-filter-col">
+                            {% comment %}
+
+                                <i class="fa fa-search pull-right" data-toggle="collapse" data-target="#search"></i>
+                                <input type="text" placeholder="Query Id" id="search" class="collapse form-control">
+                                <button class="btn blue-btn pull-right" data-toggle="modal" data-target="#myModal">Add Query</button>
+                            {% endcomment %}
+                                <button type="button" class="btn red-btn hidden-xs pull-right" data-toggle="modal" data-target="#myModal2" data-url="{% url 'query_partial' query_id=0 %}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Add Query</button>
+
+                                <button type="button" class="btn btn-primary btn-sm hidden visible-xs pull-right" data-toggle="modal" data-target="#myModal2" data-url="{% url 'query_partial' query_id=0 %}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Add Query</button>
+
+                            </div>
+                            {% comment %}
+                            <a href="#" data-url="{% url 'query_partial' query_id=0 %}" data-return-url="" class="btn blue-btn pull-right">
+                            Add Query
+                        </a> {% endcomment %}
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+                                <div class="table-responsive" id="myacct_query_div">
+                                    <table class="table order-table" id="myacct_query">
+                                        <thead>
+                                            <tr>
+                                                <th>Query #</th>
+                                                <th>Created date</th>
+                                                <th class="hidden-xs">Subject</th>
+                                                <th class="hidden-xs">Status</th>
+                                                <th style="text-align: center;">Edit</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for query in queries %}
+                                            <tr>
+                                                <td> no. {{ query.id }} </td>
+                                                <td>{{ query.created|date }}</td>
+                                                <td class="hidden-xs">{{query.subject}}</td>
+                                                <td class="hidden-xs">{{query.get_status_display}}</td>
+                                                <td>
+                                                    <button type="button" class="btn red-btn pull-right hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ query.get_absolute_url }}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Edit</button>
+                                                    <button type="button" class="btn btn-sm btn-info pull-right hidden visible-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ query.get_absolute_url }}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">View/Edit</button>
+                                                </td>
+                                            </tr>
+                                            {% empty %} You have not posted any queries. {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default credit-usage-section">
+                    <div class="panel-body">
+                        <div class=" content-col " id="credit_usage">
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 wishlist-heading-col heading-col">
+                                <h4>Credit Usage</h4>
+                            </div>
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 total-credit-col">
+                                <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12 total-col">
+                                    <i class="fa fa-inr rupee-icon"></i>
+                                    <h4>Total Credit</h4>
+                                    <p>{{total_credit|currency}}</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                                <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12 total-col used">
+                                    <i class="fa fa-inr rupee-icon"></i>
+                                    <h4>Used Credit</h4>
+                                    <p>{{credit_used|currency}}</p>
+                                </div>
+                                <div class="col-lg-1 col-md-1 hidden-sm hidden-xs"></div>
+                                <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12 total-col available">
+                                    <i class="fa fa-inr rupee-icon"></i>
+                                    <h4>Available Credit</h4>
+                                    <p>{{credit_available|currency}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class=" content-col " id="account_settings">
+
+
+                            <p>
+                            <button type="button" class="btn red-btn hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{% url 'password_change' %}" >Change Password</button>
+                            <button type="button" class="btn btn-primary btn-sm hidden visible-xs " data-toggle="modal" data-target="#myModal2" data-url="{% url 'password_change' %}" >Change Password</button>
+                            </p>
+
+                            <p>
+                            <button type="button" class="btn red-btn hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_info_partial' %}" >Edit Billing/Shipping Information</button>
+                            <button type="button" class="btn btn-primary btn-sm hidden visible-xs " data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_info_partial' %}" >Edit Billing/Shipping Information</button>
+                            </p>
+
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- add query modal start -->
+<!-- Modal -->
+<div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <a type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></a>
+
+            </div>
+            <div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 order-return-modal add-query">
+                <div id="mymodal_body">
+                </div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+<!-- add query modal end -->
+<!-- order return detail modal end -->
+
+
+
+<!-- order return detail modal start -->
+
+<!-- Modal -->
+<div class="modal fade order-return" id="order_return_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <a type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></a>
+
+      </div>
+
+        <div id="order_return_modal_body" class="modal-body order-return-modal add-query">
+
+        </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn secondary-btn" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- order return detail modal end -->
+
+
+
+
+{% endblock %}
+
+{% block support %}
+{% endblock support %}
+
+{% block scripts %}
+
+{{block.super}}
+<script type="text/javascript">
+$(document).ready(function() {
+    $('#myacct_order_history').DataTable({
+        "order": [[ 3, "desc" ]]
+    });
+
+    $('#myacct_invoice').DataTable({
+        "order": [[ 1, "desc" ]]
+    });
+
+});
+$(document).ready(function() {
+    $('#myacct_order_return').DataTable({
+        "order": [[ 1, "desc" ]]
+    });
+});
+$(document).ready(function() {
+    $('#myacct_query').DataTable({
+        "order": [[ 1, "desc" ]]
+    });
+});
+
+$(function() {
+
+
+    var myModal2_return_url = null;
+    var myModal2_return_div_id =null;
+
+    $('#myModal2').on('show.bs.modal', function(event) {
+        var button = $(event.relatedTarget); // Button that triggered the modal
+
+        var return_url = button.data('return-url');
+        var url = button.data('url'); // Extract info from data-* attributes
+        var return_div_id = button.data('return-div-id');
+
+        myModal2_return_url= return_url;
+        myModal2_return_div_id = return_div_id;
+
+        // Assign handlers immediately after making the request,
+        // and remember the jqxhr object for this request
+        var jqxhr = $.get(url, function(data) {
+                // alert(data);
+                $("#mymodal_body").html("");
+                $("#mymodal_body").html(data);
+                // alert( "success" );
+
+                // var modal = $(this);
+                // modal.find('#mymodal_body').html(data);
+                // alert( "second success" );
+            })
+            .done(function() {})
+            .fail(function() {
+                // alert("error");
+                console.log("error");
+            })
+            .always(function() {
+                // alert( "finished" );
+            });
+
+        // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+        // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+
+        // modal.find('.modal-title').text('New message to ' + recipient)
+        // modal.find('.modal-body input').val(recipient)
+    });
+
+    $('#order_return_modal').on('show.bs.modal', function(event) {
+        var button = $(event.relatedTarget); // Button that triggered the modal
+
+        var url = button.data('url'); // Extract info from data-* attributes
+
+        // Assign handlers immediately after making the request,
+        // and remember the jqxhr object for this request
+        var jqxhr = $.get(url, function(data) {
+                // alert(data);
+                $("#order_return_modal_body").html("");
+                $("#order_return_modal_body").html(data);
+                // alert( "success" );
+
+                // var modal = $(this);
+                // modal.find('#mymodal_body').html(data);
+                // alert( "second success" );
+            })
+            .done(function() {})
+            .fail(function() {
+                // alert("error");
+                console.log("error");
+            })
+            .always(function() {
+                // alert( "finished" );
+            });
+
+        // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+        // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+
+
+        // modal.find('.modal-title').text('New message to ' + recipient)
+        // modal.find('.modal-body input').val(recipient)
+    });
+
+
+
+
+    $('#myModal2').on('hidden.bs.modal', function(event) {
+
+        var button = $(event.relatedTarget); // Button that triggered the modal
+
+        // var return_url = button.data('return-url');
+        // var url = button.data('url'); // Extract info from data-* attributes
+        // var return_div_id = button.data('return-div-id');
+        // alert(return_url);
+        // alert(return_div_id);
+// alert("asdf");
+        if (myModal2_return_url) {
+
+            var jqxhr = $.ajax(myModal2_return_url)
+                .done(function(data) {
+                    if ( myModal2_return_div_id)  {
+                    // alert(myModal2_return_div_id);
+                    // alert(data);
+
+                        $("#" + myModal2_return_div_id).html(data);
+                    }
+
+                })
+                .fail(function() {
+                    // alert("error");
+                    console.log("error");
+
+                })
+                .always(function() {
+
+                });
+        }
+
+
+    });
+
+    //     console.log($('header').outerHeight(true) + 20 )
+    //     console.log($('footer').outerHeight(true) + $('.application').outerHeight(true) + 40);
+    $('#myaccount_nav').affix({
+
+
+        offset: {
+            top: $('#myaccount_nav').offset().top,
+            bottom: $('footer').outerHeight(true)
+        }
+    });
+});
+
+
+
+
+//# sourceURL=pen.js
+</script>
+
+{% endblock scripts %}

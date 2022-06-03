@@ -1,0 +1,31 @@
+{% extends "landing_page_base2.html" %}
+
+
+{% block head_title %}
+	{{ flatpage.title }}
+{% endblock %}
+
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+	
+    {% cache 86400 site_wide_menu %}
+
+
+    {% endcache %}
+    {% category_list3 request   %}
+{% endcomment %}
+
+{% endblock menu %}
+
+{% block content_body %}
+		<div class="row">
+			<div class="col-md-12">
+
+				<h4>{{ flatpage.title }}</h4>
+				<p>{{ flatpage.content }}</p>
+			</div>
+		</div>
+
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+
+{% block menu %}
+{% comment %}
+
+    {% cache 86400 site_wide_menu %}
+
+
+    {% endcache %}
+        {% category_list3 request %}
+{% endcomment %}
+
+{% endblock menu %}
+{% block inline_css_style %}
+@media only screen {
+  .autoplay-1 div {
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+  }
+}
+@media only screen and (min-width: 700px) {
+  .autoplay-1 div {
+      background-size: cover;
+      background-repeat: no-repeat;
+  }
+}
+{% endblock inline_css_style %}
+
+{% block content_body %}
+    <!-- breadcrumb start -->
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <!-- <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a> -->
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">Order Receipt</span>
+</nav>
+    <!-- <section class="breadcrumb-section breadcrumb-section-xs">
+        <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <div class="row">
+                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                    <a href="{% url 'new_home' %}">Home</a> <i class="fa fa-chevron-right"></i>
+                    <span>Order Receipt</span>
+                </div>
+            </div>
+        </div>
+    </section> -->
+    <!-- breadcrumb end -->
+    <section class="product-detail-section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 img-col">
+                    {% if status == "success" %}
+                        {% for a in data %}
+                            {% with a.order as order %}
+                                <p> Your Order has been placed. Your Order Number is: <strong><a class="color_green" 
+                                        href="{% url 'account_order_details' %}?orderId={{ order.id }}"> Order #{{ order.id }}. </a></strong></p>
+
+                            {% endwith %}
+                        {% endfor %}
+                    {% else %}
+                        <p>There was a error while doing payment.</p>
+                        <p> Error code - {{ error }}</p>
+                        <p> Error message - {{ error_message }}</p>
+
+                        {% if error == "E000" %}
+
+                        {% else %}
+                            <p> You might try placing the order again in a little while or <a
+                                    href="mailto:{{comp_email|default:"example@test.com"}}"> contact support</a> if the problem persists. </p>
+
+                        {% endif %}
+                    {% endif %}
+                    {% if rewarded %}
+                        <p><strong style="color:blue;"> Congratulations..!! Your have earned <font size="4">
+                            &nbsp; {{ rewarded|currency }} </font> &nbsp; {{comp_name|default:"Wayanad Organics"}} cash. You can redeem (use for product
+                            purchase) after you receive the ordered product.</strong></p>
+                    {% endif %}
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 homepage-redesign autoplay-1 hidden-xs" style="padding-top:10px;">
+                    {% for pay_chunk_i in order_thank_you.page_chunk.items %}
+                        {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
+                            {% if order_thank_you.page_chunk.vendor__slug %}
+                                <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=order_thank_you.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
+                            {% else %}
+                                <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
+                            {% endif %}
+                            <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                        </a>
+                        {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
+                            <a href="{% url 'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
+                                <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                            </a>
+                        {% elif pay_chunk_i.banner_type == 'link_to_product' %}
+                            <a tabindex="-1"
+                               href="{% url 'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{ pay_chunk_i.vendor_product.vendor.slug }}">
+                                <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                            </a>
+                        {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
+                            <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
+                                <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                            </a>
+                        {% else %}
+                            {% if order_thank_you.page_chunk.vendor__slug %}
+                                <a tabindex="-1"
+                                   href="{% url 'browse_vendor_category_catalog_land' vendor_slug=order_thank_you.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
+                            {% else %}
+                                <a tabindex="-1"
+                                   href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
+                            {% endif %}
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 homepage-redesign autoplay-1 visible-xs" style="padding-top:10px;">
+                    {% for pay_chunk_i in order_thank_you.page_chunk.items %}
+
+                        {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
+                            {% if order_thank_you.page_chunk.vendor__slug %}
+                                <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=order_thank_you.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
+                            {% else %}
+                                <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
+                            {% endif %}
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                        </a>
+                        {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
+                            <a href="{% url 'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
+                                <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                            </a>
+                        {% elif pay_chunk_i.banner_type == 'link_to_product' %}
+                            <a tabindex="-1"
+                               href="{% url 'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{ pay_chunk_i.vendor_product.vendor.slug }}">
+                                <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                            </a>
+                        {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
+                            <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
+                                <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                            </a>
+                        {% else %}
+                            {% if order_thank_you.page_chunk.vendor__slug %}
+                                <a tabindex="-1"
+                                   href="{% url 'browse_vendor_category_catalog_land' vendor_slug=order_thank_you.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
+                            {% else %}
+                                <a tabindex="-1"
+                                   href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
+                            {% endif %}
+                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{order_thank_you.height}}px;"></div>
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %} {% comment %}
+<html>
+
+<head>
+    <title>Payment Gateway Complete</title>
+</head>
+
+<body>
+    {% for item in post_dict %} {{item.0}} : {{ item.1 }}
+    <br/> {% endfor %}
+</body>
+
+</html>
+{% endcomment %}
+{% block scripts %}
+
+    {{ block.super }}
+    <!-- Event snippet for Order Success conversion page -->
+    <script>
+        {% if status == "success" %}
+            {% for a in data %}
+                {% with a.order as order %}
+                    gtag('event', 'conversion', {
+                        'send_to': 'AW-000000000/00000000000000000000',
+                        'value': '{{ order.order_total }}',
+                        'currency': 'INR',
+                        'transaction_id': '{{ order.id }}'
+                    });
+                {% endwith %}
+            {% endfor %}
+        {% endif %}
+    </script>
+
+{% endblock %}

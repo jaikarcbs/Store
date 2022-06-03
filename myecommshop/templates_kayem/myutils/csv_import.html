@@ -1,0 +1,20 @@
+<html>
+<head></head>
+<body>
+
+<form action="." method="post" role="form" class="form-horizontal" enctype="multipart/form-data">
+
+
+{% if success == True %}
+<p> Csv File Imported Successfully.</p>
+
+{% elif success == False %}
+<p> There was some error importing Csv file.</p>
+{% endif %}
+
+{% csrf_token %}
+	{{ form.as_p }}
+
+	<input type=submit value="submit" > 
+</form>
+</body>

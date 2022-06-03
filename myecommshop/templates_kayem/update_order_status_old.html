@@ -1,0 +1,470 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_filters %}
+
+{% load catalog_tags %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<!-- breadcrumb start -->
+<section class="breadcrumb-section">
+    <div class="container breadcrumb-container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Process Order</span>
+            </div>
+	<div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+
+	            <div class="pull-right">
+	                <a  href="{% url 'pending_order_list' %}">Pending Orders</a>
+	            </div>
+	</div>
+
+        </div>
+    </div>
+</section>
+<!-- breadcrumb end -->
+
+
+<section class="order-detail-section" >
+    <div class="container">
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Important: {% endif %}
+                {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="row">
+
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding heading-col no-border order-detail-heading">
+                    <h4>Order Details for #{{ order.id }} </h4>
+                    <p>Ordered on {{order.order_date}}
+                    {% comment %}
+                       <button id="order_return_btn" type="button" class="btn blue-default pull-right"  >Return Order</button>
+						<button type="button" class="btn btn-primary " data-toggle="modal" data-target="#myModal3" data-url="{% url 'order_return' order.id %}">
+						  Launch demo modal
+						</button>
+                        <a class="btn blue-btn pull-right" href="#" id="order_return_btn">Return Order</a>
+                    {% endcomment %}
+
+
+                        <!-- Button trigger modal -->
+
+                    </p>
+                </div>
+        </div>
+
+
+        <div class="row" id="placeholder_div">
+
+            <!-- content start -->
+
+
+            <div role="tabpanel" id="update_order_tab">
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active">
+                        <a href="#order_detail" aria-controls="order_detail" role="tab" data-toggle="tab">Order Detail</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#update_airway_bill_no" aria-controls="update_airway_bill_no" role="tab" data-toggle="tab">Update Airway Bill No.</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#upload_ship_dispatch_doc" aria-controls="upload_ship_dispatch_doc" role="tab" data-toggle="tab">Upload Shipment Dispatch Document</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#upload_invoice_doc" aria-controls="upload_invoice_doc" role="tab" data-toggle="tab">Upload Invoice Document</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#update_order_status" aria-controls="update_order_status" role="tab" data-toggle="tab">Update Order Status</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#download_invoice" aria-controls="download_invoice" role="tab" data-toggle="tab">Download Invoice</a>
+                    </li>
+
+                    <li role="presentation">
+                        <a href="#queries" aria-controls="queries" role="tab" data-toggle="tab">Queries</a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#pickup_request" aria-controls="pickup_request" role="tab" data-toggle="tab">Pickup Request</a>
+                    </li>
+
+
+
+                    {% comment %}
+
+                    <li role="presentation">
+                        <a href="#tab" aria-controls="tab" role="tab" data-toggle="tab">tab</a>
+                    </li>
+                    {% endcomment %}
+                </ul>
+
+                <!-- Tab panes -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="order_detail">
+                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 content-col">
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col">
+
+                                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 detail-summary-col">
+
+                                    Sold by:<h5>  {{order.vendor.title}} </h5>
+                                    <div >
+                                         {{order.vendor.addressline1}}
+                                        <br/> {{order.vendor.addressline2}}
+                                        <br/> {{order.vendor.city}} - {{order.vendor.zipcode}}
+                                        <br/> {{order.vendor.state}}
+                                        <br/> {{order.vendor.country}}
+                                        <br/>
+                                        TIN:  {{order.vendor.tin}} <br>
+                                        TAN:  {{order.vendor.tan}} <br>
+
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col">
+                                <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 detail-summary-col">
+                                    <h6>Shipping Address</h6>
+                                    <p>
+                                        {{order.shipping_name}}
+                                        <br/> {{order.shipping_address_1}}
+                                        <br/> {{order.shipping_address_2}}
+                                        <br/> {{order.shipping_city_name}}
+                                        <br/> {{order.shipping_state}}
+                                        <br/> {{order.shipping_country}}
+                                        <br/> {{order.shipping_zip}}
+                                        <br/>
+                                        <strong>Email: </strong>{{order.email}}
+                                        <br/>
+                                        <strong>Ph: </strong> {{order.phone}}
+                                    </p>
+                                </div>
+                                <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 detail-summary-col">
+                                    <h6>Billing Address</h6>
+                                    <p> {{order.billing_name}}
+                                        <br/> {{order.billing_address_1}}
+                                        <br/> {{order.billing_address_2}}
+                                        <br/> {{order.billing_city_name}}
+                                        <br/> {{order.billing_state}}
+                                        <br/> {{order.billing_country}}
+                                        <br/> {{order.billing_zip}}
+                                        <br/>
+                                    </p>
+                                </div>
+                                <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+
+                                    {% if order.avail_credit %}
+                                    <h6>Availed Credit Amount</h6>
+                                    <p> {{order.availed_credit_amount|currency}} </p>
+                                    {% endif %}
+                                    {% if order.balance_payable_by_payment_method > 0 %}
+                                    <h6>Payment Method</h6>
+                                    <p> {{order.get_payment_method_display}} </p>
+                                    {% endif %}
+                                    <h6>Order Status</h6>
+                                    <p> {{order.get_status_display}} </p>
+                                </div>
+                            </div>
+                            {% for item in order_items %}
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-detail-col">
+                                <div class="col-lg-6 col-md-6 col-sm-7 col-xs-12 left-col">
+                                    <div class="desc-div">
+                                        <h4>
+                                                <a href="{% url 'catalog_product' product_slug=item.get_product_slug %}?vendor_slug={{order.vendor.slug}}">
+                                              {{ item.title }}
+                                            </a>
+                                            </h4>
+                                        <p>by <span> {{order.vendor.title}} </span></p>
+                                        <label>Quantity: <span> {{ item.quantity }}</span></label>
+                                        <p class="">Price: {{ item.price_excl_tax|currency }}</p>
+
+
+                                       <p>{{'weight in grams'|capfirst}}: {{item.weight_in_grams}}</p>
+                                        <p>{{'total weight in grams'|capfirst}}:{{item.total_weight_in_grams}}</p>
+                                        <p>{{'universal product sku'|capfirst}}:{{item.universal_product_sku}}</p>
+                                        <p>{{'vendor sku'|capfirst}}:{{item.vendor_sku }}</p>
+
+
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 col-md-6 col-sm-5 col-xs-12 left-col right-col">
+                                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 col-lg-offset-4 col-md-offset-4 no-right-padding desc-div">
+                                    {% if item.discount_percent %}
+
+                                        <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}</span></p>
+                                        <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
+                                    {% endif %}
+
+                                    {% if item.tax_class_percent %}
+
+                                        <p>Tax Percent: <span class="pull-right">{{ item.tax_class_percent }}</span></p>
+                                        <p>Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
+                                    {% endif %}
+                                        <p class="total-price">Total Price: <span class="pull-right"> {{ item.item_total|currency }}</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+
+                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
+                                <div class="col-lg-4 col-md-4 col-sm-5 col-xs-12 col-lg-offset-8 col-md-offset-8 col-sm-offset-7">
+                                    <h6>Order Summary</h6>
+                                    <ul>
+                                        <li>Shipping Charges: <span>{{ order.shipping_charges|currency }}</span></li>
+
+                                        {% if order.coupon_code %}
+                                        <li>Coupon discount amount: <span>{{ order.coupon_discount_amount|currency }}</span></li>
+
+                                        {% endif %}
+
+                                        {% if order.entry_tax_id %}
+                                        <li>Entry Tax: <span>{{ order.entry_tax_amount|currency }}</span></li>
+                                        {% endif %}
+                                        {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
+                                        <li>Cash on Delivery charges: <span> {{ order.cash_on_delivery_charges|currency }}</span></li>
+                                        {% endif %}
+                                        {% if order.avail_credit %}
+                                        <li>Availed Credit Amount: <span>{{ order.availed_credit_amount|currency }}</span></li>
+                                        {% endif %}
+                                        {% if order.balance_payable_by_payment_method > 0 %}
+                                        <li>Balance amount paid by payment method: <span>{{ order.balance_payable_by_payment_method|currency }}</span></li>
+                                        {% endif %}
+                                        <li>Grand Total: <span>{{ order.order_total|currency }}</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="update_airway_bill_no">
+                        <form method="post" action="{% url 'update_airway_bill_no' order_id=order_id %}" id="order_status_form">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">Update Airway Bill No.</div>
+                                <div class="panel-body">
+                                    <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+                                        {% crispy airway_bill_no_form %}
+                                    </div>
+                                </div>
+                                <div class="panel-footer ">
+
+                                    <input type="submit" value="Update" class="btn btn-primary ">
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="upload_ship_dispatch_doc">
+                        <form method="post" action="{% url 'upload_ship_dispatch_doc' order_id=order_id %}" id="order_status_form"  enctype="multipart/form-data" >
+                            <div class="panel panel-default">
+                                <div class="panel-heading">Upload Shipment Dispatch Document.</div>
+                                <div class="panel-body">
+                                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                        {% crispy ship_doc_upload_form %}
+                                    </div>
+                                </div>
+                                <div class="panel-footer ">
+
+                                    <input type="submit" value="Update" class="btn btn-primary ">
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="upload_invoice_doc">
+                        <form method="post" action="{% url 'upload_invoice_doc' order_id=order_id %}" id="order_status_form"  enctype="multipart/form-data" >
+                            <div class="panel panel-default">
+                                <div class="panel-heading">Upload Invoice Document.</div>
+                                <div class="panel-body">
+                                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                        {% crispy invoice_doc_upload_form %}
+                                    </div>
+                                </div>
+                                <div class="panel-footer ">
+
+                                    <input type="submit" value="Update" class="btn btn-primary ">
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="update_order_status">
+                        <form method="post" action="{% url 'update_order_status' order_id=order_id %}" id="order_status_form"   >
+                            <div class="panel panel-default">
+                                <div class="panel-heading">Update Order Status.</div>
+                                <div class="panel-body">
+                                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                        {% crispy update_order_status_form %}
+                                    </div>
+                                </div>
+                                <div class="panel-footer ">
+
+                                    <input type="submit" value="Update" class="btn btn-primary ">
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="download_invoice">
+                         <div class="panel panel-default">
+                            <div class="panel-heading">Invoice</div>
+                            <div class="panel-body">
+                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                <a href="{% url 'invoice_pdf' order_id=order_id %}">Download Invoice</a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="queries">
+                         <div class="panel panel-default">
+                            <div class="panel-heading">Queries</div>
+                            <div class="panel-body">
+                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div role="tabpanel" class="tab-pane" id="pickup_request">
+                         <div class="panel panel-default">
+                            <div class="panel-heading">Pickup Request</div>
+                            <div class="panel-body">
+                                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+
+                    {% comment %}
+
+                    <div role="tabpanel" class="tab-pane" id="update_airway_bill_no">
+
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="update_airway_bill_no">
+
+                    </div>
+                    {% endcomment %}
+
+                </div>
+            </div>
+
+
+
+
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
+                <p><b>For more info on  orders or returns , please visit {{comp_url|default:""}}/myaccount</b></p>
+                <p>Purchased on {{comp_name|default:"Wayanad Organics"}}</p>
+            </div>
+            <!-- content end -->
+        </div>
+    </div>
+</section>
+{% endblock content_body %}
+
+
+{% block scripts %}
+	{{ block.super }}
+
+	<script type="text/javascript">
+
+	$('#order_status_form').submit(function () {
+
+		// body...
+		$.loader({className:"blue-with-image", content:''});
+	});
+
+    function ajax_form(url) {
+        // body...
+
+        var example_form = '#example-form';
+
+        $.ajax({
+            url: url,
+            type: "POST",
+            data: $(example_form).serialize(),
+            success: function(data) {
+                if (!(data['success'])) {
+                    // Here we replace the form, for the
+                    $(example_form).replaceWith(data['form_html']);
+                }
+                else {
+                    // Here you can show the user a success message or do whatever you need
+                    $(example_form).find('.success-message').show();
+                }
+            },
+            error: function () {
+                $(example_form).find('.error-message').show()
+            }
+        });
+    }
+
+    var update_order_handlers = {
+        'order_detail' : function () {
+                // body...
+                } ,
+        'upload_invoice_doc' : function () {
+                // body...
+                } ,
+        'upload_ship_dispatch_doc' : function () {
+                // body...
+                } ,
+        'update_airway_bill_no' : function () {
+                // body...
+
+
+                return "asdf" ;
+                } ,
+        'update_order_status_form' : function () {
+                // body...
+                } ,
+        'queries' : function () {
+                // body...
+                } ,
+        'download_invoice' : function () {
+                // body...
+                } ,
+        'pickup_request' : function () {
+                // body...
+                } ,
+
+
+
+    }
+
+
+
+    $('#update_order_tab').on('shown.bs.tab', function (e) {
+        tab_id=e.target.hash.replace('#','');
+
+        handler =update_order_handlers[tab_id] ;
+
+        value =handler();
+        // alert(value) ;
+        // alert(e.target); // newly activated tab
+        // alert(e.relatedTarget );// previous active tab
+
+
+
+
+
+    }) ;
+
+
+	</script>
+{% endblock scripts %}
+
+

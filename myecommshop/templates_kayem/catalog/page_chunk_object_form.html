@@ -1,0 +1,366 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+
+{% block content_body %}
+<div id="form_wrapper">
+    {% include "catalog/page_chunk_partial_form.html" %}
+</div>
+{% endblock content_body%}
+{% block scripts %}
+
+{{block.super}}
+<script src="//ajax.googleapis.com/ajax/libs/jquery/2.0.0/jquery.min.js"></script>
+<script src="//ajax.googleapis.com/ajax/libs/jqueryui/1.10.2/jquery-ui.min.js"></script>
+<script src="https://rawgithub.com/trentrichardson/jQuery-Timepicker-Addon/master/jquery-ui-timepicker-addon.js"></script>
+<script src="https://rawgithub.com/trentrichardson/jQuery-Timepicker-Addon/master/jquery-ui-sliderAccess.js"></script>
+    
+<script type="text/javascript">
+
+jQuery(function() {
+
+
+
+    // function reinit_form() {
+    //     console.log("event logged");
+    //     $.ajax({
+    //         dataType: 'html',
+    //         url: '',
+    //         // contentType: 'application/json',
+    //         method: 'POST',
+    //         data: $('#edit_form').serialize()
+    //     }).done(function(response) {
+    //         // Do something with the response
+    //         console.log("ajax_form_submit");
+    //         console.log(response);
+    //         $('#form_wrapper').html(response);
+    //     }).fail(function(xhr, err) {
+    //         // Whoops; show an error.
+    //         alert(err);
+    //     });
+    // }
+
+    $('#form_wrapper').on('change', "#edit_form", function(e){
+        console.log('Called Submit Ajax ')
+        e.preventDefault();
+        var data = new FormData(this);
+        console.log(data)
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                if (data.form_is_valid) {
+                    // console.log('Form Returned'); 
+                    $('#form_wrapper').html(results);
+                    $('.datetimepicker').datetimepicker()
+                } 
+                else {
+                    // console.log("datassssssssssssss",+data)
+                    $('#form_wrapper').html(data)
+                    $('.datetimepicker').datetimepicker()
+
+                }
+            },
+        });
+    });
+
+
+    $('#form_wrapper').on('keyup', "input[id$='-vendor_product_name']", function() {
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'ajax_autocomplete' %}",
+            data: {
+                'search': value,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("input[id$='-vendor_product_name']").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        var id_parts = this.id.split("-");
+                        var form_id = id_parts[1];
+                        console.log(form_id)
+                        var vendor_product_name_id = "id_chunk_item-" + form_id + "-vendor_product_name"
+                        var vendor_product_id_id = "id_chunk_item-" + form_id + "-vendor_product_id"
+                        $('#' + vendor_product_name_id).val(ui.item.label); // display the selected text
+                        $('#' + vendor_product_id_id).val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+                $("input[id$='-vendor_product_name']").autocomplete({
+                    change: function(event, ui) {
+                        try {
+                            // reinit_form();
+                            $('#edit_form').change();
+                            // pageChunkForm.change()
+                        } catch (err) {
+                            alert(err)
+
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+    $('#form_wrapper').on('keyup', "input[id$='-brand_name']", function() {
+        var value = $(this).val();
+        // var vendor_id = $('#id_vendor_id').val()
+
+        $.ajax({
+            url: "{% url 'ajax_brand_autocomplete' %}",
+            data: {
+                'search': value,
+                // 'vendor_id': vendor_id,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("input[id$='-brand_name']").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        var id_parts = this.id.split("-");
+                        var form_id = id_parts[1];
+                        console.log(form_id)
+                        var brand_name_id = "id_chunk_item-" + form_id + "-brand_name"
+                        var brand_id_id = "id_chunk_item-" + form_id + "-brand_id"
+                        $('#' + brand_name_id).val(ui.item.label); // display the selected text
+                        $('#' + brand_id_id).val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+                $("input[id$='-brand_name']").autocomplete({
+                    change: function(event, ui) {
+                        try {
+                            // reinit_form();
+                            // pageChunkForm.change()
+
+                            $('#edit_form').change();
+                        } catch (err) {
+                            alert(err)
+
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+    $('#form_wrapper').on('keyup', "input[id$='-vendor_name']", function() {
+        var value = $(this).val();
+        // var vendor_id = $('#id_vendor_id').val()
+
+        $.ajax({
+            url: "{% url 'ajax_vendor_autocomplete' %}",
+            data: {
+                'search': value,
+                // 'vendor_id': vendor_id,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("input[id$='-vendor_name']").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        var id_parts = this.id.split("-");
+                        var form_id = id_parts[1];
+                        console.log(form_id)
+                        var vendor_name_id = "id_chunk_item-" + form_id + "-vendor_name"
+                        var vendor_id_id = "id_chunk_item-" + form_id + "-vendor_id"
+                        $('#' + vendor_name_id).val(ui.item.label); // display the selected text
+                        $('#' + vendor_id_id).val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+                $("input[id$='-vendor_name']").autocomplete({
+                    change: function(event, ui) {
+                        try {
+                            // reinit_form();
+                            // pageChunkForm.change()
+
+                            $('#edit_form').change();
+                        } catch (err) {
+                            alert(err)
+
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+
+
+    $('#form_wrapper').on('keyup', "#id_vendor", function() {
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'ajax_vendor_autocomplete' %}",
+            data: {
+                'search': value,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("#id_vendor").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        $("#id_vendor").val(ui.item.label); // display the selected text
+                        $("#id_vendor_id").val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+                $("#id_vendor").autocomplete({
+                    change: function(event, ui) {
+                        try {
+                            // reinit_form();
+                           $('#edit_form').change();
+                        } catch (err) {
+                            alert(err)
+
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+    // $('#form_wrapper').on('keyup', "#id_category_name", function() {
+    //     var value = $(this).val();
+
+    //     $.ajax({
+    //         url: "{% url 'ajax_categ_autocomplete' %}",
+    //         data: {
+    //             'search': value,
+    //         },
+    //         dataType: 'json',
+    //         success: function(data) {
+    //             result_list = data.result_list;
+    //             $("#id_category_name").autocomplete({
+    //                 source: result_list,
+    //                 minLength: 3,
+    //                 select: function(event, ui) {
+    //                     $("#id_category_name").val(ui.item.label); // display the selected text
+    //                     $("#id_category_id").val(ui.item.id); // save selected id to hidden input
+    //                 },
+
+    //             });
+    //             $("#id_category_name").autocomplete({
+    //                 change: function(event, ui) {
+    //                     try {
+    //                         // reinit_form();
+    //                         pageChunkForm.change()
+    //                     } catch (err) {
+    //                         alert(err)
+
+    //                     }
+    //                 }
+    //             });
+    //         }
+    //     });
+    // });
+
+
+    $('#form_wrapper').on('keyup', "input[id$='-category_name']", function() {
+        var value = $(this).val();
+        // var vendor_id = $('#id_vendor_id').val()
+
+        $.ajax({
+            url: "{% url 'ajax_categ_autocomplete' %}",
+            data: {
+                'search': value,
+                // 'vendor_id': vendor_id,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                $("input[id$='-category_name']").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        var id_parts = this.id.split("-");
+                        var form_id = id_parts[1];
+                        console.log(form_id)
+                        var category_name_id = "id_chunk_item-" + form_id + "-category_name"
+                        var category_id_id = "id_chunk_item-" + form_id + "-category_id"
+                        $('#' + category_name_id).val(ui.item.label); // display the selected text
+                        $('#' + category_id_id).val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+                $("input[id$='-category_name']").autocomplete({
+                    change: function(event, ui) {
+                        try {
+                            // reinit_form();
+                            // pageChunkForm.change()
+                            $('#edit_form').change();
+                        } catch (err) {
+                            alert(err)
+
+                        }
+                    }
+                });
+            }
+        });
+    });
+
+    $('#form_wrapper').on('change', "select[id$='-banner_type']", function() {
+            console.log("changed banner type")
+            // reinit_form();
+            // console.log(pageChunkForm)
+            // pageChunkForm.change()
+            $('#edit_form').change();
+    });
+
+    $('#form_wrapper').on('change', "input[id$='-image_url']", function() {
+            console.log("changed banner type")
+            // reinit_form();
+            // console.log(pageChunkForm)
+            // pageChunkForm.change()
+            $('#edit_form').change();
+    });
+      
+
+});
+$(document).ready(function() {
+    $("input[id$='-delete_item']").click(function() {
+        console.log("checked")
+        if ($(this).is(":checked")) {
+            var choice = confirm("You elected to remove this item");
+            if (choice == false) {
+
+                $(this).prop('checked', false);
+            }
+        }
+    });
+});
+</script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
+<script type="text/javascript" src="/static/datetimepicker/js/bootstrap-datetimepicker.js" charset="UTF-8"></script>
+<script type="text/javascript">
+    $('.datetimepicker').datetimepicker({
+        language:  'en',
+        weekStart: 1,
+        todayBtn:  1,
+        autoclose: 1,
+        todayHighlight: 1,
+        startView: 2,
+        forceParse: 0,
+        showMeridian: 1
+    });
+
+</script>
+{% endblock scripts %}
