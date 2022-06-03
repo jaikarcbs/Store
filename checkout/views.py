@@ -1595,6 +1595,10 @@ def address_info_validate(request):
                 initial.update({'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable': carts.cod_applicable, }, )
+            elif settings.USE_ONLY_STORE_CREDIT:
+                initial.update({'delivery_option':-1,
+                            'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
+                            'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable':False, }, )
             else:
                 initial.update({'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
@@ -1603,6 +1607,9 @@ def address_info_validate(request):
             if ECOMM_COUNTRY != "UK":
                 initial.update({'shipping_state': shipping_state.iso_code,})
             else:
+                if settings.USE_ONLY_STORE_CREDIT:
+                    initial.update({'avail_credit': True,})
+
                 initial.update({'shipping_state': None,})
            
             payment_method_form = CheckoutPaymentForm(initial=initial, ship_to_serv_point=ship_to_serv_point)
@@ -2568,6 +2575,8 @@ def get_cash_on_delivery_charges(request):
             shipaddr.shipping_address_lng = shipaddr_lng
 
     else:
+        # pass
+        # change later
         shipaddr_lat, shipaddr_lng = get_address_lat_lng(shipaddr)
         
         shipaddr.shipping_address_lat = shipaddr_lat
@@ -2637,6 +2646,11 @@ def get_cash_on_delivery_charges(request):
     data['total'] = str(carts.total)
     data['del_error'] = carts.error_line
     data['success'] = True
+    if settings.USE_ONLY_STORE_CREDIT and avail_credit and carts.total_balance_payable > 0:
+        data['success'] = False
+        data['del_error'] = "Can not place an order because of insufficient credit balance..!!!"
+    else:
+        data['del_error'] = ''
     response = simplejson.dumps(data)
 
     return HttpResponse(response)
@@ -2679,6 +2693,7 @@ def paytm_payment_gateway_response(request, template_name="checkout/paytm_gatewa
         data_dict = {}
         for key in request.POST:
             data_dict[key] = request.POST[key]
+        # verify = False
         verify = Checksum.verify_checksum(
             data_dict, MERCHANT_KEY, data_dict['CHECKSUMHASH'])
 
