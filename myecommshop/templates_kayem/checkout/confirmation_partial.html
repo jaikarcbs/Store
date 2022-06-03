@@ -105,7 +105,7 @@
             {% elif paytype_dict.delivery_option == '-2' %}
             <p> Click and Collect</p>
             {% else %}
-            <p>{{cart.delivery_option_title|default:"Pickup from Store"}}</p>
+            <p>{{cart.delivery_option_title|default:"Dispatch from store"}}</p>
             {% comment %}
             <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
             {% endcomment %}
@@ -248,7 +248,7 @@
                     <p> <strong>Total</strong></p>
                         <strong><p>Sub Total: <span class="pull-right">{{carts.subtotal|currency}}</span></p></strong>
                         
-                        <p>Shipping Charges : <span class="pull-right">{{ cart.shipping_charges|currency }}</strong></p>
+                        <p>Shipping Charges : <span class="pull-right">{{ cart.shipping_charges|currency|default_if_none:0 }}</strong></p>
                         {% if cart.entry_tax %}
                         <p>Entry Tax : <span class="pull-right">{{ cart.entry_tax_amount|currency }}</strong></p>
                         {% endif %}
@@ -274,7 +274,7 @@
                     <div class="col-md-4 pull-right">     
                         <h6>Customer credit</h6>
                         <p>Availed credit amount: <span class="pull-right">{{cart.availed_credit_amount|currency }}</span></p>
-                        <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency}}</span></p>
+                        <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency|default_if_none:0}}</span></p>
                         
                         
                     </div>
@@ -287,7 +287,7 @@
                     <div class="col-md-4 pull-right">
                         <h6>Reward Points({{comp_name|default:"Kayem"}} Cash)</h6>
                         <p>Redeemed Reward Points({{comp_name|default:"Kayem"}}Cash) : <span class="pull-right">{{cart.redeemed_reward_points|currency }}</span></p>
-                        <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency}}</span></p>
+                        <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency|default_if_none:0}}</span></p>
                     </div>
                 </div>
             </div>

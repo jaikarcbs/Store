@@ -871,7 +871,7 @@ def import_products(file,app):
 
 
                     else:
-                        if settimgs.PRODUCT_UNIQUE == "PROD_ID":
+                        if settings.PRODUCT_UNIQUE == "PROD_ID":
                             error_in_row = True
                             record_error += "Please Enter Product Id ! ;"
                             
@@ -3503,7 +3503,7 @@ def import_brands(file,app,vendor=None):
                             category = my_category_cache[category_slug]
                         else:
                             error_in_row = True
-                            record_error += "category -%s does not exist ! ;" % cat
+                            record_error += "category -%s does not exist ! ;" % category_slug
 
 
                 elif field == "title":
