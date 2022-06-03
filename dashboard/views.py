@@ -111,6 +111,7 @@ from myutils.dhl_customer import AuthToken, CollectRequest, DomesticConsignment,
 # from . import order_edit
 # from .order_edit import make_initial_order_edit_obj, make_updated_order_edit_object
 
+from customercredit.models import CustCredLimit, CustCredAvail, CustCredRepay
 
 class Vector(tuple):
 
@@ -9713,6 +9714,121 @@ def order_summ_service(request):
         return JsonResponse(data)
 
 
+
+# def vendor_dashboard_catalog_setup_custcredlimit(request, vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_custcredlimit.html'):
+
+#     use_shared_catalog = USE_SHARED_CATALOG
+#     assert vendor_slug
+
+#     allow_admin_users_only(request)
+#     vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+#     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+#     # if USE_SHARED_CATALOG == True:
+#     #     CustCredLimit_qs = CustCredLimit.objects.all()
+#     # else:
+#     custcredlimit_qs =CustCredLimit.objects.filter(vendor=vendor)
+#     # if request.method == 'POST' and request.is_ajax() :
+#     #     if USE_SHARED_CATALOG == True:
+#     #         return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+#     #     else:
+#     #         form = CsvImportForm(request.POST,request.FILES)
+#     #         if form.is_valid():
+#     #             csvfile = form.cleaned_data.get("csv_file")
+#     #             # app = mascat_models
+#     #             errors, message = myutils.import_CustCredLimits(csvfile,catalog_models,vendor)
+#     #             # print(errors,'akkk')
+#     #             success_url = reverse('vendor_dashboard_catalog_setup_custcredlimit',kwargs={"vendor_slug":vendor_slug})
+#     #             # messages.success(request,message)
+#     #             data ={
+#     #             'message':None
+#     #             }
+#     #             if errors:
+#     #                 # messages.error(request,errors)
+#     #                 data.update({'message':messages.error(request,errors)})
+#     #             else:
+#     #                 # messages.success(request,message)
+#     #                 data.update({'message':messages.success(request,message)})
+
+#     #             return JsonResponse(data)
+
+#     # else:
+#     #     form = CsvImportForm()
+#     #     context = {'form':form,}
+#     #     return render(request, template_name,locals() )
+#     return render(request, template_name, locals())
+
+
+# def add_custcredlimit(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_custcredlimit_form.html'):
+#     allow_admin_users_only(request)
+
+   
+#     success_url = reverse('vendor_dashboard_catalog_setup_custcredlimit',kwargs={"vendor_slug":vendor_slug})
+#     vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    
+#     custcredlimit_qs =CustCredLimit.objects.filter(vendor=vendor)
+
+#     if request.method == 'POST':
+#         form = CustCredLimitForm(request.POST,vendor_slug=vendor_slug)
+#         if form.is_valid():
+#             with transaction.atomic():
+#                 # slug = slugify(form.cleaned_data.get('title'))
+#                 obj = form.save(commit=False)
+#                 obj.vendor=vendor
+#                 # obj.slug=slug
+#                 obj.save()
+#                 form.save_m2m()
+#             return HttpResponseRedirect(success_url)
+
+#     else:
+#         form = CustCredLimitForm(vendor_slug=vendor_slug)
+#     context = {'custcredlimit_qs':custcredlimit_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add CustCredLimit"}
+#     return render(request, template_name,context )
+
+
+
+# def edit_custcredlimit(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_custcredlimit_form.html'):
+#     allow_admin_users_only(request)
+
+#     # if USE_SHARED_CATALOG == True:
+#     #     return render(request, '404.html')
+#     # else:
+#     success_url = reverse('vendor_dashboard_catalog_setup_custcredlimit',kwargs={"vendor_slug":vendor_slug})
+#     vendor = get_object_or_404(Vendor, slug=vendor_slug)
+#     instance =CustCredLimit.objects.get(pk=pk)
+#     if request.method == "POST":
+#         form = CustCredLimitForm(request.POST,request.FILES, instance=instance,vendor_slug=vendor_slug)
+#         if form.is_valid():
+#             with transaction.atomic():
+#                 slug = slugify(form.cleaned_data.get('title'))
+#                 obj = form.save(commit=False)
+#                 obj.slug=slug
+#                 obj.save()
+#                 form.save_m2m()
+#             return HttpResponseRedirect(success_url)
+#     else:
+#         form = CustCredLimitForm(instance=instance,vendor_slug=vendor_slug)
+#     context = {'form':form,'vendor_slug':vendor_slug,'title':"Update CustCredLimit"}
+#     return render(request, template_name,context )
+
+
+
+# def delete_custcredlimit(request, pk,vendor_slug=None):
+#     allow_admin_users_only(request)
+
+    
+#     success_url = reverse('vendor_dashboard_catalog_setup_custcredlimit',kwargs={"vendor_slug":vendor_slug})
+#     try:
+#         custcredlimit =CustCredLimit.objects.get(pk=pk)
+#         custcredlimit.delete()
+#         messages.error(request,"Successfully Deleted CustCredLimit ")
+#     except ProtectedError as e2:
+#         messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+#     except Exception as e:
+#         logger.exception("Unable to delete Record. Unexpected Error occurred.")
+#         messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+
+#     return HttpResponseRedirect(success_url)
 
 
 

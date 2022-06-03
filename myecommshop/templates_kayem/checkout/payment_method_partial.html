@@ -260,13 +260,19 @@ $('#id_avail_credit').change(function() {
             url: "/checkout/get_cash_on_delivery_charges/?{{request.GET.urlencode}}",
             success: function(resp) {
                 unblock_form();
+                // alert(true);
 
                 var response = JSON.parse(resp);
                 // $('#payment_method_div').html(responseText);
 
                 // $('#collapseThree').collapse('hide');
                 // $('#collapseFour').collapse('show');
-
+                var ref = $('#payment_method_submit').attr("href")
+                if (response.del_error){
+                    document.getElementById("del_error").innerHTML = response.del_error;
+                }else{
+                    document.getElementById("del_error").innerHTML = '';
+                }
                 $('#id_total').val(response.total)
                 $('#id_total_cash_on_delivery_charges').val(response.cash_on_delivery_charges)
                 $('#id_availed_credit_amount').val(response.availed_credit_amount);
@@ -276,6 +282,7 @@ $('#id_avail_credit').change(function() {
 
             error: function(resp) {
                 unblock_form();
+                // alert("error");
                 // $("#shp_form_ajax_error").show();
                 // // render errors in form fields
                 // var errors = JSON.parse(resp.responseText);

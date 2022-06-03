@@ -1,16 +1,20 @@
 from django.shortcuts import render
-from .models import CustomerCredit
+from .models import CustomerCredit, CreditReconciliation
 from checkout.models import Order
 from catalog.models import Vendor
 import collections
 import decimal
 # Create your views here.
+from django.conf import settings
 
 def get_available_credit_for_order(user):
    
     # get all credit records
     vendor_available_credit_dict = collections.defaultdict(list)
     credit_qs = CustomerCredit.objects.filter(customer=user, status=CustomerCredit.APPROVED).select_related('customer')
+    credit_recons_qs = []
+    if settings.USE_ONLY_STORE_CREDIT:
+        credit_recons_qs = CreditReconciliation.objects.filter(customer=user).select_related('customer')
     # related_vendor_list = []
     wallet_sum = 0
     for credit in credit_qs:
@@ -21,6 +25,15 @@ def get_available_credit_for_order(user):
         for vendor in  all_vendors:
             # related_vendor_list.append(vendor.id)
             vendor_available_credit_dict[vendor.id].append(credit.amount)   
+
+    for credit in credit_recons_qs:
+        wallet_sum += credit.amount
+        all_vendors = credit.vendors.all()
+        if not all_vendors:
+            all_vendors = Vendor.objects.filter(status='approved')
+        for vendor in  all_vendors:
+            # related_vendor_list.append(vendor.id)
+            vendor_available_credit_dict[vendor.id].append(credit.amount) 
 
     given_wallet_sum_dict = {}
     for vendor_id, amounts in vendor_available_credit_dict.items():

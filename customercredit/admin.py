@@ -2,12 +2,13 @@
 from django.contrib import admin
 from django.db import IntegrityError, transaction
 
-from .models import CustomerCredit, CreditReconciliation, CreditReconciliationSummary
+from .models import CustomerCredit, CreditReconciliation, CreditReconciliationSummary, CustCredLimit, CustCredRepay, CustCredAvail
 from catalog.models import VendorAdminUser, Vendor
 from django.contrib.auth.models import User
 from django import forms
 from dal import autocomplete
-
+from ajax_select import make_ajax_form
+from ajax_select.admin import AjaxSelectAdmin
 
 # TODO: limit to vendor context
 class CustomerCreditForm(forms.ModelForm):
@@ -15,7 +16,7 @@ class CustomerCreditForm(forms.ModelForm):
         class Meta:
             model = CustomerCredit
             fields = '__all__'
-            widgets =  {'customer' : autocomplete.ModelSelect2(url='customer-autocomplete')}
+            # widgets =  {'customer' : autocomplete.ModelSelect2(url='customer-autocomplete')}
 
 
 class CustomerCreditAdmin(admin.ModelAdmin):
@@ -58,7 +59,7 @@ class CustomerCreditAdmin(admin.ModelAdmin):
                         customer=instance.customer)
                     # for key, value in updated_values.iteritems():
                     #     setattr(credit_summ, key, value)
-                    credit_summ.vendors = form.cleaned_data['vendors']
+                    credit_summ.vendors.set(form.cleaned_data['vendors'])
 
                     credit_summ.amount -= old_instance.amount
 
@@ -78,14 +79,15 @@ class CustomerCreditAdmin(admin.ModelAdmin):
 
                 updated_values = {'amount': instance.amount, 'last_updated_by_user': request.user, 'status': instance.status, }
                 credit_summ = CreditReconciliationSummary.objects.get(
-                    customer=instance.customer)
+                    customer=obj.customer)
                 # vendor=instance.vendor, customer=instance.customer)
                 # for key, value in updated_values.iteritems():
                 #     setattr(credit_summ, key, value)
-                credit_summ.vendors = form.cleaned_data['vendors']
                 credit_summ.amount += instance.amount
                 credit_summ.last_updated_by_user = request.user
                 credit_summ.status = instance.status
+                credit_summ.save()
+                credit_summ.vendors.set(form.cleaned_data['vendors'])
                 credit_summ.save()
             except CreditReconciliationSummary.DoesNotExist:
                 updated_values.update(
@@ -94,7 +96,7 @@ class CustomerCreditAdmin(admin.ModelAdmin):
                 # {'vendor': instance.vendor, 'customer': instance.customer})
                 credit_summ = CreditReconciliationSummary(**updated_values)
                 credit_summ.save()
-                credit_summ.vendors = form.cleaned_data['vendors']
+                credit_summ.vendors.set(form.cleaned_data['vendors'])
                 credit_summ.save()
 
     # def get_queryset(self, request):
@@ -141,7 +143,7 @@ class CreditReconciliationForm(forms.ModelForm):
         class Meta:
             model = CreditReconciliation
             fields = '__all__'
-            widgets =  {'customer' : autocomplete.ModelSelect2(url='customer-autocomplete')}
+            # widgets =  {'customer' : autocomplete.ModelSelect2(url='customer-autocomplete')}
 
 
 class CreditReconciliationAdmin(admin.ModelAdmin):
@@ -229,7 +231,7 @@ class CreditReconciliationSummaryForm(forms.ModelForm):
         class Meta:
             model = CreditReconciliationSummary
             fields = '__all__'
-            widgets =  {'customer' : autocomplete.ModelSelect2(url='customer-autocomplete')}
+            # widgets =  {'customer' : autocomplete.ModelSelect2(url='customer-autocomplete')}
 
 class CreditReconciliationSummaryAdmin(admin.ModelAdmin):
     form = CreditReconciliationSummaryForm
@@ -287,3 +289,90 @@ class CreditReconciliationSummaryAdmin(admin.ModelAdmin):
 
 admin.site.register(
     CreditReconciliationSummary, CreditReconciliationSummaryAdmin)
+
+
+# class CustCredAvailInline(admin.TabularInline):
+#     '''
+#     Tabular Inline View for CustCredAvail
+#     '''
+#     model = CustCredAvail
+#     # min_num = 3
+#     # max_num = 20
+#     # extra = 1
+#     # raw_id_fields = (,)
+
+# @admin.register(CustCredAvail)
+# class CustCredAvailAdmin(AjaxSelectAdmin):
+#     form = make_ajax_form(CustCredAvail, {
+#         'custcredlimit': 'custcredlimits',
+#     })
+#     list_display = (
+#         u'custcredlimit',
+#     )
+
+# class CustCredRepayInline(admin.TabularInline):
+#     '''
+#     Tabular Inline View for CustCredRepay
+#     '''
+#     model = CustCredRepay
+#     # form = make_ajax_form(CustCredRepay, {
+#     #     'CustCredLimit': 'CustCredLimits',
+#     # })
+#     # min_num = 3
+#     # max_num = 20
+#     # extra = 1
+#     # raw_id_fields = (,)
+# @admin.register(CustCredRepay)
+# class CustCredRepayAdmin(AjaxSelectAdmin):
+#     form = make_ajax_form(CustCredRepay, {
+#         'custcredlimit': 'custcredlimits',
+#     })
+#     list_display = (
+#         u'custcredlimit',
+#     )
+    
+# class CustCredLimitAdminForm(forms.ModelForm):
+#     class Meta:
+#         fields = '__all__'
+#         model = CustCredLimit
+#         # widgets = {'base_product' : autocomplete.ModelSelect2(url='product-autocomplete'),}
+
+# class CustCredLimitAdmin(admin.ModelAdmin):
+#     form = CustCredLimitAdminForm
+#     inlines = [CustCredRepayInline, CustCredAvailInline]
+#     list_display = (
+#         u'id',
+#         'created',
+#         'modified',
+#         'status',
+#         'vendor',
+#         'customer',
+#         'cred_limit',
+#         'cred_availed',
+#         'cred_repayed',
+#         'given_by_user',
+#     )
+#     list_filter = (
+#         # 'created',
+#         # 'modified',
+#         # 'is_active',
+#         # 'is_bestseller',
+#         # 'is_featured',
+#         # 'tax_class',
+#         # 'is_base_CustCredLimit',
+#         # 'is_a_CustCredLimit_variant',
+#         # 'cod_not_applicable',
+#     )
+#     # search_fields = ('title',)
+
+#     # list_select_related = ('base_CustCredLimit', 'tax_class',)
+
+#     # def formfield_for_foreignkey(self, db_field, request, **kwargs):
+#     #     if db_field.name == 'base_CustCredLimit':
+#     #         kwargs["queryset"] = CustCredLimit.objects.filter(is_base_CustCredLimit = True, is_active=True)
+
+
+#     #     return super(CustCredLimitAdmin, self).formfield_for_foreignkey(
+#     #         db_field, request, **kwargs)
+
+# admin.site.register(CustCredLimit, CustCredLimitAdmin)

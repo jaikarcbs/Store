@@ -37,17 +37,21 @@ def get_delivery_options(ship_to_serv_point=False):
     # else:
     #     choices = [(-1, 'Standard Delivery'),]
     if settings.ECOMM_COUNTRY != "UK":
-        if ship_to_serv_point:
-            options = ServiceCode.objects.filter(del_api_enum="self").order_by('disp_ord')
+        if not settings.USE_SVC_CODE:
+            options = DeliveryOption.objects.all()
         else:
-            # if dunzo available
-            options = ServiceCode.objects.filter(del_api_enum="dunzo").order_by('disp_ord')
-            # if not available
-            if not options:
-                options = ServiceCode.objects.all().order_by('disp_ord')
+            if ship_to_serv_point:
+                options = ServiceCode.objects.filter(del_api_enum="self").order_by('disp_ord')
+            else:
+                # if dunzo available
+                options = ServiceCode.objects.filter(del_api_enum="dunzo").order_by('disp_ord')
+                # if not available
+                if not options:
+                    options = ServiceCode.objects.all().order_by('disp_ord')
 
     else:
         options = ServiceCode.objects.all().order_by('disp_ord')
+        
     # print(options)
     for opt in options:
         choices.append((opt.id, opt.title))
@@ -884,10 +888,13 @@ class CheckoutPaymentForm(forms.Form):
             can_avail_credit = initial.get('can_avail_credit', False)
             can_redeem_reward_points = initial.get('can_redeem_reward_points', False)
             cod_applicable = initial.get('cod_applicable', False)
+            avail_credit = initial.get('avail_credit', False)
         else:
             can_avail_credit = self.data.get('can_avail_credit', False)
             can_redeem_reward_points = self.data.get('can_redeem_reward_points', False)
             cod_applicable = self.data.get('cod_applicable', False)
+            avail_credit = self.data.get('avail_credit', False)
+            
 
 
         if not cod_applicable:

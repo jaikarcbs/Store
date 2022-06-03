@@ -99,3 +99,52 @@ class CreditReconciliationSummary(TimeStampedModel):
 
     def __str__(self):
         return "%s %s" % (self.customer, self.amount)
+
+
+class CustCredLimit(TimeStampedModel):
+    SUBMITTED = 1
+    APPROVED = 2
+    DECLINED = 3
+
+    CUSTOMER_CREDIT_CHOICES = (
+        (SUBMITTED, 'Submitted'), (APPROVED, 'Approved'), (DECLINED, 'Declined'),)
+    status = models.PositiveSmallIntegerField(
+        choices=CUSTOMER_CREDIT_CHOICES, default=SUBMITTED)
+
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+
+    customer = models.ForeignKey(User, related_name='+', on_delete=models.CASCADE)
+    # 9999999.99
+    cred_limit = models.DecimalField(max_digits=9, decimal_places=2)
+    cred_availed = models.DecimalField(max_digits=9, decimal_places=2)
+    cred_repayed = models.DecimalField(max_digits=9, decimal_places=2)
+    # cred_available = cred_limit - cred_availed + cred_repayed
+    # this will be given by vendor admin
+    given_by_user = models.ForeignKey(
+        User, related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
+    
+    class Meta:
+        verbose_name = "CustCredLimit"
+        verbose_name_plural = "CustCredLimits"
+
+   
+class CustCredAvail(TimeStampedModel):
+    custcredlimit = models.ForeignKey(CustCredLimit, related_name='cred_avails', on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+    avail_amount = models.DecimalField(max_digits=9, decimal_places=2)
+
+    class Meta:
+        verbose_name = "CustCredAvail"
+        verbose_name_plural = "CustCredAvails"
+
+class CustCredRepay(TimeStampedModel):
+    custcredlimit = models.ForeignKey(CustCredLimit, related_name='cred_repays', on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+    repay_amount = models.DecimalField(max_digits=9, decimal_places=2)
+    collected_by_user = models.ForeignKey(
+        User, related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
+    
+    class Meta:
+        verbose_name = "CustCredRepay"
+        verbose_name_plural = "CustCredRepays"
+    
