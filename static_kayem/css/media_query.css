@@ -1,0 +1,307 @@
+/* iPad in landscape */
+
+@media only screen 
+and (min-device-width : 768px) 
+and (max-device-width : 1024px) 
+and (orientation : landscape) { 
+	.footer-span {
+		font-size: 9px;
+		position: relative;
+		bottom: 5px;
+	}
+	.navbar-sitname-li {
+		color: #FFF;
+		font-size: 21px;
+		font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+		border-left: 3px solid #585858 !important;
+		margin-right: -18px;
+		margin-left: 0px;
+		padding-top: 10px;
+	}
+	.main-header .navbar-custom-menu, .main-header .navbar-right {
+		float: right;
+	}
+	
+	.navbar-sitname-li{
+		font-size: 17px;
+		font-weight: bold;
+		padding-right: 66px !important;
+	}
+	.product-name-custom {
+		position: relative;
+		left: 5px !important;
+		font-size: 16px !important;
+   
+	}
+	.vendername-style-span {
+		display: flex;
+		position: relative !important;
+		left: 6px !important;
+	}
+	.rating {
+    border: medium none;
+    display: inline-block;
+    position: relative;
+    left: 0px;
+}
+
+.warapper-view-cart-center {
+    display: inline-block;
+    width: 53% !important;
+}
+
+.ccorners {
+    text-align: center;
+    border: 0px solid #808080;
+    background-color: #808080;
+    color: #FFF;
+    padding: 5px 0px;
+    font-size: 13px;
+}
+
+.sub-category {
+    list-style: outside none none;
+    display: inline-flex;
+    position: relative;
+    left: 90px;
+    font-size: 20px;
+    height: 30px;
+    width: 88%;
+}
+.sub-category > li {
+    padding: 2px 20px 0px;
+    position: inherit;
+    height: 40px;
+}
+
+
+}
+
+/* iPad in portrait */
+@media only screen 
+and (min-device-width : 768px) 
+and (max-device-width : 1024px) 
+and (orientation : portrait) { 
+.containerCls {
+    background-color: #2F4050 !important;
+    color: #FFF;
+    height: 315px;
+    line-height: 51px;
+}
+
+.abtusFooter{
+    margin-bottom: 10px;
+}
+ 
+ .companyFooter{
+    margin-bottom: 10px;
+} 
+ 
+ .contactFooter{
+    margin-bottom: 10px;
+} 
+ 
+ .locationClass{
+    margin-bottom: 10px;
+}
+.sub-category {
+    list-style: outside none none;
+    display: inline-flex;
+    position: relative;
+    left: -62px;
+    font-size: 12px;
+    height: 40px;
+    width: 306%;
+}
+.sub-header > li {
+    padding-left: 0px;
+    padding-right: 32px;
+    font-size: 13px;
+}
+.main-jambo-img-div {
+    background-repeat: no-repeat;
+}
+}
+
+/* Mobile  size responsive  */
+@media only screen 
+and (min-device-width : 320px) 
+and (max-device-width : 480px){
+
+.search-outer-div {
+    background: rgba(196, 196, 196, 0.5) none repeat scroll 0% 0%;
+    height: 50px;
+    position: relative;
+    left: 3%;
+    top: 22%;
+    padding: 7px;
+    width: 93%;
+}
+.search-outer-div1 {
+    background: rgba(248, 242, 242, 0.4) none repeat scroll 0% 0%;
+    height: 31px;
+}
+.cat1-sub-header {
+    position: relative;
+    left: -22px;
+    height: 40px;
+    background-color: #D8D8D8;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    margin-right: 30px;
+	width: 310px;
+}
+.cat1-sub-header-span-right {
+    position: fixed;
+    font-size: 9px;
+    top: 32px;
+    right: -33px;
+}
+.cat2-text-span {
+    display: inline-block;
+    position: fixed;
+    left: 28px;
+    font-size: 15px;
+    color: #1C1C1C;
+    margin-top: 11px;
+}
+.main-jambo-img-div {
+    background-image: url("/static/images/jumbotron_image.jpg");
+    background-size: 100% auto;
+    background-repeat: no-repeat;
+    height: 132px;
+}
+.product-name-custom {
+    position: relative;
+    left: 13px;
+    font-size: 16px;
+}
+.vendername-style-span {
+    left: 23px;
+}
+.rating {
+    border: medium none;
+    display: inline-block;
+    position: relative;
+    left: 15px;
+}
+.ccorners {
+    text-align: center;
+    border: 2px solid #808080;
+    background-color: #808080;
+    color: #FFF;
+    padding: 3px 0px !important;
+    font-size: 12px !important;
+}
+.cat2-sub-header {
+    position: relative;
+    left: -21px;
+    height: 40px;
+    background-color: #D8D8D8;
+    margin-top: 20px;
+    margin-bottom: 28px;
+    margin-right: -48px;
+}
+.cat2-sub-header-span {
+    position: relative;
+    top: 2px;
+    left: 11px;
+    font-size: 25px;
+}
+.cat2-text-span {
+    display: inline-block;
+    position: fixed;
+    left: 22px;
+    font-size: 16px;
+    color: #1C1C1C;
+    margin-top: 10px;
+}
+.cat2-sub-header-span-right {
+    display: inline-block;
+    position: fixed;
+    margin-top: 12px;
+    right: -38px;
+    font-size: 11px;
+}
+.lcorners {
+    border: 2px solid #808080;
+}
+.warapper-view-cart-left {
+    display: inline-block;
+    padding: 1px;
+}
+.rcorners {
+    border: 2px solid #808080;
+}
+.warapper-view-cart-right {
+    display: inline-block;
+    padding: 2px;
+}
+.ibox {
+    clear: both;
+    margin-bottom: 25px;
+    margin-top: 0px;
+    padding: 0px;
+    margin-left: -20px;
+    margin-right: -35px;
+}
+.sub-header {
+    list-style: outside none none;
+    display: inline-flex;
+    position: relative;
+    top: 4px;
+    font-size: 10px;
+    left: -13px;
+}
+.sub-header > li {
+    padding-right: 9px;
+    padding-left: 0px;    
+}
+.containerCls {
+    background-color: #2F4050 !important;
+    color: #FFF;
+    height: 305px;
+    line-height: 51px;
+}
+.abtusFooter{
+    margin-bottom: 10px;
+}
+ 
+ .companyFooter{
+    margin-bottom: 10px;
+} 
+ 
+ .contactFooter{
+    margin-bottom: 10px;
+} 
+ 
+ .locationClass{
+    margin-bottom: 10px;
+}
+.sub-category {
+    list-style: outside none none;
+    display: inline-flex;
+    position: relative;
+    left: -67px;
+    font-size: 12px;
+    height: 30px;
+    width: -38%;
+}
+
+.mobil_margin{
+   margin-left: 71px;
+ }
+.sub-category > li {
+    padding: 0px -8px 0px !important;
+    position: relative !important;
+    height: 32px;
+    font-size: 8px;
+    left: 48px !important;
+    margin-right: 10px !important;
+}
+.uniForm {
+    width: 94% !important;
+    margin: 0px auto !important;
+    margin-top: 92px !important;
+}
+} 

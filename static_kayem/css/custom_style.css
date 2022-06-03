@@ -1,0 +1,376 @@
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: 'Source Sans Pro','Helvetica Neue',Helvetica,Arial,sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    overflow-y: auto;
+	    background-color: white !important;
+}
+
+body {
+     padding-top: 0px; 
+     padding-bottom: 0px;
+}
+/* main header css */
+.nav > li > a {
+    color: white ;
+}
+
+.itemDescriptionTab {
+    width: 94%;
+    margin: 0 auto;
+}
+.main-header>.navbar {
+    margin-left: 0px !important;
+}
+.uniForm {
+    width: 94% !important;
+    margin: 0 auto !important;
+}
+.navbar-sitname-li {
+    color: white;
+    font-size: 21px;
+    font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+    border-left: 3px solid #585858 !important;
+    margin-right: 308px;
+    margin-left: 10px;
+    padding-top: 10px;
+
+}
+
+.navbarText{
+    color: white;
+}
+
+.mainPageSearchCointiner{
+ background:none !important;
+
+}
+
+.siteHeaderCls{
+color: white; 
+font-size: 22px;
+}
+
+.quoteCls{
+     margin-top: 21px;
+}
+
+.main-header {
+    position: relative;
+    height: 51px;
+    z-index: 1030;
+}
+.skin-blue .main-header .logo {
+    background-color: #367fa9;
+    color: #fff;
+    border-bottom: 0 solid transparent;
+}
+.main-header .logo {
+    -webkit-transition: width .3s ease-in-out;
+    -o-transition: width .3s ease-in-out;
+    transition: width .3s ease-in-out;
+    display: block;
+    float: left;
+    height: 50px;
+    font-size: 20px;
+    line-height: 50px;
+    text-align: center;
+    width: 230px;
+    font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+    padding: 0 15px;
+    font-weight: 300;
+    overflow: hidden;
+}
+.widget-custome-grey {
+    background-color: #585858 !important;
+}
+.main-header .logo .logo-lg {
+    display: block;
+}
+.main-jambo-img-div {
+    background-image: url(/static/images/jumbotron_image.jpg);
+    background-size: 100%;
+	background-repeat: no-repeat;
+    height: 510px;
+}
+.searchClas {
+    width: 390px;
+    margin-right: 20px;
+}
+/* product style css */
+
+.ibox {
+    clear: both;
+    margin-bottom: 25px;
+    margin-top: 0;
+    padding: 0;
+    width: 255px;
+}
+.ibox-height{
+    height: 389px !important;
+
+}
+.likeProdCls{
+background-color: white !important;
+
+}
+.product-box {
+    padding: 0;
+    border: 1px solid #e7eaec;
+}
+.tagIconCls {
+    color: white;
+    background-color: black;
+    font-size: 40px;
+}
+.iconTagcls {
+    margin-left: 9px;
+    margin-right: 9px;
+}
+
+.rangeDiv{
+    display: inline-block;
+    float: left;
+}
+.rangePreNextDiv {
+    display: inline-block;
+    float: right;
+    margin-right: 10px;
+}
+.filterUl {
+    list-style: none;
+    position: relative;
+    left: -35px;
+}
+.rangName {
+    height: 49px;
+    font-size: 23px;
+    top: -6px;
+    position: relative;
+}
+.product-imitation {
+    text-align: center;
+    /*padding: 90px 0;*/
+    background-color: #f8f8f9;
+    color: #bebec3;
+    font-weight: 600;
+    border-left: 1px solid lightgray;
+    border-right: 1px solid lightgray;
+    border-top: 1px solid lightgray;
+}
+.productDesCls{
+    border-left: 1px solid lightgray;
+    border-right: 1px solid lightgray;
+    border-bottom: 1px solid lightgray;
+
+}
+.rangehighlight{
+    background-color: #D8D8D8;
+    height: 46px;
+    line-height: 46px;
+    margin-top: 27px;
+}
+.product-name-custom {
+    position: relative;
+    left: 25px;
+	
+    font-size: 20px;
+}
+.vendername-style-span {
+    display: flex;
+    position: relative;
+    left: 50px;
+}
+.text-muted1 {
+    padding-right: 5px;
+    font-size: 15px;
+}
+.vender-name {
+    font-size: 16px;
+}
+.rating {
+    border: none;
+    display: inline-block;
+    position: relative;
+    left: 55px;
+}
+fieldset, label {
+    margin: 0;
+    padding: 0;
+}
+.rating>input {
+    display: none;
+}
+.rating>label {
+    color: #ddd;
+    float: right;
+}
+fieldset, label {
+    margin: 0;
+    padding: 0;
+}
+.m-t {
+    margin-top: 15px;
+}
+
+.ibox-content {
+    clear: both;
+}
+.ibox-content {
+    background-color: #ffffff;
+    color: inherit;
+    padding: 15px 20px 20px 20px;
+    border-color: #e7eaec;
+    border-image: none;
+    border-style: solid solid none;
+    border-width: 1px 0px;
+}
+/*footer css style*/
+div {
+    display: block;
+}
+
+.footer-main-div {
+    color: #fff;
+}
+.footer-ul {
+    list-style: none;
+	
+}
+.footer-ul-li1 {
+    display: inline-block;
+    width: 50%;
+}
+.footer-ul-li-header {
+    font-size: 16px;
+    font-weight: bold;
+    font-family: sans-serif;
+}
+
+.footerUlCls{
+    list-style: none;
+    color: white;
+    text-align: left;
+    position: relative;
+    right: 0px;
+}
+
+.footerUlCls li a{
+color: white;
+}
+
+.productRangeTitle {
+    margin: 0px auto;
+    width: 91%;
+    margin-top: 35px;
+}
+
+.main-footer {
+    background: #fff;
+    padding-top: 15px;
+    padding-left: 15px;
+    padding-right: 15px;
+	color: #444;
+	border-top: 1px solid #d2d6de;
+}
+
+.main-footer-custome {
+    margin-left: 0px !important;
+    background-color: #2f4050 !important;
+    margin-top: 150px;
+}
+.footer-span {
+   margin-left: 10px;
+   font-size: 13px;
+}
+
+
+.copyright-footer {
+    background-color: #424242;
+    color: #fff;
+    min-height: 30px;
+    line-height: 30px;
+}
+.socialLinks {
+  /* top: 8px; */
+    left: 30%;
+	color: white;
+	font-size: 25px;
+}
+
+/* vender catalog css */
+.venderProfilCss {
+    padding-right: 366px;
+    margin-top: 21px;
+    margin-bottom: 17px;
+}
+.cartDropDownDiv{
+  background-color: #D8D8D8;
+  padding-top: 11px;
+}
+
+.catalogContainerCss {
+    margin: 0 auto;
+    width: 88%;
+    margin-top: 20px;
+}
+
+.cat1-sub-header-left-div {
+    display: inline-flex;
+    color: #fff;
+    position: relative;
+    height: 38px;
+    background-color: #424242;
+    width: 40px;
+}
+
+.product-headers-label {
+    display: inline-block;
+    position: relative;
+    top: 2px;
+    font-size: 17px;
+    font-family: sans-serif;
+    font-weight: bold;
+    margin-left: 5px;
+}
+.category-filter-list>ul {
+    list-style: none;
+}
+ol, ul {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+.category-filter-header {
+    position: relative;
+    left: -25px;
+    background-color: #BDBDBD;
+    display: inline-block;
+    width: 104%;
+    color: #000 !important;
+    padding-left: 10px;
+    font-weight: bold;
+}
+a {
+    color: #3c8dbc;
+}
+a {
+    cursor: pointer;
+}
+.category-filter-option {
+    position: relative;
+    left: -25px;
+    background-color: #D8D8D8;
+    width: 104%;
+    padding: 10px;
+}
+.category-filter-list>ul>li {
+    padding: 5px;
+}
+
+
+.searchCointinerCls{
+background: none !important;
+
+}

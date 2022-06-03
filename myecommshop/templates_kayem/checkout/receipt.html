@@ -162,7 +162,7 @@
             </div>
                     {% if rewarded %}
                         <p><strong style="color:blue;"> Congratulations..!! Your have earned <font size="4">
-                            &nbsp; {{ rewarded|currency }} </font> &nbsp; {{comp_name|default:"Wayanad Organics"}} cash. You can redeem (use for product
+                            &nbsp; {{ rewarded|currency }} </font> &nbsp; {{comp_name|default:"Kayem"}} cash. You can redeem (use for product
                             purchase) after you receive the ordered product.</strong></p>
                     {% endif %}
                 <!-- </div> -->
@@ -275,7 +275,7 @@
             {% with a.order as order %}
                 gtag('event', 'purchase', {
                     "transaction_id": "{{ order.id }}",
-                    "affiliation": "{{comp_name|default:"Wayanad Organics"}}",
+                    "affiliation": "{{comp_name|default:"Kayem"}}",
                     "value": '{{ order.order_total }}',
                     "currency": "INR",
                     "tax": '0',
