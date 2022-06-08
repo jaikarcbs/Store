@@ -17,4 +17,6 @@ def myecommshop(request):
         'company_profile': company_profile,
         'no_image_placeholder_path' : no_image_placeholder_path, 
         'use_shared_catalog': settings.USE_SHARED_CATALOG,
+        'show_product_image' : settings.SHOW_PRODUCT_IMAGE,
+        'show_pincode_availablity' : settings.SHOW_PINCODE_AVAILABLITY,
     }

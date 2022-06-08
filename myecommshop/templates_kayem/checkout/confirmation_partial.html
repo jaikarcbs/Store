@@ -253,7 +253,7 @@
                         <p>Entry Tax : <span class="pull-right">{{ cart.entry_tax_amount|currency }}</strong></p>
                         {% endif %}
                         {% if paytype_dict.payment_method == "cod" %}
-                        <p>Cash on Delivery : <span class="pull-right">{{ cart.cash_on_delivery_charges|currency }}</strong></p>
+                        <p>Cash on Delivery : <span class="pull-right">{{ cart.cash_on_delivery_charges|currency |default_if_none:0}}</strong></p>
                         {% endif %}
                         {% if cart.coupon %}
                         {% comment %}

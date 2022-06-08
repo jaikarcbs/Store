@@ -1839,8 +1839,10 @@ $('.add-prod-to-cart').on('submit', function (e) {
 </script>
 <script type="text/javascript">
 //force user to enter pincode
+    var show_delivery_modal = "{{show_pincode_availablity}}" === 'False' ? false : true
+    console.log(show_delivery_modal)
     $( document ).ready(function() {
-    if(! $('#check_user_pref_zip').val()){
+    if(! $('#check_user_pref_zip').val() && show_delivery_modal){
         // alert( "ready!" );
         $("#delivery_modal").modal("show")
     }

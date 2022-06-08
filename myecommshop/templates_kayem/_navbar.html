@@ -95,7 +95,7 @@
 
             </a>
             <a href="" class="nav-link delivery_link col-md-4  col-5 pl-0 pr-0 font_size_14" data-toggle="modal" data-target="#delivery_modal" style="white-space : nowrap;">
-                    {% if not request.user.is_superuser and not request.user.is_staff  %}
+                    {% if not request.user.is_superuser and not request.user.is_staff and show_pincode_availablity %}
                 <img src="/static/dist/images/location_pin.svg">&nbsp;
                 <span class="mb-0 delivery_link" >
                     {% if request.session.user_pref_pincode %}

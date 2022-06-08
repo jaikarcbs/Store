@@ -1186,7 +1186,7 @@ class VendorCartForCheckout(object):
                     self.cash_on_delivery_percent / decimal.Decimal(100))
 
                 if self.cash_on_delivery_charges < decimal.Decimal(50):
-                    self.cash_on_delivery_charges = decimal.Decimal(50)
+                    self.cash_on_delivery_charges = decimal.Decimal(settings.DEFAULT_COD_CHARGES)
 
                 self.balance_payable_by_payment_method = round_decimal( self.balance_payable_by_payment_method \
                     + self.cash_on_delivery_charges)
