@@ -117,6 +117,7 @@ urlpatterns = [
     url(r'privacy-policy/', views.flatpage, {'url': '/privacy-policy/'}, name='privacy-policy'),
     url(r'terms-and-cond/', views.flatpage, {'url': '/terms-and-cond/'}, name='terms-and-cond'),
     url(r'faqs/', views.flatpage, {'url': '/faqs/'}, name='faqs'),
+    url(r'^customercredit/', include('customercredit.urls')),
 
 
 

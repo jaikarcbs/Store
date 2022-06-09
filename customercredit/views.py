@@ -1,11 +1,13 @@
 from django.shortcuts import render
-from .models import CustomerCredit, CreditReconciliation
+from .models import CustomerCredit, CreditReconciliation, CustCredLimit
 from checkout.models import Order
 from catalog.models import Vendor
 import collections
 import decimal
 # Create your views here.
 from django.conf import settings
+from .forms import CustCredLimitForm
+from django.urls import reverse
 
 def get_available_credit_for_order(user):
    
@@ -71,3 +73,83 @@ def get_available_credit_for_order(user):
     # print(vendorwise_wallet_balance_dict)
     # assert False
     return vendorwise_wallet_balance_dict
+
+def cust_cred_limit_list(request, vendor_slug, template_name='customercredit/cust_cred_limit.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    custcred_limit_qs = CustCredLimit.objects.filter(vendor__slug=vendor_slug)
+    # if request.method == 'POST' and request.is_ajax():
+    #     form = CsvImportForm(request.POST,request.FILES)
+    #     if form.is_valid():
+    #         csvfile = form.cleaned_data.get("csv_file")
+    #         errors, message = myutils.import_cust_cred_limits(csvfile,catalog_models,vendor=None)
+    #         # print(errors,'akkk')
+    #         data ={
+    #             'message':None
+    #             }
+    #         if errors:
+    #             data.update({'message':messages.error(request,errors)})
+    #         else:
+    #             data.update({'message':messages.success(request,message)})
+
+    #         return JsonResponse(data)
+
+    # else:
+    #     form = CsvImportForm()
+    #     context = {'form':form,}
+    #     return render(request, template_name,locals() )
+    return render(request, template_name, locals())
+
+
+def add_cust_cred_limit(request, vendor_slug, template_name='customercredit/cust_cred_limit_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('cust_cred_limit_list', kwargs={'vendor_slug': vendor_slug, })
+    custcred_limit_qs = CustCredLimit.objects.filter(vendor__slug=vendor_slug)
+   
+    if request.method == 'POST':
+        form = CustCredLimitForm(request.POST, vendor_slug=vendor_slug)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+                # form.save_m2m()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = CustCredLimitForm(vendor_slug=vendor_slug)
+    context = {'custcred_limit_qs':custcred_limit_qs,'form':form,'title':"Add Credit Limit", 'vendor_slug':vendor_slug}
+    return render(request, template_name, context )
+
+
+
+def edit_cust_cred_limit(request,vendor_slug, pk,template_name='customercredit/cust_cred_limit_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('cust_cred_limit_list', kwargs={'vendor_slug': vendor_slug, })
+    instance = CustCredLimit.objects.get(pk=pk)
+    if request.method == "POST":
+        form = CustCredLimitForm(request.POST,vendor_slug=vendor_slug, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+                # form.save_m2m()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = CustCredLimitForm(instance=instance, vendor_slug=vendor_slug)
+    context = {'form':form,'title':"Update Credit Limit", 'vendor_slug':vendor_slug}
+    return render(request, template_name,context )
+
+
+
+def delete_cust_cred_limit(request,vendor_slug, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('cust_cred_limit_list', kwargs={'vendor_slug': vendor_slug, })
+    custcredlimit = CustCredLimit.objects.get(pk=pk)
+    custcredlimit.delete()
+    messages.error(request,"Successfully Deleted CustCredLimit ")
+    return HttpResponseRedirect(success_url)

@@ -17,6 +17,10 @@
                         Customer</div> 
           </li>
           <li class="nav-item">
+                <div id="customer_link" class="nav-link cursor_pointer" data-toggle="tab" href="#customer" onclick="location.href='{% url 'cust_cred_limit_list' vendor_slug=vendor_slug %}'">
+                            Customer Credit</div> 
+          </li>
+          <li class="nav-item">
             <div id="Queries_link" class="nav-link cursor_pointer" data-toggle="tab" href="#queries" onclick="location.href='{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}'">
                         Queries</div> 
           </li>

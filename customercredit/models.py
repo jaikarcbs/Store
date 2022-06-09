@@ -100,8 +100,45 @@ class CreditReconciliationSummary(TimeStampedModel):
     def __str__(self):
         return "%s %s" % (self.customer, self.amount)
 
+"""
+all unique is customer and vendor
+# crud CustCredLimit
+a screen in vendor dashboard
+page to add cust cred limit 
+select is temp?
+select customer
+if not temp :
+    check customer record exists
+    if exists:
+        warn and edit
+    else:
+        create
+else:
+    check valid from to range
+    if exists:
+        warn and edit
+    else:
+        create
 
+# usage
+1. checkout avail credit
+for a vendor related orders and check credit limit combined both temp and main
+if date false inside date range
+use the limit
+store records in CustCredAvail
+and update cred_available amount in CustCredLimit
+
+2. repayment
+for a vendor related orders check the amout to be repayed max (1, usedAmount)
+repayed amount cred_available update in CustCredLimit
+
+
+if temp limit is used make it repay in full and so minimum amount to be repayed is used temp_limit 
+and total usedAmount
+
+"""
 class CustCredLimit(TimeStampedModel):
+   
     SUBMITTED = 1
     APPROVED = 2
     DECLINED = 3
@@ -112,24 +149,29 @@ class CustCredLimit(TimeStampedModel):
         choices=CUSTOMER_CREDIT_CHOICES, default=SUBMITTED)
 
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-
+    # if customer and vendor combination already have edit it else create it
     customer = models.ForeignKey(User, related_name='+', on_delete=models.CASCADE)
     # 9999999.99
     cred_limit = models.DecimalField(max_digits=9, decimal_places=2)
-    cred_availed = models.DecimalField(max_digits=9, decimal_places=2)
-    cred_repayed = models.DecimalField(max_digits=9, decimal_places=2)
+    cred_available = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
+    cred_availed = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
+    cred_repayed = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
     # cred_available = cred_limit - cred_availed + cred_repayed
     # this will be given by vendor admin
     given_by_user = models.ForeignKey(
         User, related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
-    
+    is_temp =  models.BooleanField(default=False)
+    valid_from = models.DateTimeField(blank=True, null=True)
+    valid_to = models.DateTimeField(blank=True, null=True)
+
     class Meta:
         verbose_name = "CustCredLimit"
         verbose_name_plural = "CustCredLimits"
 
    
 class CustCredAvail(TimeStampedModel):
-    custcredlimit = models.ForeignKey(CustCredLimit, related_name='cred_avails', on_delete=models.CASCADE)
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
+    customer = models.ForeignKey(User, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
     order = models.ForeignKey(Order, on_delete=models.CASCADE)
     avail_amount = models.DecimalField(max_digits=9, decimal_places=2)
 
@@ -138,8 +180,9 @@ class CustCredAvail(TimeStampedModel):
         verbose_name_plural = "CustCredAvails"
 
 class CustCredRepay(TimeStampedModel):
-    custcredlimit = models.ForeignKey(CustCredLimit, related_name='cred_repays', on_delete=models.CASCADE)
-    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+    # custcredlimit = models.ForeignKey(CustCredLimit, related_name='cred_repays', on_delete=models.CASCADE)
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
+    customer = models.ForeignKey(User, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
     repay_amount = models.DecimalField(max_digits=9, decimal_places=2)
     collected_by_user = models.ForeignKey(
         User, related_name='+', blank=True, null=True, on_delete=models.SET_NULL)

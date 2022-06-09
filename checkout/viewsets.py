@@ -2001,88 +2001,97 @@ def get_checkout_info(request,cart_id):
             data.value = payment[0]
             payment_list.append(data)
         choices = []
-        del_options = ServiceCode.objects.all().order_by('disp_ord')
+        if settings.USE_SVC_CODE:
+            del_options = ServiceCode.objects.all().order_by('disp_ord')
 
-        serv_point = ServPoint.objects.filter(is_active=True)
-        serv_point_list = ServPointSerializer(serv_point,many=True)
-        # del_options=[]
-        
-        svc_del_slot_dict = collections.defaultdict(list)
-        svc_del_slot_qs = SvcCodeDelSlotMap.objects.all()
-        for svc_del_slot in svc_del_slot_qs:
-            svc_del_slot_dict[svc_del_slot.svc_code_id].append(svc_del_slot)
+            serv_point = ServPoint.objects.filter(is_active=True)
+            serv_point_list = ServPointSerializer(serv_point,many=True)
+            # del_options=[]
+            
+            svc_del_slot_dict = collections.defaultdict(list)
+            svc_del_slot_qs = SvcCodeDelSlotMap.objects.all()
+            for svc_del_slot in svc_del_slot_qs:
+                svc_del_slot_dict[svc_del_slot.svc_code_id].append(svc_del_slot)
 
-        svc_del_choice_dict = collections.defaultdict(list)
-        svc_del_choice_qs = DelChoiceSvcCodeMap.objects.all()
-        for svc_del_choice in svc_del_choice_qs:
-            svc_del_choice_dict[svc_del_choice.svc_code_id].append(svc_del_choice)
+            svc_del_choice_dict = collections.defaultdict(list)
+            svc_del_choice_qs = DelChoiceSvcCodeMap.objects.all()
+            for svc_del_choice in svc_del_choice_qs:
+                svc_del_choice_dict[svc_del_choice.svc_code_id].append(svc_del_choice)
 
-        # for opt in options:
-        #     del_options.append((opt.id, opt.title))
+            # for opt in options:
+            #     del_options.append((opt.id, opt.title))
 
-        # options = checkout.get_delivery_options()
-        for del_opt in del_options:
-            data = ObjDict()
-            data.id = del_opt.id
-            data.name = del_opt.title
-            data.del_choices = []
-            data.del_slots = []
-            if del_opt.id in svc_del_choice_dict.keys():
-                svc_del_choices = svc_del_choice_dict[del_opt.id]
-                for svc_del_choice in svc_del_choices:
-                    choice_data = ObjDict()
-                    choice_data.id = svc_del_choice.id
-                    choice_data.name = svc_del_choice.del_choice.title
-                    data.del_choices.append(choice_data)
-            if del_opt.id in svc_del_slot_dict.keys():
-                servicecode_instance = del_opt
-                svc_del_slots = svc_del_slot_dict[del_opt.id]
-                today_date = datetime.today()
-                current_time = today_date.time()
-                current_time_plus_two = today_date + timedelta(hours=2)
-                today_weekday = today_date.weekday()
-                if servicecode_instance.is_sat:
-                    if today_weekday == 5:
-                        next_date = today_date + timedelta(days=2)
+            # options = checkout.get_delivery_options()
+            for del_opt in del_options:
+                data = ObjDict()
+                data.id = del_opt.id
+                data.name = del_opt.title
+                data.del_choices = []
+                data.del_slots = []
+                if del_opt.id in svc_del_choice_dict.keys():
+                    svc_del_choices = svc_del_choice_dict[del_opt.id]
+                    for svc_del_choice in svc_del_choices:
+                        choice_data = ObjDict()
+                        choice_data.id = svc_del_choice.id
+                        choice_data.name = svc_del_choice.del_choice.title
+                        data.del_choices.append(choice_data)
+                if del_opt.id in svc_del_slot_dict.keys():
+                    servicecode_instance = del_opt
+                    svc_del_slots = svc_del_slot_dict[del_opt.id]
+                    today_date = datetime.today()
+                    current_time = today_date.time()
+                    current_time_plus_two = today_date + timedelta(hours=2)
+                    today_weekday = today_date.weekday()
+                    if servicecode_instance.is_sat:
+                        if today_weekday == 5:
+                            next_date = today_date + timedelta(days=2)
+                        else:
+                            next_date = today_date + timedelta(days=1)
+
+                    elif servicecode_instance.is_sunday:
+
+                        if today_weekday == 4:
+                            next_date = today_date + timedelta(days=2)
+                        else:
+                            next_date = today_date + timedelta(days=1)
                     else:
-                        next_date = today_date + timedelta(days=1)
+                        if today_weekday == 4:
+                            next_date = today_date + timedelta(days=3)
+                        elif today_weekday == 5:
+                            next_date = today_date + timedelta(days=2)
+                        else:
+                            next_date = today_date + timedelta(days=1)
+                    del_slots_options =[]
+                    for svc_del_slot in svc_del_slots:
+                        if current_time_plus_two.time() < svc_del_slot.del_slot.from_time:
+                            del_slots_options.append(svc_del_slot)
+                    del_slot_choices = []
+                    for del_slot_opt in del_slots_options:
+                        curr_date_slot = "%s - %s" %(del_slot_opt.del_slot.title, str(today_date.date()))
+                        # 1 means today
+                        curr_date_slot_id = "1-%s" %(del_slot_opt.id)
+                        del_slot_choices.append((curr_date_slot_id, curr_date_slot))
 
-                elif servicecode_instance.is_sunday:
+                    for svc_del_slot in svc_del_slots:
+                        # 2 means tomorrow
+                        next_date_slot_id = "2-%s" %(svc_del_slot.id)
 
-                    if today_weekday == 4:
-                        next_date = today_date + timedelta(days=2)
-                    else:
-                        next_date = today_date + timedelta(days=1)
-                else:
-                    if today_weekday == 4:
-                        next_date = today_date + timedelta(days=3)
-                    elif today_weekday == 5:
-                        next_date = today_date + timedelta(days=2)
-                    else:
-                        next_date = today_date + timedelta(days=1)
-                del_slots_options =[]
-                for svc_del_slot in svc_del_slots:
-                    if current_time_plus_two.time() < svc_del_slot.del_slot.from_time:
-                        del_slots_options.append(svc_del_slot)
-                del_slot_choices = []
-                for del_slot_opt in del_slots_options:
-                    curr_date_slot = "%s - %s" %(del_slot_opt.del_slot.title, str(today_date.date()))
-                    # 1 means today
-                    curr_date_slot_id = "1-%s" %(del_slot_opt.id)
-                    del_slot_choices.append((curr_date_slot_id, curr_date_slot))
+                        next_date_slot = "%s - %s" %(svc_del_slot.del_slot.title, str(next_date.date()) )
+                        del_slot_choices.append((next_date_slot_id, next_date_slot))
+                    for del_slot_choice in del_slot_choices:
+                        slot_data = ObjDict()
+                        slot_data.id = del_slot_choice[0]
+                        slot_data.name = del_slot_choice[1]
+                        data.del_slots.append(slot_data)
+                choices.append(data)
+        else:
+            del_options = DeliveryOption.objects.all()
+            for del_opt in del_options:
 
-                for svc_del_slot in svc_del_slots:
-                    # 2 means tomorrow
-                    next_date_slot_id = "2-%s" %(svc_del_slot.id)
-
-                    next_date_slot = "%s - %s" %(svc_del_slot.del_slot.title, str(next_date.date()) )
-                    del_slot_choices.append((next_date_slot_id, next_date_slot))
-                for del_slot_choice in del_slot_choices:
-                    slot_data = ObjDict()
-                    slot_data.id = del_slot_choice[0]
-                    slot_data.name = del_slot_choice[1]
-                    data.del_slots.append(slot_data)
-            choices.append(data)
+                data = ObjDict()
+                data.id = del_opt.id
+                data.name = del_opt.title
+                choices.append(data)
 
         state_qs = StateProvince.objects.all()
         state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
@@ -2142,7 +2151,8 @@ def get_checkout_info(request,cart_id):
             cart_info["state_qs"] = state_list
             cart_info["payment_methods"] = payment_list
             cart_info["delivery_options"] = choices
-            cart_info["serv_point_list"] = serv_point_list.data
+            if settings.USE_SVC_CODE:
+                cart_info["serv_point_list"] = serv_point_list.data
 
             return Response(cart_info)
 
@@ -2457,7 +2467,6 @@ def get_delivery_options(request):
         choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery"),DeliveryOptionInfo(id=-2, title="Click and Collect"),]
         for opt in options:
             choices.append(DeliveryOptionInfo(id=opt.id, title=opt.title))
-
         serializer = DeliveryOptionInfoSerializer(choices, many=True)
         return Response(serializer.data)
     except Exception as e:
