@@ -303,7 +303,7 @@ def pending_order_list(request, vendor_slug=None, template_name='dashboard/pendi
 # inv_doc_upload_by
 # courier_partner
 # cancel_reason
-    orders = Order.objects.filter(status__in=[order_status], del_api_enum="self", on_store_purchase=False).select_related('vendor').select_related('vendor_city').select_related('coupon')
+    orders = Order.objects.filter(status__in=[order_status]).select_related('vendor').select_related('vendor_city').select_related('coupon')
 
     for ords in orders:
         if request.user.is_staff == True and request.user.is_superuser == False and ords.visible_to_vendor==True:
@@ -315,16 +315,16 @@ def pending_order_list(request, vendor_slug=None, template_name='dashboard/pendi
             if settings.ECOMM_COUNTRY == "UK":
                 pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug, del_api_enum="self", on_store_purchase=False).select_related('vendor')
             else:
-                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True, del_api_enum="self", on_store_purchase=False).select_related('vendor')
+                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
             # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)
 
         if request.user.is_superuser == True:
             if vendor_slug :
                 pending_orders = Order.objects.filter(
-                    status__in=[order_status], vendor__slug=vendor_slug, del_api_enum="self", on_store_purchase=False).select_related('vendor')
+                    status__in=[order_status], vendor__slug=vendor_slug).select_related('vendor')
             else:
                 pending_orders = Order.objects.filter(
-                    status__in=[order_status], del_api_enum="self", on_store_purchase=False).select_related('vendor')
+                    status__in=[order_status]).select_related('vendor')
 
         # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED])
 

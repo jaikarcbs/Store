@@ -1012,7 +1012,7 @@ class NewAddCartItemSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(required=True)
     vendor_id = serializers.IntegerField(required=True)
     product_slug = serializers.CharField(required=True)
-    postcode = serializers.CharField(required=True)
+    postcode = serializers.CharField(required=False)
 
     def create(self, validated_data):
         quantity = validated_data.get('quantity')
